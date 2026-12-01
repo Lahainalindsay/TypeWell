@@ -13,6 +13,7 @@ export const dynamic = "force-static";
 const localizedTypingPaths = new Set(Object.values(typingTestLanguagePaths).map(canonicalPath));
 
 const contentDates = new Map<string, string>([
+  ["/transcription-typing-practice/", "2026-11-30"],
   ...[...localizedTypingPaths, ...languages.map(language => practicePath(language.id)), "/privacy/"]
     .map(path => [path, "2026-11-09"] as const),
   ...[
@@ -40,6 +41,7 @@ const contentDates = new Map<string, string>([
 ]);
 
 const supportingIndexableRoutes = [
+  "/transcription-typing-practice/",
   "/blog/desk-setup-for-typing/",
   "/blog/glossika-language-revival/",
   "/typing-personality-test/", "/blog/typing-personality-test/",

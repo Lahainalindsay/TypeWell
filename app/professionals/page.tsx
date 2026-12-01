@@ -27,6 +27,7 @@ const categories = [
     ["/typing-certificate/", "Typing Certificate", "Create a certificate after finishing a test."]
   ] },
   { heading: "Customer service", description: "Build the sustained speed and accuracy live-chat and support roles depend on.", links: [
+    ["/transcription-typing-practice/", "Audio Transcription Practice", "Listen to short clips, type a transcript and review word accuracy."],
     ["/customer-service-typing-test/", "Customer Service Typing Test", "A 5-minute sustained prose practice test for support and live-chat roles."],
     ["/typing-test-with-punctuation/", "Punctuation Typing Test", "Practice the capitalization and punctuation of professional replies."]
   ] },
@@ -65,7 +66,7 @@ export default function ProfessionalsPage() {
       <div><h2>{category.heading}</h2><p>{category.description}</p></div>
       <div className="professional-links">{category.links.map(([href, title, description]) => <a href={href} key={href}><strong>{title}</strong><span>{description}</span><span aria-hidden="true">↗</span></a>)}</div>
     </section>)}</div>
-    <nav className="professional-other" aria-label="More workplace typing skills"><span>More workplace skills</span><a href="/typing-test/code/">Coding symbols</a><a href="/typing-test-with-punctuation/">Punctuation</a><a href="/typing-practice/">Office and transcription practice</a></nav>
+    <nav className="professional-other" aria-label="More workplace typing skills"><span>More workplace skills</span><a href="/typing-test/code/">Coding symbols</a><a href="/typing-test-with-punctuation/">Punctuation</a><a href="/transcription-typing-practice/">Audio transcription practice</a></nav>
     <section className="professional-explainer"><h2>Which score matters?</h2><p><strong>WPM</strong> measures prose typing in five-character words. <strong>KPM</strong> counts keystrokes per minute; <strong>KPH</strong> projects that rate across an hour. For data entry, field accuracy matters alongside speed because an incorrect date or amount can change a record.</p><a href="/data-entry-practice/">Explore all data entry practice →</a></section>
   </main>;
 }
