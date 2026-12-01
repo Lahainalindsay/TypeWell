@@ -102,7 +102,7 @@ export const seoPages: SeoPage[] = [
     intro: "Three minutes is the sweet spot between a quick check and a full benchmark — long enough that a rough opening line barely moves your final number, short enough to run a few times in a row without fatigue skewing your accuracy.",
     content: [
       "Worked example: 750 correct characters over 3 minutes gives 50 WPM: correct characters ÷ 5 ÷ elapsed minutes. Corrections remain visible in keystroke accuracy even when final text is correct. Compare the same duration and input method.",
-      "A three-minute sample gives you time to settle into a passage. Match the stated duration when a class or employer sets a requirement.",
+      "Use the three-minute test to check whether a drill transfers to normal typing. Take a baseline, practice one missed key pattern, then retake with a fresh passage in the same category. Compare errors on that pattern first, then compare WPM and accuracy.",
       "If you're tracking improvement over weeks, run the 3-minute test at the same time of day under similar conditions — same keyboard, same posture, minimal distractions — so the number you're comparing against is actually measuring your typing, not your environment. Pair it with the weak-key heatmap on your results page to turn a plateaued score into a specific practice target."
     ],
     related: [
@@ -112,7 +112,7 @@ export const seoPages: SeoPage[] = [
     ],
     faqs: [
       { question: "Is 3 minutes long enough to be accurate?", answer: "Yes for most purposes — it's long enough to average out a slow start while staying short enough to repeat several times per session." },
-      { question: "How does this compare to the 1-minute test?", answer: "Expect your 3-minute WPM to land a few points below your best 1-minute burst, since sustained accuracy is harder over a longer sample." }
+      { question: "How does this compare to the 1-minute test?", answer: "A one-minute result is a quick baseline. A three-minute result includes more text and corrections, so compare separate attempts of the same duration to track progress." }
     ]
   },
   {
@@ -123,7 +123,7 @@ export const seoPages: SeoPage[] = [
     intro: "Five minutes is the standard length used for many professional typing certifications, data-entry screenings, and administrative job requirements.",
     content: [
       "Worked example: 1250 correct characters over 5 minutes gives 50 WPM: correct characters ÷ 5 ÷ elapsed minutes. Corrections remain visible in keystroke accuracy even when final text is correct. Compare the same duration and input method.",
-      "A five-minute sample shows pace over a longer passage. For employment, follow the actual duration and scoring instructions.",
+      "Use five minutes for a practice assessment. Silence notifications, choose a passage, and run it without restarting after a mistake. Write down net WPM and accuracy together, then repeat on a different passage. For a job or course, match the stated duration, format, and scoring instructions.",
       "Because the sample is larger, your gross WPM and error-adjusted WPM will typically be closer together than on a 1-minute test — a large gap between the two on a 5-minute run is a sign accuracy, not speed, is your real limiting factor. Use the WPM Calculator to see exactly how errors are affecting your adjusted score, and generate a certificate once you have a result you're happy submitting."
     ],
     related: [
@@ -146,7 +146,7 @@ export const seoPages: SeoPage[] = [
     content: [
       "Worked example: 2500 correct characters over 10 minutes gives 50 WPM: correct characters ÷ 5 ÷ elapsed minutes. Corrections remain visible in keystroke accuracy even when final text is correct. Compare the same duration and input method.",
       "It's the test to use if you want a result that reflects your real-world stamina rather than a short-burst peak, since fatigue and attention drift both become measurable factors over ten minutes in a way they simply aren't over one or three.",
-      "If your WPM drops noticeably in the second half of a 10-minute test, that's a useful signal in itself — it usually points to hand fatigue or concentration lapses rather than a skill ceiling, and is worth training separately from raw speed. Compare your 10-minute result against your 5-minute score to see how much your accuracy and pace hold up under sustained effort."
+      "Run an endurance check on the same keyboard and passage category you use for the five-minute test. At the end, compare WPM, accuracy, and consistency. Notice whether you rushed, paused, or corrected more often late in the run. On the next attempt, start at a pace you can comfortably hold and see whether accuracy improves."
     ],
     related: [
       { href: "/5-minute-typing-test/", label: "5 Minute Typing Test" },
@@ -155,7 +155,7 @@ export const seoPages: SeoPage[] = [
     ],
     faqs: [
       { question: "Should I take the 10-minute test every time?", answer: "Not necessary for daily practice — use it periodically, weekly or monthly, as a stamina check alongside shorter daily tests." },
-      { question: "My WPM drops in the last few minutes — is that normal?", answer: "Yes, this is common and usually reflects fatigue rather than skill; see Typing Practice for drills that build endurance." }
+      { question: "My WPM drops in the last few minutes — is that normal?", answer: "Pace can vary with passage difficulty, pauses, and corrections. Compare another ten-minute attempt under similar conditions and review accuracy alongside WPM." }
     ]
   },
   {

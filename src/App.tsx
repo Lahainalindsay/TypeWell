@@ -104,6 +104,12 @@ export default function WPMTestApp({ initialPath = "/", embedded = false }: { in
         {page === "learn" && <Learn {...props} />}
         {page === "practice" && <Practice {...props} />}
         {page === "test" && <Test {...props} />}
+        {path.replace(/\/$/, "") === "/mobile-typing-test" && <p className="tool-copy">
+          Compare your score with <a href="/blog/typing-test-on-phone-vs-keyboard/">phone and physical keyboard benchmarks</a>, or <a href="/typing-practice/">practice accuracy before your next test</a>.
+        </p>}
+        {path.replace(/\/$/, "") === "/typing-practice" && <p className="tool-copy">
+          Use <a href="/practice/weak-keys/">drills based on your missed keys</a> or start with <a href="/learn/">guided touch-typing lessons</a>. Then <a href="/3-minute-typing-test/">retest your pace for three minutes</a>.
+        </p>}
         {page === "rhythm" && <Rhythm {...props} />}
         {page === "progress" && <Progress progress={progress} setProgress={setProgress} />}
         {page === "settings" && <Settings progress={progress} setProgress={setProgress} />}
@@ -124,7 +130,37 @@ function HomeTest({ progress, setProgress, record, setFocus, path, go }: SharedP
   const [passageType, setPassageType] = useState<"Sentences" | "Fun Facts" | "Tiny Dramas">("Sentences");
   const passage = useMemo(() => buildInitialPracticeText(passageType, Math.max(120, Math.round(duration * 1.8))), [duration, passageType]);
   const durationLabels: Record<number, string> = { 60: "1 Minute", 180: "3 Minutes", 300: "5 Minutes", 600: "10 Minutes" };
-  return <section className="home-test"><div className="home-test-head"><div><h2>Check Your Typing Speed</h2><p>Choose a test length, then type the passage below. Your WPM, accuracy, and consistency update as you type.</p></div><div className="duration-picker" aria-label="Typing test duration">{Object.entries(durationLabels).map(([seconds, label]) => <button className={duration === Number(seconds) ? "active" : ""} aria-pressed={duration === Number(seconds)} onClick={() => { const next = Number(seconds); setDuration(next); trackEvent("test_duration_selected", { testType: "home", duration: next }); }} key={seconds}>{label}</button>)}</div></div><div className="panel home-passage-picker"><label htmlFor="home-passage-type"><strong>Choose your typing passage</strong></label><select id="home-passage-type" aria-label="Choose typing passage" value={passageType} onChange={e => setPassageType(e.target.value as typeof passageType)}><option value="Sentences">Everyday stories</option><option value="Fun Facts">Fun Facts — surprising and sarcastic</option><option value="Tiny Dramas">Tiny Dramas — funny mini stories</option></select></div><Trainer title={`${duration / 60} Minute Typing Test`} heading="h2" subtitle="Standard 5-character word scoring with local results and no signup." comparisonCategory={passageType} target={passage} keyboardToggle regenerate={() => buildPracticeText(passageType, Math.max(120, Math.round(duration * 1.8)))} mode="test" duration={duration} progress={progress} setProgress={setProgress} onRecord={record} setFocus={setFocus} onPractice={() => go("practice", "/practice/weak-keys")} /></section>;
+  function chooseDuration(seconds: number) {
+    setDuration(seconds);
+    trackEvent("test_duration_selected", { testType: "home", duration: seconds });
+  }
+
+  return <section className="home-test">
+    <div className="home-test-head">
+      <h2>Choose a test length</h2>
+      <div className="duration-picker" aria-label="Typing test duration">
+        {Object.entries(durationLabels).map(([seconds, label]) => {
+          const selected = duration === Number(seconds);
+          return <button className={selected ? "active" : ""} aria-pressed={selected} onClick={() => chooseDuration(Number(seconds))} key={seconds}>{label}</button>;
+        })}
+      </div>
+    </div>
+    <details className="home-passage-picker">
+      <summary>Passage options</summary>
+      <label htmlFor="home-passage-type">Passage style</label>
+      <select id="home-passage-type" value={passageType} onChange={event => setPassageType(event.target.value as typeof passageType)}>
+        <option value="Sentences">Everyday stories</option>
+        <option value="Fun Facts">Fun Facts — surprising and sarcastic</option>
+        <option value="Tiny Dramas">Tiny Dramas — funny mini stories</option>
+      </select>
+    </details>
+    <Trainer title={`${duration / 60} Minute Typing Test`} heading="h2"
+      subtitle="Standard 5-character word scoring with local results and no signup."
+      comparisonCategory={passageType} target={passage} keyboardToggle showStartButton
+      regenerate={() => buildPracticeText(passageType, Math.max(120, Math.round(duration * 1.8)))}
+      mode="test" duration={duration} progress={progress} setProgress={setProgress}
+      onRecord={record} setFocus={setFocus} onPractice={() => go("practice", "/practice/weak-keys")} />
+  </section>;
 }
 
 function InternalLink({ href, go, children }: { href: string; go: (page: Page, route?: string) => void; children: React.ReactNode }) {
@@ -395,6 +431,7 @@ interface SharedProps {
 }
 
 function Trainer(props: {
+  showStartButton?: boolean;
   keyboardToggle?: boolean;
   comparisonCategory?: string;
   title: string;
@@ -578,6 +615,9 @@ function Trainer(props: {
         {props.seoCopy}
         {props.keys && <div className="key-strip">{props.keys.map((key) => <span key={key}>{key}</span>)}<small>Target {props.targetWpm} WPM · {props.targetAccuracy}% accuracy</small></div>}
         {props.progress.settings.showLiveMetrics && <div className="metrics"><Metric label="WPM" value={metrics.wpm} /><Metric label="Accuracy" value={`${metrics.accuracy}%`} /><Metric label="Consistency" value={`${metrics.consistency}%`} /><Metric label="Time" value={formatTime(metrics.elapsedMs)} />{props.duration && <Metric label="Remaining" value={formatTime(Math.max(0, props.duration * 1000 - metrics.elapsedMs))} />}</div>}
+        {props.showStartButton && <div className="actions">
+          <button type="button" className="primary" onClick={() => inputRef.current?.focus({ preventScroll: true })}>Start typing</button>
+        </div>}
         <div className="typing-surface"><TypingText target={activeTarget} statuses={session.statuses} index={session.typed.length} fontSize={props.progress.settings.fontSize} lineHeight={props.progress.settings.lineHeight} onFocusInput={() => inputRef.current?.focus({ preventScroll: true })} />
         <textarea
           ref={inputRef}
@@ -640,11 +680,14 @@ function TypingText({ target, statuses, index, fontSize, lineHeight, onFocusInpu
     // Do not re-scroll on mobile keyboard viewport resize: it can move the whole page.
   }, [target, index, fontSize, lineHeight]);
   return (
-    <div ref={viewportRef} data-typing-prompt className="typing-text typing-viewport" style={{ fontSize, lineHeight }} role="group" aria-label="Typing passage. Tap to activate typing." onMouseDown={(event) => { event.preventDefault(); onFocusInput?.(); }} onClick={onClickInput ?? onFocusInput}>
-      {targetCharacters.map((char, targetIndex) => (
-        <span key={targetIndex} className={`${statuses[targetIndex] ?? "pending"} ${targetIndex === index ? "current" : ""}`}>{char}</span>
-      ))}
-    </div>
+    <>
+      <p className="accessible-passage">{target}</p>
+      <div ref={viewportRef} data-typing-prompt className="typing-text typing-viewport" style={{ fontSize, lineHeight }} aria-hidden="true" onMouseDown={(event) => { event.preventDefault(); onFocusInput?.(); }} onClick={onClickInput ?? onFocusInput}>
+        {targetCharacters.map((char, targetIndex) => (
+          <span key={targetIndex} className={`${statuses[targetIndex] ?? "pending"} ${targetIndex === index ? "current" : ""}`}>{char}</span>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -717,10 +760,16 @@ function ResultScreen({ record, history, reset, onPractice, personalityTest = fa
         {personalityTest && <PersonalityCard metrics={record.metrics} weakKeys={record.weakKeys} />}
         <div className="actions result-actions">
           <button className="primary" onClick={reset}><RotateCcw size={18} />Retake Test</button>
-          {onPractice && <button onClick={onPractice}>Practice Weak Keys</button>}
-          {record.type === "test" && <button onClick={() => shareResult(record)}>Share Result</button>}
-          {record.type === "test" && <InternalAction href="/typing-certificate/">Create Certificate</InternalAction>}
+          {onPractice && (record.weakKeys.length > 0
+            ? <button onClick={onPractice}>Practice my missed keys</button>
+            : record.metrics.consistency < 78
+              ? <InternalAction href="/rhythm/">Practice a steady rhythm</InternalAction>
+              : <InternalAction href="/typing-practice/">Choose a practice drill</InternalAction>)}
         </div>
+        {record.type === "test" && <div className="actions">
+          <button onClick={() => shareResult(record)}>Share Result</button>
+          <InternalAction href="/typing-certificate/">Create Certificate</InternalAction>
+        </div>}
         <details className="result-details">
           <summary>Detailed breakdown and progress</summary>
           <div className="metrics">

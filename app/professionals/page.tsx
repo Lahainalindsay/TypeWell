@@ -62,6 +62,15 @@ export default function ProfessionalsPage() {
     <span className="tw-kicker">Professional keyboard skills</span>
     <h1>Professional Typing Tests</h1>
     <p className="lead">Prepare for workplace typing and data-entry assessments. Choose prose typing, structured records, or numeric keypad work based on the job you want.</p>
+    <section className="professional-explainer" aria-labelledby="practice-sequence">
+      <h2 id="practice-sequence">Practice one workplace task at a time</h2>
+      <ol>
+        <li><strong>Start with an exact copy.</strong> Try this fictional record: order <code>ORD-0184</code>, ZIP <code>02108</code>, date <code>12/04/2026</code>, amount <code>$48.90</code>.</li>
+        <li><strong>Score each field.</strong> If you submit <code>2108</code> for the ZIP but match the other three fields, you score 3 out of 4 fields, or 75%. The missing zero changes the whole field.</li>
+        <li><strong>Drill the error.</strong> Use <a href="/data-entry-practice/alphanumeric/">alphanumeric practice</a> for mixed IDs, <a href="/data-entry-practice/names-addresses/">names and addresses</a> for ZIP codes, or <a href="/data-entry-practice/currency-dates/">currency and dates</a> for misplaced decimals and separators.</li>
+        <li><strong>Put the fields together.</strong> Retest with the <a href="/data-entry-typing-test/">full data entry test</a>. If the job focuses on a keypad or recorded speech, switch to <a href="/10-key-typing-test/">10-key practice</a> or <a href="/transcription-typing-practice/">audio transcription</a>.</li>
+      </ol>
+    </section>
     <div className="professional-categories">{categories.map((category) => <section className="professional-category" key={category.heading}>
       <div><h2>{category.heading}</h2><p>{category.description}</p></div>
       <div className="professional-links">{category.links.map(([href, title, description]) => <a href={href} key={href}><strong>{title}</strong><span>{description}</span><span aria-hidden="true">↗</span></a>)}</div>

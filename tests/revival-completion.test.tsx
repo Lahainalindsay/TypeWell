@@ -42,6 +42,12 @@ it.each(languagePathways.filter(item => item.id !== 'hawaiian'))('completes $nam
   expect(certificates[0].lang).toBe('en');
   expect(certificates[1].lang).toBe(revivalTestContent[item.id].lang);
   expect(certificates[1].textContent).toContain(revivalTestContent[item.id].certificateTitle);
+  const language = host.querySelector<HTMLSelectElement>('[role="dialog"] select')!;
+  for (const [selection, lang] of [['english', 'en'], ['native', revivalTestContent[item.id].lang]]) {
+    act(() => { language.value = selection; language.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect([...host.querySelectorAll('article')].map(card => card.lang)).toEqual([lang]);
+  }
+
   expect(keyboardLayouts[item.id].url).toMatch(/^https:/);
   const svg = revivalCertificateSvg(item.id, item.native, '<img onerror="bad">', { wpm: 25, accuracy: 99, correct: 125, total: 126, elapsed: 60000, completed: '2026-11-27T00:00:00Z', material: '¶' }, false);
   expect(svg).not.toContain('<img');

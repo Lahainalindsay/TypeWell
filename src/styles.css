@@ -412,3 +412,14 @@ h1 { font-size: clamp(2rem, 4vw, 4rem); margin: 0 0 0.5rem; letter-spacing: 0; }
 .revival-character-reference span { display: grid; place-items: center; min-width: 2.8rem; min-height: 2.8rem; padding: .4rem; font-size: 1.25rem; border: 1px solid var(--line); border-radius: 7px; }
 @font-face { font-family: 'WPM Cherokee'; src: url('/fonts/noto-sans-cherokee.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
 [lang="chr"], [lang="chr"] * { font-family: 'WPM Cherokee', sans-serif; }
+
+.accessible-passage {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
