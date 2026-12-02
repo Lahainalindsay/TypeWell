@@ -1,3 +1,4 @@
+import { typingAiArticle } from "../../src/features/editorial/typingInTheAgeOfAi";
 import { guides } from "../../src/features/editorial/guides";
 import { personalityArticleTitle } from "../../src/features/editorial/personalityArticle";
 import { articlePath, languages } from "../../src/features/revival/content";
@@ -11,6 +12,7 @@ function escapeXml(value: string) {
 
 export function GET() {
   const entries = [
+    typingAiArticle,
     { path: "/blog/desk-setup-for-typing/", title: "Set Yourself Up for Success: A Desk That Works With You" },
     { path: "/blog/glossika-language-revival/", title: "The Story Doesn’t End at the Keyboard" },
     { path: "/blog/typing-personality-test/", title: personalityArticleTitle },
