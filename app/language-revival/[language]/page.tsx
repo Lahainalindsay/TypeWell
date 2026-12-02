@@ -4,6 +4,7 @@ import { Breadcrumbs } from '../../../src/components/Breadcrumbs';
 import { absoluteUrl } from '../../../src/lib/seo/site';
 import { languagePathways, revivalStoryUrl, writingNotes } from '../../../src/features/revival/pathways';
 import { guideDetails, setupSources, keyboardLayouts } from '../../../src/features/revival/guideDetails';
+import { revivalTestContent } from '../../../src/features/revival/testContent';
 import styles from '../page.module.css';
 export const dynamicParams = false;
 export function generateStaticParams() { return languagePathways.map(({id}) => ({language: id})); }
@@ -35,7 +36,11 @@ export default async function Page({params}: {params: Promise<{language: string}
    </section>
    <section id="characters"><p className={styles.sectionNumber}>03 / LEARN THE CHARACTERS</p><h2>Enter the Characters Correctly</h2>
     <div className={styles.tableScroll}><table className={styles.characterTable}><caption>{item.name} written-form reference</caption><thead><tr><th scope="col">Characters</th><th scope="col">What to notice</th><th scope="col">How to enter them</th></tr></thead><tbody>{guide.characters.map(row => <tr key={row.forms}><th scope="row" dir={item.id === 'sorani-kurdish' ? 'rtl' : 'ltr'}>{row.forms}</th><td>{row.meaning}</td><td>{row.entry}</td></tr>)}</tbody></table></div>
-    <aside className={styles.example}><strong>Check your setup with this example</strong><p dir={item.id === 'sorani-kurdish' ? 'rtl' : 'ltr'}>{guide.example}</p><p className={styles.note}>Select and copy a character if you need to configure your device. For a meaningful typing score, enter the test text yourself.</p></aside>
+    <aside className={styles.example}><strong>Check your setup with this example</strong><p lang={item.id === 'hawaiian' ? 'haw' : revivalTestContent[item.id]?.lang} dir={item.id === 'sorani-kurdish' ? 'rtl' : 'ltr'}>{guide.example}</p>
+      <label className={styles.keyboardCheck}>Try your keyboard
+        <textarea rows={2} dir={item.id === 'sorani-kurdish' ? 'rtl' : 'ltr'} lang={item.id === 'hawaiian' ? 'haw' : revivalTestContent[item.id]?.lang} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} />
+      </label>
+      <p className={styles.note}>Copy the example at your own pace. This field has no timer or score.</p><p className={styles.note}>Select and copy a character if you need to configure your device. For a meaningful typing score, enter the test text yourself.</p></aside>
     {item.id === 'hawaiian' && <aside className={styles.fallback}><h3>No Hawaiian keyboard listed?</h3><p>You can still enter ʻokina and kahakō. On Windows, search for Character Map, choose a Unicode font, select the needed character and copy it into your document. On Mac, use Character Viewer. The reference above supplies correct forms you can select and copy during setup.</p><p>ʻOkina: <strong>ʻ</strong> · lower-case kahakō: <strong>ā ē ī ō ū</strong> · upper-case: <strong>Ā Ē Ī Ō Ū</strong>.</p><p>This fallback works for occasional writing. For regular typing, a supporting input method avoids repeatedly copying marks.</p></aside>}
    </section>
    <section id="practice"><p className={styles.sectionNumber}>04 / PRACTICE</p><h2>Put Your Setup Into Practice</h2><p>{item.detail}</p><p>After a completed test, choose a certificate in English, the language tested, or both. Download the result or print it as a PDF.</p><h3>Before you start</h3><ul>{guide.checklist.map(check => <li key={check}>{check}</li>)}</ul><p>These activities measure copying accuracy and keyboard familiarity, not speaking ability or language fluency.</p><a href={item.test}>Begin {item.name} typing practice →</a></section>

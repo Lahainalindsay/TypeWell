@@ -1,3 +1,4 @@
+import { typingAiArticle } from "../src/features/editorial/typingInTheAgeOfAi";
 import { languagePathways } from "../src/features/revival/pathways";
 import { aboutUpdated, deskSetupUpdated, editorialUpdated, guideUpdated } from "../src/lib/seo/pageDates";
 import {personalities} from "../src/features/typingPersonality";
@@ -13,6 +14,7 @@ export const dynamic = "force-static";
 const localizedTypingPaths = new Set(Object.values(typingTestLanguagePaths).map(canonicalPath));
 
 const contentDates = new Map<string, string>([
+  [typingAiArticle.path, typingAiArticle.date],
   ["/transcription-typing-practice/", "2026-11-30"],
   ...[...localizedTypingPaths, ...languages.map(language => practicePath(language.id)), "/privacy/"]
     .map(path => [path, "2026-11-09"] as const),
@@ -28,7 +30,7 @@ const contentDates = new Map<string, string>([
   ["/about/", aboutUpdated],
   ["/blog/desk-setup-for-typing/", deskSetupUpdated],
   ["/", "2026-11-15"],
-  ["/blog/", "2026-11-15"],
+  ["/blog/", typingAiArticle.date],
   ["/typing-certificate/", "2026-11-15"],
   ["/contact/", "2026-10-03"],
   ["/data-entry-typing-test/", "2026-10-09"],
@@ -41,6 +43,7 @@ const contentDates = new Map<string, string>([
 ]);
 
 const supportingIndexableRoutes = [
+  typingAiArticle.path,
   "/transcription-typing-practice/",
   "/blog/desk-setup-for-typing/",
   "/blog/glossika-language-revival/",

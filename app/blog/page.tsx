@@ -1,3 +1,4 @@
+import { typingAiArticle } from "../../src/features/editorial/typingInTheAgeOfAi";
 import { ArticleCard, type ArticleCardProps } from "../../src/features/editorial/ArticleCard";
 import bridgeStyles from "./revivalBridge.module.css";
 import { languages, articlePath } from "../../src/features/revival/content";
@@ -30,6 +31,7 @@ const deskImage = { src: "/images/typing-editorial-desk-600.webp", alt: "Keyboar
 const resultsImage = { src: "/images/typing-previews/results.svg", alt: "Sample typing speed and accuracy results", width: 540, height: 310 };
 
 const featuredArticles: ArticleCardProps[] = [
+  { ...typingAiArticle, href: typingAiArticle.path, category: "Guides", image: { ...typingAiArticle.image, src: "/images/typing-in-the-age-of-ai-600.webp", width: 600, height: 300 } },
   {
     href: "/blog/desk-setup-for-typing/", title: "Set Yourself Up for Success: A Desk That Works With You",
     description: "Adjust your chair, keyboard, lighting, and papers for typing at school or work.",
@@ -74,6 +76,14 @@ const featuredArticles: ArticleCardProps[] = [
   })),
 ];
 
+const articleTopics: { id: string; title: string; categories: ArticleCardProps["category"][] }[] = [
+  { id: "guides", title: "Typing technique", categories: ["Guides"] },
+  { id: "comparisons", title: "Scores and comparisons", categories: ["Comparisons"] },
+  { id: "data-entry", title: "Data entry", categories: ["Data entry"] },
+  { id: "living-languages", title: "Living languages", categories: ["Language revival", "Language practice"] },
+  { id: "fun", title: "Typing for fun", categories: ["Fun"] }
+];
+
 export default function BlogPage() {
   const schema = {
     "@context": "https://schema.org",
@@ -93,9 +103,17 @@ export default function BlogPage() {
         <h1>All Articles</h1>
         <p>Explore typing test comparisons, practice advice, and articles about keyboard skills. <a href="/feed.xml">Subscribe via RSS</a>.</p>
 
-        <div className="article-card-grid">
-          {featuredArticles.map(article => <ArticleCard key={article.href} {...article} />)}
-        </div>
+        <nav className="professional-other" aria-label="Article topics">
+          {articleTopics.map(topic => <a href={`#${topic.id}`} key={topic.id}>{topic.title}</a>)}
+        </nav>
+        {articleTopics.map(topic => <section id={topic.id} key={topic.id} aria-labelledby={`${topic.id}-heading`}>
+          <h2 id={`${topic.id}-heading`}>{topic.title}</h2>
+          <div className="article-card-grid">
+            {featuredArticles.filter(article => topic.categories.includes(article.category)).map(article => (
+              <ArticleCard key={article.href} {...article} heading="h3" />
+            ))}
+          </div>
+        </section>)}
         <section className={bridgeStyles.bridge} aria-labelledby="revival-articles">
           <div><p className="eyebrow">Living languages</p><h2 id="revival-articles">The story belongs to the speakers. The typing tools live here.</h2><p>Our companion Language Revival blog explores community-led language renewal. WPMTest provides practical keyboard information and typing exercises. Older WPMTest history articles remain available in the archive, but new stories belong on the companion site.</p></div>
           <div className={bridgeStyles.actions}><a href="/language-revival/">Explore language typing tools →</a><a href="https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site/" target="_blank" rel="noopener noreferrer">Read revival stories ↗</a></div>

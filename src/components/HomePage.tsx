@@ -14,7 +14,7 @@ export function HomePage({ test }: { test: React.ReactNode }) {
   return <div className="home tw-wpm-test-home">
     <section className="hero"><div className="hero-copy">
       <h1>Free Typing Test — Measure Your Speed and Accuracy Instantly</h1>
-      <p>Take a free 1-, 3-, 5-, or 10-minute typing test to measure your words per minute, accuracy and consistency. Choose a time and start typing the passage to begin.</p>
+      <p>Choose a duration and type the passage to measure your speed and accuracy.</p>
     </div></section>
     <BrowserLanguageSuggestion />
     {test}

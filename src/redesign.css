@@ -74,15 +74,10 @@ body:has(.focus-active) > .site-header, body:has(.focus-active) > .site-footer {
 .home-test .key.target { color: var(--text); background: color-mix(in srgb, var(--accent), transparent 60%); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .home-test .keyboard::before, .home-test .keyboard::after, .home-test .key::after, .articulated-hands, .art-hand, .art-finger, .art-palm { display: none !important; content: none !important; }
 .home-test .home-passage-picker {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .55rem 1rem;
   margin-bottom: .75rem;
-  background: var(--tw-surface);
-  border: 1px solid var(--tw-card-line);
-  box-shadow: none;
 }
+.home-passage-picker summary { width: fit-content; cursor: pointer; }
+.home-passage-picker label { display: inline-block; margin: .5rem .5rem .5rem 0; }
 .home-passage-picker select { max-width: 100%; min-width: 0; }
 .app:not(.focus-active) .home-test .trainer > .metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .home-test .trainer > .metrics .metric { min-width: 0; }
@@ -390,7 +385,7 @@ body:has(.focus-active) > .site-header, body:has(.focus-active) > .site-footer {
   background: var(--bg);
 }
 .article-card-copy { display: flex; flex: 1; flex-direction: column; padding: var(--tw-card-padding); }
-.article-card-copy h2 { font-size: clamp(1.1rem, 2vw, 1.3rem); line-height: 1.35; margin: .5rem 0 0; }
+.article-card-copy :is(h2, h3) { font-size: clamp(1.1rem, 2vw, 1.3rem); line-height: 1.35; margin: .5rem 0 0; }
 .article-card-copy p { margin: .45rem 0 0; }
 .article-card-copy .article-card-meta, .article-card-copy .article-card-affiliate { font-size: .8rem; margin: 0; }
 .article-card-action { color: var(--accent); margin-top: auto; padding-top: .75rem; font-weight: 650; }

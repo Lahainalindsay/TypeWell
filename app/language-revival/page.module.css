@@ -70,3 +70,15 @@
 .example>p:first-of-type{font-size:clamp(1.35rem,4vw,1.8rem);line-height:1.8;overflow-wrap:anywhere}
 .fallback{border-left:3px solid var(--accent)}
 @media(max-width:600px){.characterTable th,.characterTable td{padding:12px}.characterTable{min-width:560px}.deviceGuides details,.example,.fallback{padding:18px}.pathwayNav{gap:6px 16px}}
+
+.keyboardCheck {
+  display: grid;
+  gap: .4rem;
+  margin-block: .75rem;
+}
+
+.keyboardCheck textarea {
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+}
