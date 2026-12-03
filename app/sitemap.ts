@@ -76,6 +76,7 @@ const supportingIndexableRoutes = [
   "/blog/best-typing-test-websites/",
   "/educators/",
   "/professionals/",
+  "/resources/",
   "/about/",
   "/privacy/",
   "/contact/",

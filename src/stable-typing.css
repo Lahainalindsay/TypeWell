@@ -34,6 +34,7 @@
 /* The browser must track a real, nearby caret, including on touch laptops. */
 .typing-surface { display: grid; gap: .5rem; overflow-anchor: none; min-width: 0; }
 @media (max-width: 900px), (pointer: coarse) {
+  html:has(.typing-capture-input:focus) { overflow-anchor: none; }
   .typing-text.typing-viewport,
   .home-test .typing-text.typing-viewport {
     height: var(--typing-visible-height, 150px) !important;

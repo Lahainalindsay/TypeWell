@@ -55,28 +55,29 @@ const linkSettings = ["/settings/", "Settings"] as const;
 const linkLanguageRevival = ["/language-revival/", "Language Revival"] as const;
 
 export const articlesLink = linkArticles;
+export const resourcesLink = ["/resources/", "Resources"] as const;
+export const startTestLink = "/#start-typing-test";
 export const languageRevivalLink = linkLanguageRevival;
 
 export const navigationGroups = [
-  { label: "Tests", sections: [
+  { label: "Test", sections: [
     { title: "Standard tests", links: [linkStandardTypingTest, linkMinuteTest, linkMinuteTest3, linkMinuteTest5, linkMinuteTest10] },
     { title: "Specialized tests", links: [linkTypingPersonalityTest, linkPageTypingTests, linkNumbersTest, linkPunctuationTest, linkMobileTypingTest] }
   ] },
-  { label: "Professional", sections: [
-    { title: "Professional tests", links: [linkEmploymentTypingTest, linkDataEntryTypingTest, linkCustomerServiceTypingTest, linkKeyTypingTest, linkKphTypingTest] },
-    { title: "Data entry practice", links: [linkAlphanumeric, linkNamesAddresses, linkCurrencyDates, linkInvoicesOrders] }
-  ], hub: linkProfessionalTypingTests },
   { label: "Practice", sections: [
     { title: "Build your skills", links: [linkTypingPractice, linkTouchTypingLessons, linkWeakKeyPractice, linkTypingGames, linkRhythmTrainer, linkProgress] }
   ] },
-  { label: "Languages", sections: [
-    { title: "Typing test language", links: [enLanguage, frLanguage, itLanguage, hiLanguage, esLanguage, deLanguage, ptLanguage, ruLanguage, filLanguage, hawLanguage] }
-  ], hub: languageRevivalLink }
+  { label: "For Work", sections: [
+    { title: "Professional tests", links: [linkEmploymentTypingTest, linkDataEntryTypingTest, linkCustomerServiceTypingTest, linkKeyTypingTest, linkKphTypingTest] },
+    { title: "Data entry practice", links: [linkAlphanumeric, linkNamesAddresses, linkCurrencyDates, linkInvoicesOrders] }
+  ], hub: linkProfessionalTypingTests },
 ] as const;
+
+export const typingLanguageLinks = [enLanguage, frLanguage, itLanguage, hiLanguage, esLanguage, deLanguage, ptLanguage, ruLanguage, filLanguage, hawLanguage] as const;
 
 export const footerColumns = [
   ["Typing & practice", linkStandardTypingTest, linkMinuteTest, linkMinuteTest3, linkMinuteTest5, linkPageTypingTests, linkMobileTypingTest, linkTypingPractice, linkTouchTypingLessons, linkWeakKeyPractice, linkRhythmTrainer, linkProgress],
   ["Professional & tools", linkProfessionalTypingTests, linkDataEntryTypingTest, linkCustomerServiceTypingTest, linkDataEntryPractice, linkKeyTypingTest, linkKphTypingTest, linkScoringMethodology, linkWpmCalculator, linkAverageSpeed, linkCertificate, linkSampleCertificate, linkVerifyACertificate, linkEducators, linkStudents],
-  ["Articles & languages", linkArticles, linkLanguageRevival, frLanguage, itLanguage, hiLanguage, esLanguage, deLanguage, ptLanguage, ruLanguage, filLanguage, hawLanguage],
+  ["Resources & languages", resourcesLink, linkArticles, linkLanguageRevival, frLanguage, itLanguage, hiLanguage, esLanguage, deLanguage, ptLanguage, ruLanguage, filLanguage, hawLanguage],
   ["Company", linkAbout, linkCorrectionsPolicy, linkContact, linkPrivacy, linkTerms, linkSettings],
 ] as const;

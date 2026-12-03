@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { typingTestLanguagePaths } from "../lib/seo/localized";
 import { TypingPreviews } from "./TypingPreviews";
 import { typingStudies } from "./TypingBenchmarks";
-import { AdSlot } from "./AdSlot";
+
 
 export function HomePage({ test }: { test: React.ReactNode }) {
   const popular = [
@@ -13,11 +13,11 @@ export function HomePage({ test }: { test: React.ReactNode }) {
   ];
   return <div className="home tw-wpm-test-home">
     <section className="hero"><div className="hero-copy">
-      <h1>Free Typing Test — Measure Your Speed and Accuracy Instantly</h1>
-      <p>Choose a duration and type the passage to measure your speed and accuracy.</p>
+      <h1>Type faster. Build accuracy. See your progress.</h1>
+      <p>Take a free typing test and get your speed and accuracy as soon as you finish.</p>
     </div></section>
-    <BrowserLanguageSuggestion />
     {test}
+    <BrowserLanguageSuggestion />
     <section className="home-pathways" aria-labelledby="pathways-heading">
       <h2 id="pathways-heading">Choose your path</h2>
       <div className="home-pathway-grid">
@@ -49,7 +49,14 @@ export function HomePage({ test }: { test: React.ReactNode }) {
         }))
       }) }} />
     </section>
-    <AdSlot placement="contentMiddle" />
+    <section className="home-pathways" aria-labelledby="home-resources-heading">
+      <div className="home-section-heading"><h2 id="home-resources-heading">Typing resources</h2><a href="/resources/">All resources →</a></div>
+      <div className="home-pathway-grid">
+        <a href="/blog/desk-setup-for-typing/"><h3>Set up your desk</h3><p>Adjust your keyboard, chair, and lighting for everyday typing.</p></a>
+        <a href="/language-revival/"><h3>Practice a living language</h3><p>Explore keyboard guides, typing tests, and stories of language revival.</p></a>
+        <a href="/blog/"><h3>Read the latest articles</h3><p>Find typing guides, comparisons, and workplace practice tips.</p></a>
+      </div>
+    </section>
     <section className="home-professional" aria-labelledby="professional-heading"><div>
       <p className="eyebrow">For work and job preparation</p><h2 id="professional-heading">Typing skills that translate to the workplace.</h2>
       <p>Practice alphanumeric records, names and addresses, invoices and orders, currency and dates, and numeric keypad entry. Measure WPM for prose and KPM or KPH for numeric work.</p>

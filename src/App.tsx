@@ -135,9 +135,8 @@ function HomeTest({ progress, setProgress, record, setFocus, path, go }: SharedP
     trackEvent("test_duration_selected", { testType: "home", duration: seconds });
   }
 
-  return <section className="home-test">
+  return <section className="home-test" id="start-typing-test" tabIndex={-1}>
     <div className="home-test-head">
-      <h2>Choose a test length</h2>
       <div className="duration-picker" aria-label="Typing test duration">
         {Object.entries(durationLabels).map(([seconds, label]) => {
           const selected = duration === Number(seconds);
@@ -730,19 +729,27 @@ function WeakKeyHeatmap({ weakKeys }: { weakKeys: SessionRecord["weakKeys"] }) {
 }
 
 function ResultScreen({ record, history, reset, onPractice, personalityTest = false }: { personalityTest?: boolean; record: SessionRecord; history: SessionRecord[]; reset: () => void; onPractice?: () => void }) {
-  const comparable = history.filter((item) => item.id !== record.id && item.type === record.type && item.label === record.label);
+  const dimensions = record.comparison;
+  const comparable = dimensions && dimensions.input !== "Unknown" ? history.filter((item) =>
+    item.id !== record.id && item.type === record.type && item.label === record.label &&
+    item.comparison?.duration === dimensions.duration && item.comparison.category === dimensions.category &&
+    item.comparison.language === dimensions.language && item.comparison.input === dimensions.input &&
+    item.comparison.corrections === dimensions.corrections
+  ) : [];
   const previous = comparable.at(-1);
   const previousBest = Math.max(0, ...comparable.map((item) => item.metrics.wpm));
-  const newBest = !comparable.length || record.metrics.wpm > previousBest;
+  const newBest = comparable.length > 0 && record.metrics.wpm > previousBest;
   const previousDelta = previous ? round(record.metrics.wpm - previous.metrics.wpm) : null;
   const bestDelta = previousBest ? round(record.metrics.wpm - previousBest) : null;
-  const recommendation = record.metrics.accuracy < 95
+  const needsRhythm = record.metrics.consistency < 78;
+  const missedKeys = record.weakKeys.slice(0, 3).map(({ key }) => key === " " ? "Space" : key);
+  const recommendation = missedKeys.length
+    ? `Most errors involved ${missedKeys.join(", ")}. Practice those keys before your next test.`
+    : record.metrics.accuracy < 95
     ? "Accuracy is holding back your score. Slow down until clean keystrokes feel automatic."
-    : record.metrics.consistency < 78
-      ? "Your speed varies between bursts. Rhythm training can help smooth the pace."
-      : record.weakKeys[0]
-        ? `Most errors involved ${record.weakKeys.slice(0, 3).map((key) => key.key).join(", ")}.`
-        : "Retest or choose a longer session to confirm this pace.";
+    : needsRhythm
+      ? "Your pace varied during this test. Try a steady rhythm drill."
+      : "Retest with the same settings to see how repeatable your score is.";
   return (
     <div className="result" role="dialog" aria-label="Session results">
       <div className="result-card" data-certificate-result={record.type === "test" && record.certificate ? JSON.stringify(record.certificate) : undefined}>
@@ -750,21 +757,24 @@ function ResultScreen({ record, history, reset, onPractice, personalityTest = fa
           <X size={18} aria-hidden="true" /> Exit results
         </button>
         <p className="eyebrow">{newBest ? "New personal best" : "Session complete"}</p>
-        <h2>{record.metrics.wpm} WPM · {record.metrics.accuracy}% accuracy</h2>
+        <h2>Your typing results</h2>
         <div className="metrics big result-primary-metrics">
           <Metric label="WPM" value={record.metrics.wpm} />
           <Metric label="Accuracy" value={`${record.metrics.accuracy}%`} />
           <Metric label="Consistency" value={`${record.metrics.consistency}%`} />
           <Metric label="Errors" value={record.metrics.uncorrectedErrors} />
         </div>
+        <p className="result-recommendation">{recommendation}</p>
         {personalityTest && <PersonalityCard metrics={record.metrics} weakKeys={record.weakKeys} />}
         <div className="actions result-actions">
           <button className="primary" onClick={reset}><RotateCcw size={18} />Retake Test</button>
-          {onPractice && (record.weakKeys.length > 0
-            ? <button onClick={onPractice}>Practice my missed keys</button>
-            : record.metrics.consistency < 78
-              ? <InternalAction href="/rhythm/">Practice a steady rhythm</InternalAction>
-              : <InternalAction href="/typing-practice/">Choose a practice drill</InternalAction>)}
+          {missedKeys.length > 0
+            ? onPractice
+              ? <button onClick={onPractice}>Practice my missed keys</button>
+              : <InternalAction href="/practice/weak-keys/">Practice my missed keys</InternalAction>
+            : record.metrics.accuracy < 95
+              ? <InternalAction href="/typing-practice/">Practice accuracy</InternalAction>
+              : needsRhythm && <InternalAction href="/rhythm/">Practice a steady rhythm</InternalAction>}
         </div>
         {record.type === "test" && <div className="actions">
           <button onClick={() => shareResult(record)}>Share Result</button>
@@ -785,10 +795,9 @@ function ResultScreen({ record, history, reset, onPractice, personalityTest = fa
             <Metric label="Active Time" value={formatTime(record.metrics.activeMs)} />
           </div>
           {(record.label.includes("KPH") || record.label.includes("10 Key") || record.label.includes("Numeric")) && <div className="metrics"><Metric label="KPM" value={calculateKpm(record.metrics.totalKeystrokes, record.metrics.elapsedMs)} /><Metric label="KPH" value={calculateKph(record.metrics.totalKeystrokes, record.metrics.elapsedMs)} /></div>}
-          <Sparkline values={history.filter((item) => item.id !== record.id).slice(-12).map((item) => item.metrics.wpm).concat(record.metrics.wpm)} />
+          <Sparkline values={comparable.slice(-12).map((item) => item.metrics.wpm).concat(record.metrics.wpm)} />
           {bestDelta !== null && bestDelta < 0 && <p className="hint">{Math.abs(bestDelta)} WPM below your personal best for this test.</p>}
         </details>
-        <p>{recommendation}</p>
         {record.weakKeys.length > 0 && (
           <section className="weak-key-summary" aria-labelledby="weak-key-heading">
             <div>
@@ -804,7 +813,7 @@ function ResultScreen({ record, history, reset, onPractice, personalityTest = fa
             <WeakKeyHeatmap weakKeys={record.weakKeys} />
           </section>
         )}
-        <nav className="result-next" aria-label="Related tests"><a href="/5-minute-typing-test/">Take a 5 Minute Test</a><a href="/typing-practice/">Explore practice</a></nav>
+        <nav className="result-next" aria-label="Next steps"><a href="/progress/">View Progress</a><a href="/typing-practice/">Explore practice</a></nav>
       </div>
     </div>
   );

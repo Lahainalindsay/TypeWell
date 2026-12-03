@@ -25,7 +25,7 @@ const dedicatedRoutes = new Set([
   "/educators/", "/fr/test-de-vitesse-de-frappe/", "/hi/hindi-typing-test/", "/it/test-di-velocita-di-scrittura/",
   "/fil/filipino-typing-test/", "/haw/hawaiian-typing-test/",
   "/es/prueba-de-velocidad-de-escritura/", "/de/schreibtest/", "/pt/teste-de-digitacao/", "/ru/test-skorosti-pechati/",
-  "/privacy/", "/professionals/", "/terms/", "/typing-test/code/", "/typing-test-for-kids/",
+  "/privacy/", "/professionals/", "/resources/", "/terms/", "/typing-test/code/", "/typing-test-for-kids/",
   "/typing-test-for-students/", "/typing-test-for-employment/", "/typing-test-with-numbers/", "/typing-test-with-punctuation/"
 ]);
 

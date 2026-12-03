@@ -52,9 +52,11 @@ describe("client app hydration boundary", () => {
 
     expect(app).toContain('aria-label="Exit results and return to the typing test"');
     expect(shell).toContain('className="site-mobile-toggle"');
-    expect(navigationGroups.map(group => group.label)).toContain("Professional");
+    expect(navigationGroups.map(group => group.label)).toContain("For Work");
     expect(footerColumns.some(([, ...links]) => links.some(link => link === articlesLink))).toBe(true);
-    expect(shell).toContain('className="site-mobile-articles" href={articlesLink[0]}');
+    expect(shell).toContain('[articlesLink, resourcesLink]');
+    expect(shell).toContain('className="site-start-test site-start-test-mobile"');
+    expect(app).toContain('id="start-typing-test"');
     expect(layout).toContain('<SiteHeader />{children}<SiteFooter />');
     expect(styles).toContain('max-height: calc(100dvh - 58px)');
   });
