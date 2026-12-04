@@ -69,3 +69,29 @@ it.each(["/", "/mobile-typing-test/", "/typing-personality-test/"])(
     }
   },
 );
+
+it("accepts both physical keyboard and mobile text input in the Rhythm Trainer passage", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  const host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  act(() => root.render(<App initialPath="/rhythm/" />));
+
+  const passage = host.querySelector<HTMLElement>(".typing-surface [data-typing-prompt]")!;
+  const input = passage.parentElement!.querySelector<HTMLTextAreaElement>("textarea")!;
+  expect(input.readOnly).toBe(false);
+  const start = [...host.querySelectorAll("button")].find((button) => button.textContent === "Start Timing")!;
+  act(() => start.click());
+  expect(document.activeElement).toBe(input);
+
+  act(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true, cancelable: true })));
+  expect(passage.querySelector(".current")).toBe(passage.children[1]);
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(input, "b");
+    input.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: "b" }));
+  });
+  expect(passage.querySelector(".current")).toBe(passage.children[2]);
+  expect(input.value).toBe("");
+  expect(document.activeElement).toBe(input);
+});

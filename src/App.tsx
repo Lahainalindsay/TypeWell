@@ -855,6 +855,7 @@ function Rhythm({ progress, setProgress }: SharedProps) {
   const [pulse, setPulse] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const audioRef = useRef<AudioContext | null>(null);
+  useTypingViewport(inputRef);
   const metrics = calculateRhythmMetrics(hits, 75);
   const text = mode === "Single Keys" ? "f j f j d k s l a ;" : mode === "Letter Sequences" ? "asdf jkl; fj dk sl gh ru ei" : buildInitialPracticeText(mode as PracticeMode, 25);
 
@@ -868,28 +869,48 @@ function Rhythm({ progress, setProgress }: SharedProps) {
     return () => clearInterval(id);
   }, [running, bpm, progress.settings.metronome, progress.settings.volume]);
 
-  async function begin() {
-    try {
-      if (!audioRef.current && progress.settings.metronome && typeof AudioContext !== "undefined") {
-        audioRef.current = new AudioContext();
-      }
-      if (audioRef.current?.state === "suspended") await audioRef.current.resume();
-    } catch {
-      audioRef.current = null;
-    }
+  function begin() {
+    // Keep focus in the tap handler so iOS can open its software keyboard.
+    inputRef.current?.focus({ preventScroll: true });
     setHits([]);
     setStartAt(performance.now());
     setPulse(true);
     setRunning(true);
-    if (progress.settings.metronome) playClick(audioRef, progress.settings.volume);
-    requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+
+    if (!progress.settings.metronome) return;
+    try {
+      if (!audioRef.current && typeof AudioContext !== "undefined") {
+        audioRef.current = new AudioContext();
+      }
+      const audio = audioRef.current;
+      if (audio?.state === "suspended") {
+        void audio.resume().catch(() => {
+          if (audioRef.current === audio) audioRef.current = null;
+        });
+      }
+      playClick(audioRef, progress.settings.volume);
+    } catch {
+      audioRef.current = null;
+    }
   }
 
-  function key(event: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (!running || (event.key.length !== 1 && event.key !== " ")) return;
-    event.preventDefault();
+  function recordKeystroke() {
+    if (!running) return;
     const typedAt = performance.now();
     setHits((old) => [...old, { beatAt: nearestBeat(startAt, bpm, typedAt), typedAt }]);
+  }
+
+  function onKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.ctrlKey || event.metaKey || event.nativeEvent.isComposing || splitGraphemes(event.key).length !== 1) return;
+    event.preventDefault();
+    if (!event.repeat) recordKeystroke();
+  }
+
+  function onBeforeInput(event: React.FormEvent<HTMLTextAreaElement>) {
+    const input = event.nativeEvent as InputEvent;
+    if (input.isComposing || !input.data) return;
+    event.preventDefault();
+    recordKeystroke();
   }
 
   useEffect(() => {
@@ -902,7 +923,23 @@ function Rhythm({ progress, setProgress }: SharedProps) {
       <div className="trainer-head"><div><h1>Rhythm Trainer</h1><p>Type one keystroke per beat. Use visual pulse, audio if enabled, or silent timing.</p></div><button className="primary" onClick={begin}>Start Timing</button></div>
       <div className="rhythm-grid">
         <div className="panel"><h2>Keystroke Metronome</h2><Segment values={[40,50,60,70,80,90,100,120,140,160]} value={bpm} setValue={setBpm} suffix=" BPM" /><select aria-label="Rhythm practice mode" value={mode} onChange={(e) => setMode(e.target.value)}><option>Single Keys</option><option>Letter Sequences</option><option>Words</option><option>Sentences</option></select><label className="inline-toggle"><input type="checkbox" checked={progress.settings.metronome} onChange={(event) => setProgress((old) => ({ ...old, settings: { ...old.settings, metronome: event.target.checked } }))} /> Audio metronome</label><div className={pulse ? "beat on" : "beat"} aria-label="Visual beat indicator" /></div>
-        <div className="panel"><div className="coach-title"><h2>Timing Coach</h2><button className="primary" onClick={begin}>{running ? "Restart Timing" : "Start Timing"}</button></div><TypingText target={text} statuses={[]} index={hits.length} fontSize={22} lineHeight={1.7} onFocusInput={() => inputRef.current?.focus({ preventScroll: true })} onClickInput={() => { if (!running) void begin(); else inputRef.current?.focus({ preventScroll: true }); }} /><textarea ref={inputRef} className="sr-input" value="" readOnly onKeyDown={key} aria-label="Rhythm typing input. Type one key per beat." /><p className="start-hint">{running ? "Type the displayed sequence one key per beat." : "Click Start Timing or click the text to begin."}</p><TimingHeatmap deviation={metrics.deviations.at(-1) ?? 0} /><div className="metrics"><Metric label="Rhythm Accuracy" value={`${metrics.withinTolerancePercent}%`} /><Metric label="Avg Deviation" value={`${metrics.averageDeviationMs}ms`} /><Metric label="Std Dev" value={`${metrics.standardDeviationMs}ms`} /><Metric label="Status" value={metrics.label} /></div></div>
+        <div className="panel">
+          <div className="coach-title"><h2>Timing Coach</h2><button className="primary" onClick={begin}>{running ? "Restart Timing" : "Start Timing"}</button></div>
+          <div className="typing-surface">
+            <TypingText target={text} statuses={[]} index={hits.length % Math.max(1, splitGraphemes(text).length)} fontSize={22} lineHeight={1.7} onClickInput={() => { if (!running) begin(); }} />
+            <textarea ref={inputRef} className="typing-capture-input" value="" rows={1}
+              onClick={() => { if (!running) begin(); }}
+              onKeyDown={onKeyDown} onBeforeInput={onBeforeInput}
+              onChange={(event) => { if (event.currentTarget.value) recordKeystroke(); }}
+              onPaste={(event) => event.preventDefault()} onDrop={(event) => event.preventDefault()}
+              autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
+              inputMode="text" aria-label="Rhythm typing input. Type one key per beat." aria-describedby="rhythm-typing-hint"
+            />
+          </div>
+          <p className="start-hint" id="rhythm-typing-hint">{running ? "Type the displayed sequence one key per beat." : "Tap the passage or select Start Timing to begin."}</p>
+          <TimingHeatmap deviation={metrics.deviations.at(-1) ?? 0} />
+          <div className="metrics"><Metric label="Rhythm Accuracy" value={`${metrics.withinTolerancePercent}%`} /><Metric label="Avg Deviation" value={`${metrics.averageDeviationMs}ms`} /><Metric label="Std Dev" value={`${metrics.standardDeviationMs}ms`} /><Metric label="Status" value={metrics.label} /></div>
+        </div>
       </div>
     </section>
   );
