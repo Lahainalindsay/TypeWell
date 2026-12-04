@@ -59,6 +59,8 @@ export const resourcesLink = ["/resources/", "Resources"] as const;
 export const startTestLink = "/#start-typing-test";
 export const languageRevivalLink = linkLanguageRevival;
 
+const typingLanguageLinks = [enLanguage, frLanguage, itLanguage, hiLanguage, esLanguage, deLanguage, ptLanguage, ruLanguage, filLanguage, hawLanguage] as const;
+
 export const navigationGroups = [
   { label: "Test", sections: [
     { title: "Standard tests", links: [linkStandardTypingTest, linkMinuteTest, linkMinuteTest3, linkMinuteTest5, linkMinuteTest10] },
@@ -71,9 +73,10 @@ export const navigationGroups = [
     { title: "Professional tests", links: [linkEmploymentTypingTest, linkDataEntryTypingTest, linkCustomerServiceTypingTest, linkKeyTypingTest, linkKphTypingTest] },
     { title: "Data entry practice", links: [linkAlphanumeric, linkNamesAddresses, linkCurrencyDates, linkInvoicesOrders] }
   ], hub: linkProfessionalTypingTests },
+  { label: "Languages", sections: [
+    { title: "Typing test language", links: typingLanguageLinks }
+  ], hub: languageRevivalLink },
 ] as const;
-
-export const typingLanguageLinks = [enLanguage, frLanguage, itLanguage, hiLanguage, esLanguage, deLanguage, ptLanguage, ruLanguage, filLanguage, hawLanguage] as const;
 
 export const footerColumns = [
   ["Typing & practice", linkStandardTypingTest, linkMinuteTest, linkMinuteTest3, linkMinuteTest5, linkPageTypingTests, linkMobileTypingTest, linkTypingPractice, linkTouchTypingLessons, linkWeakKeyPractice, linkRhythmTrainer, linkProgress],

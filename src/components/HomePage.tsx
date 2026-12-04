@@ -3,7 +3,8 @@ import React, { useEffect, useState } from "react";
 import { typingTestLanguagePaths } from "../lib/seo/localized";
 import { TypingPreviews } from "./TypingPreviews";
 import { typingStudies } from "./TypingBenchmarks";
-
+import { languagePathways } from "../features/revival/pathways";
+import { languageRevivalLink } from "./siteNavigation";
 
 export function HomePage({ test }: { test: React.ReactNode }) {
   const popular = [
@@ -27,6 +28,18 @@ export function HomePage({ test }: { test: React.ReactNode }) {
       </div>
     </section>
     <section className="home-popular" aria-labelledby="popular-heading"><div className="home-section-heading"><h2 id="popular-heading">Popular tests</h2><a href="/10-minute-typing-test/">10-minute test →</a></div><div className="home-popular-grid">{popular.map(([href, label]) => <a href={href} key={href}>{label}<span aria-hidden="true">→</span></a>)}</div></section>
+    <section className="home-popular home-living-languages" aria-labelledby="living-languages-heading">
+      <div className="home-section-heading">
+        <h2 id="living-languages-heading">Living Languages</h2>
+        <a href={languageRevivalLink[0]}>Explore Language Revival →</a>
+      </div>
+      <p>Living languages. A place in the digital world. Explore keyboard guides and revival stories, or go straight to a typing test.</p>
+      <div className="home-popular-grid">
+        {languagePathways.map(({ id, name, test }) => (
+          <a href={test} key={id}>{name} typing test<span aria-hidden="true">→</span></a>
+        ))}
+      </div>
+    </section>
     <section className="home-guide" aria-labelledby="guide-heading"><h2 id="guide-heading">Understanding your typing speed</h2>
       <div className="home-guide-layout">
         <div className="home-guide-copy">
@@ -53,7 +66,6 @@ export function HomePage({ test }: { test: React.ReactNode }) {
       <div className="home-section-heading"><h2 id="home-resources-heading">Typing resources</h2><a href="/resources/">All resources →</a></div>
       <div className="home-pathway-grid">
         <a href="/blog/desk-setup-for-typing/"><h3>Set up your desk</h3><p>Adjust your keyboard, chair, and lighting for everyday typing.</p></a>
-        <a href="/language-revival/"><h3>Practice a living language</h3><p>Explore keyboard guides, typing tests, and stories of language revival.</p></a>
         <a href="/blog/"><h3>Read the latest articles</h3><p>Find typing guides, comparisons, and workplace practice tips.</p></a>
       </div>
     </section>
