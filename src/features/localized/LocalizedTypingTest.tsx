@@ -1,5 +1,6 @@
 "use client";
 
+import { useTypingBeforeInput } from "../../hooks/useTypingBeforeInput";
 import { useTypingViewport } from "../../hooks/useTypingViewport";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { applyInput, calculateMetrics, createSession, round } from "../../engine/metrics";
@@ -67,22 +68,29 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
   }, []);
 
   useEffect(() => {
-    reset();
+    resetSession();
   }, [target]);
 
   useEffect(() => {
     if (result || !session.startedAt) return;
-    if (session.endedAt || remainingMs <= 0) setResult(calculateMetrics(session, performance.now()));
+    if (session.endedAt || remainingMs <= 0) {
+      inputRef.current?.blur();
+      setResult(calculateMetrics(session, performance.now()));
+    }
   }, [result, remainingMs, session]);
 
-  function reset() {
+  function resetSession() {
     setSession(createSession(target));
     setResult(null);
     setCertificateOpen(false);
     setCertificateReady(false);
     setCertificateLanguage("local");
     setCaptureValue("");
-    requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+  }
+
+  function reset() {
+    resetSession();
+    inputRef.current?.focus({ preventScroll: true });
   }
 
   function applyKeys(keys: string[]) {
@@ -101,15 +109,9 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
     }
   }
 
-  function onBeforeInput(event: React.FormEvent<HTMLTextAreaElement>) {
-    const inputEvent = event.nativeEvent as InputEvent;
-    if (inputEvent.isComposing || composing.current) return;
-    const keys = keysFromTextInput(inputEvent.inputType, inputEvent.data);
-    if (!keys.length) return;
-    event.preventDefault();
-    applyKeys(keys);
-    setCaptureValue("");
-  }
+  useTypingBeforeInput(inputRef, (keys) => {
+    if (!composing.current) applyKeys(keys);
+  });
 
   function onCompositionEnd(event: React.CompositionEvent<HTMLTextAreaElement>) {
     composing.current = false;
@@ -163,6 +165,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
       <div
         data-typing-prompt className={styles.typingText}
         lang={content.lang}
+        tabIndex={0}
       >
         {start > 0 ? <span className={styles.fade}>…</span> : null}
         {visible.map((character, visibleIndex) => {
@@ -186,7 +189,6 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
         value={captureValue}
         rows={1}
         onKeyDown={onKeyDown}
-        onBeforeInput={onBeforeInput}
         onCompositionStart={() => { composing.current = true; }}
         onCompositionEnd={onCompositionEnd}
         onChange={(event) => {

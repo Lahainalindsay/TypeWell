@@ -4,6 +4,7 @@ import { MissedFieldRetry } from "./features/dataEntry/MissedFieldRetry";
 import { TypingBenchmarks } from "./components/TypingBenchmarks";
 import { numericExercise, numericProfileForTitle } from "./features/numericProfiles";
 
+import { useTypingBeforeInput } from "./hooks/useTypingBeforeInput";
 import { useTypingViewport } from "./hooks/useTypingViewport";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Award, BarChart3, Calculator, Gamepad2, Gauge, Keyboard, LineChart, RotateCcw, Timer, X, Zap } from "lucide-react";
@@ -336,7 +337,7 @@ function DataEntryTrainer({ path, progress, setProgress, onRecord, setFocus, go,
   const [finished, setFinished] = useState<SessionRecord | null>(null);
   const [report, setReport] = useState<DataEntryMetrics | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  useTypingViewport(inputRef);
+  useTypingViewport(inputRef, !finished);
   const record = fictionalDataEntryRecords[recordIndex];
   const allFields = dataEntryFields(record);
   const fields = profile.indexes.map((index) => allFields[index]);
@@ -387,7 +388,7 @@ function NumericKeypadTrainer({ title, duration, progress, setProgress, onRecord
   const [now, setNow] = useState(() => performance.now());
   const [finished, setFinished] = useState<SessionRecord | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  useTypingViewport(inputRef);
+  useTypingViewport(inputRef, !finished);
   useEffect(() => { const id = window.setInterval(() => setNow(performance.now()), 250); return () => clearInterval(id); }, []);
   const elapsedMs = startedAt !== null ? Math.min(duration * 1000, now - startedAt) : 0;
   const numeric = calculateNumericMetrics(target, typed, elapsedMs);
@@ -408,15 +409,8 @@ function NumericKeypadTrainer({ title, duration, progress, setProgress, onRecord
   }
   const windowStart = Math.floor(typed.length / 80) * 80;
   const windowEnd = Math.min(target.length, windowStart + 160);
-  function numericBeforeInput(event: React.FormEvent<HTMLTextAreaElement>) {
-    const inputEvent = event.nativeEvent as InputEvent;
-    if (inputEvent.isComposing) return;
-    const keys = keysFromTextInput(inputEvent.inputType, inputEvent.data);
-    if (!keys.length) return;
-    event.preventDefault();
-    applyNumericKeys(keys);
-  }
-  return <section className="dashboard utility-test"><div className="trainer-head"><div><h1>{title}</h1><p>{profile === "basics" ? "Practice keypad reaches with short whole-number groups for one minute." : profile === "sustained" ? "Measure sustained numeric entry over three minutes, including decimals and leading zeroes." : "Take a one-minute mixed-number test with decimals and longer identifiers."}</p></div><button onClick={reset}><RotateCcw size={18} />Restart</button></div>{!finished ? <><div className="metrics"><Metric label="KPM" value={numeric.kpm} /><Metric label="KPH" value={numeric.kph} /><Metric label="Accuracy" value={`${numeric.accuracy}%`} /><Metric label="Time" value={formatTime(Math.max(0, duration * 1000 - elapsedMs))} /></div><div className="typing-surface"><div data-typing-prompt className="typing-text numeric-prompt" onClick={() => inputRef.current?.focus({ preventScroll: true })}>{Array.from(target.slice(windowStart, windowEnd)).map((char, offset) => { const index = windowStart + offset; return <span className={index < typed.length ? typed[index] === char ? "correct" : "incorrect" : index === typed.length ? "current" : "pending"} key={`${index}-${char}`}>{char === " " ? "·" : char}</span>; })}</div><textarea ref={inputRef} className="typing-capture-input" value="" rows={1} onKeyDown={(event) => { if (event.key.length !== 1 && event.key !== "Backspace") return; event.preventDefault(); applyNumericKeys([event.key]); }} onBeforeInput={numericBeforeInput} onChange={(event) => applyNumericKeys(keysFromTextInput("insertText", event.currentTarget.value))} autoComplete="off" autoCorrect="off" spellCheck={false} inputMode="decimal" enterKeyHint="done" aria-label="Numeric keypad typing input" /></div><p className="start-hint">Tap the number sequence to begin. Spaces between number groups advance automatically on mobile.</p><p className="mobile-typing-note">An on-screen number pad measures touchscreen entry. Use a physical 10-key keypad when preparing for a hardware-keyboard employment assessment.</p></> : <div className="result-card inline-result" data-certificate-result={JSON.stringify(finished.certificate)}><p className="eyebrow">Session complete</p><h2>{calculateKph(finished.metrics.totalKeystrokes, finished.metrics.elapsedMs)} KPH · {finished.metrics.accuracy}% accuracy</h2><div className="metrics"><Metric label="KPM" value={calculateKpm(finished.metrics.totalKeystrokes, finished.metrics.elapsedMs)} /><Metric label="KPH" value={calculateKph(finished.metrics.totalKeystrokes, finished.metrics.elapsedMs)} /><Metric label="Correct Keystrokes" value={finished.metrics.correctCharacters} /><Metric label="Incorrect Keystrokes" value={finished.metrics.incorrectCharacters} /></div><p>{finished.metrics.accuracy < 98 ? "Review errors, slow down and repeat. Practice amounts and formatting before increasing pace." : "Retake with the same device to check repeatability, then try structured records."}</p><p><a href="/data-entry-practice/currency-dates/">Practice amounts and dates</a> · <a href="/blog/wpm-vs-kph/">Understand this score</a></p><div className="actions"><button className="primary" onClick={reset}><RotateCcw size={18} />Retake Test</button><button onClick={() => shareResult(finished)}>Share Result</button><InternalAction href="/data-entry-typing-test/">Data Entry Test</InternalAction><InternalAction href="/kph-typing-test/">KPH Test</InternalAction></div></div>}<p className="tool-copy">KPM divides entered characters by elapsed minutes; KPH multiplies KPM by 60. Automatically inserted group separators count as characters. Backspace removes entries before scoring, so accuracy describes remaining text rather than every correction. Compare tools with the same rules.</p><div className="inline-links"><InternalLink href="/data-entry-typing-test/" go={go}>Data Entry Test</InternalLink><InternalLink href="/kph-typing-test/" go={go}>KPH Typing Test</InternalLink><InternalLink href="/typing-test-with-numbers/" go={go}>Typing Test With Numbers</InternalLink></div></section>;
+  useTypingBeforeInput(inputRef, applyNumericKeys, !finished);
+  return <section className="dashboard utility-test"><div className="trainer-head"><div><h1>{title}</h1><p>{profile === "basics" ? "Practice keypad reaches with short whole-number groups for one minute." : profile === "sustained" ? "Measure sustained numeric entry over three minutes, including decimals and leading zeroes." : "Take a one-minute mixed-number test with decimals and longer identifiers."}</p></div><button onClick={reset}><RotateCcw size={18} />Restart</button></div>{!finished ? <><div className="metrics"><Metric label="KPM" value={numeric.kpm} /><Metric label="KPH" value={numeric.kph} /><Metric label="Accuracy" value={`${numeric.accuracy}%`} /><Metric label="Time" value={formatTime(Math.max(0, duration * 1000 - elapsedMs))} /></div><div className="typing-surface"><div data-typing-prompt className="typing-text numeric-prompt" onClick={() => inputRef.current?.focus({ preventScroll: true })}>{Array.from(target.slice(windowStart, windowEnd)).map((char, offset) => { const index = windowStart + offset; return <span className={index < typed.length ? typed[index] === char ? "correct" : "incorrect" : index === typed.length ? "current" : "pending"} key={`${index}-${char}`}>{char === " " ? "·" : char}</span>; })}</div><textarea ref={inputRef} className="typing-capture-input" value="" rows={1} onKeyDown={(event) => { if (event.key.length !== 1 && event.key !== "Backspace") return; event.preventDefault(); applyNumericKeys([event.key]); }} onChange={(event) => applyNumericKeys(keysFromTextInput("insertText", event.currentTarget.value))} autoComplete="off" autoCorrect="off" spellCheck={false} inputMode="decimal" enterKeyHint="done" aria-label="Numeric keypad typing input" /></div><p className="start-hint">Tap the number sequence to begin. Spaces between number groups advance automatically on mobile.</p><p className="mobile-typing-note">An on-screen number pad measures touchscreen entry. Use a physical 10-key keypad when preparing for a hardware-keyboard employment assessment.</p></> : <div className="result-card inline-result" data-certificate-result={JSON.stringify(finished.certificate)}><p className="eyebrow">Session complete</p><h2>{calculateKph(finished.metrics.totalKeystrokes, finished.metrics.elapsedMs)} KPH · {finished.metrics.accuracy}% accuracy</h2><div className="metrics"><Metric label="KPM" value={calculateKpm(finished.metrics.totalKeystrokes, finished.metrics.elapsedMs)} /><Metric label="KPH" value={calculateKph(finished.metrics.totalKeystrokes, finished.metrics.elapsedMs)} /><Metric label="Correct Keystrokes" value={finished.metrics.correctCharacters} /><Metric label="Incorrect Keystrokes" value={finished.metrics.incorrectCharacters} /></div><p>{finished.metrics.accuracy < 98 ? "Review errors, slow down and repeat. Practice amounts and formatting before increasing pace." : "Retake with the same device to check repeatability, then try structured records."}</p><p><a href="/data-entry-practice/currency-dates/">Practice amounts and dates</a> · <a href="/blog/wpm-vs-kph/">Understand this score</a></p><div className="actions"><button className="primary" onClick={reset}><RotateCcw size={18} />Retake Test</button><button onClick={() => shareResult(finished)}>Share Result</button><InternalAction href="/data-entry-typing-test/">Data Entry Test</InternalAction><InternalAction href="/kph-typing-test/">KPH Test</InternalAction></div></div>}<p className="tool-copy">KPM divides entered characters by elapsed minutes; KPH multiplies KPM by 60. Automatically inserted group separators count as characters. Backspace removes entries before scoring, so accuracy describes remaining text rather than every correction. Compare tools with the same rules.</p><div className="inline-links"><InternalLink href="/data-entry-typing-test/" go={go}>Data Entry Test</InternalLink><InternalLink href="/kph-typing-test/" go={go}>KPH Typing Test</InternalLink><InternalLink href="/typing-test-with-numbers/" go={go}>Typing Test With Numbers</InternalLink></div></section>;
 }
 
 interface SharedProps {
@@ -543,8 +537,9 @@ function Trainer(props: {
       }
     };
     if (props.mode === "test") record.certificate = speedCertificateResult(record, props.duration);
+    inputRef.current?.blur();
     setFinished(record);
-    trackEvent(props.mode === "test" ? "typing_test_completed" : "typing_test_completed", {
+    trackEvent("typing_test_completed", {
       testType: props.mode,
       duration: props.duration ?? null,
       wpmRange: metricRange(finalMetrics.wpm),
@@ -577,15 +572,10 @@ function Trainer(props: {
     }
   }
 
-  function onBeforeInput(event: React.FormEvent<HTMLTextAreaElement>) {
+  useTypingBeforeInput(inputRef, (keys) => {
     if (inputMethod.current === "Unknown") inputMethod.current = "On-screen / text input";
-    const inputEvent = event.nativeEvent as InputEvent;
-    if (inputEvent.isComposing) return;
-    const keys = keysFromTextInput(inputEvent.inputType, inputEvent.data);
-    if (!keys.length) return;
-    event.preventDefault();
     applyKeys(keys);
-  }
+  });
 
   function onTextChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
     const value = event.currentTarget.value;
@@ -613,10 +603,7 @@ function Trainer(props: {
   return (
     <section className="workspace">
       <aside className="side">{props.side}</aside>
-      <section className="trainer" onMouseDown={(event) => {
-        if (event.target instanceof HTMLElement && event.target.closest("button, a, input, select, textarea, label, summary")) return;
-        inputRef.current?.focus({ preventScroll: true });
-      }}>
+      <section className="trainer">
         {!props.options && header}
         {props.seoCopy}
         {props.keys && <div className="key-strip">{props.keys.map((key) => <span key={key}>{key}</span>)}<small>Target {props.targetWpm} WPM · {props.targetAccuracy}% accuracy</small></div>}
@@ -628,7 +615,6 @@ function Trainer(props: {
           value=""
           rows={1}
           onKeyDown={onKeyDown}
-          onBeforeInput={onBeforeInput}
           onChange={onTextChange}
           autoComplete="off"
           autoCorrect="off"
@@ -656,7 +642,7 @@ function Trainer(props: {
 
 function TypingText({ target, statuses, index, fontSize, lineHeight, onFocusInput, onClickInput }: { target: string; statuses: string[]; index: number; fontSize: number; lineHeight: number; onFocusInput?: () => void; onClickInput?: () => void }) {
   const viewportRef = useRef<HTMLDivElement>(null);
-  const targetCharacters = splitGraphemes(target);
+  const targetCharacters = useMemo(() => splitGraphemes(target), [target]);
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
@@ -906,13 +892,6 @@ function Rhythm({ progress, setProgress }: SharedProps) {
     if (!event.repeat) recordKeystroke();
   }
 
-  function onBeforeInput(event: React.FormEvent<HTMLTextAreaElement>) {
-    const input = event.nativeEvent as InputEvent;
-    if (input.isComposing || !input.data) return;
-    event.preventDefault();
-    recordKeystroke();
-  }
-
   useEffect(() => {
     if (!hits.length) return;
     setProgress((old) => ({ ...old, rhythmBest: Math.max(old.rhythmBest, metrics.withinTolerancePercent) }));
@@ -929,7 +908,7 @@ function Rhythm({ progress, setProgress }: SharedProps) {
             <TypingText target={text} statuses={[]} index={hits.length % Math.max(1, splitGraphemes(text).length)} fontSize={22} lineHeight={1.7} onClickInput={() => { if (!running) begin(); }} />
             <textarea ref={inputRef} className="typing-capture-input" value="" rows={1}
               onClick={() => { if (!running) begin(); }}
-              onKeyDown={onKeyDown} onBeforeInput={onBeforeInput}
+              onKeyDown={onKeyDown}
               onChange={(event) => { if (event.currentTarget.value) recordKeystroke(); }}
               onPaste={(event) => event.preventDefault()} onDrop={(event) => event.preventDefault()}
               autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
