@@ -19,7 +19,7 @@ export function useTypingViewport(ref: RefObject<HTMLTextAreaElement | HTMLInput
       else if (caret.top < box.top + 12) prompt.scrollTop -= box.top + 12 - caret.top;
     }
     const observer = new MutationObserver(followCharacter);
-    if (prompt) observer.observe(prompt, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-typing-current"] });
+    if (prompt && !prompt.classList.contains("typing-viewport")) observer.observe(prompt, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-typing-current"] });
     function fit() {
       if (!input || document.activeElement !== input || !window.matchMedia("(max-width: 900px), (pointer: coarse)").matches) return;
       const height = viewport?.height ?? window.innerHeight;
@@ -31,9 +31,11 @@ export function useTypingViewport(ref: RefObject<HTMLTextAreaElement | HTMLInput
       const passage = prompt?.getBoundingClientRect();
       const start = passage?.top ?? field.top;
       const bottom = Math.max(field.bottom, passage?.bottom ?? field.bottom);
-      const available = height - 24;
+      const header = document.querySelector<HTMLElement>(".site-header");
+      const visibleTop = Math.max(top, header?.getBoundingClientRect().bottom ?? top);
+      const available = top + height - visibleTop - 24;
       let delta = 0;
-      if (bottom - start <= available && start < top + 12) delta = start - top - 12;
+      if (bottom - start <= available && start < visibleTop + 12) delta = start - visibleTop - 12;
       else if (bottom > top + height - 12) delta = bottom - top - height + 12;
       if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: "instant" });
     }

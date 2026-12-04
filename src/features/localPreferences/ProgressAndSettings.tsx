@@ -33,6 +33,7 @@ export function Progress({ progress, setProgress }: PreferencesProps) {
   const unit = kind === "numeric" ? "KPH" : "WPM";
 
   const weakKeys = sessions.flatMap((session) => session.weakKeys).slice(-8);
+  const hasNextLesson = lessons.some((lesson) => !progress.completedLessons.includes(lesson.id));
   const combos = sessions.flatMap((session) => session.weakCombinations).slice(-8);
 
   function download() {
@@ -57,6 +58,12 @@ export function Progress({ progress, setProgress }: PreferencesProps) {
   return (
     <section className="dashboard">
       <h1>Progress</h1><p>Your progress is stored on this device. Export a JSON backup any time; imported data is validated and never executed.</p>
+      <section className="panel" aria-label="Recommended practice">
+        <h2>What to practice next</h2>
+        {weakKeys.length ? <a href="/practice/weak-keys/">Practice your most missed keys</a>
+          : hasNextLesson ? <a href="/learn/">Continue touch typing lessons</a>
+          : <a href="/typing-practice/">Choose a practice drill</a>}
+      </section>
       <div className="panel"><h2>Compare similar tests</h2>
         <p>Your personal best deserves applause. Your progress deserves a few more data points. Match settings and check accuracy alongside speed.</p>
         <div className="settings-grid comparison-filters">

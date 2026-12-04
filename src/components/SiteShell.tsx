@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Moon, Sun, Monitor } from "lucide-react";
 import { loadProgress, saveProgress } from "../storage/progress";
 import { resolveTheme, THEME_EVENT, type ThemePreference } from "../lib/theme";
-import { articlesLink, footerColumns, navigationGroups } from "./siteNavigation";
+import { articlesLink, footerColumns, navigationGroups, resourcesLink, startTestLink } from "./siteNavigation";
 
 const themeOrder: ThemePreference[] = ["system", "light", "dark"];
 const themeIcon = { system: Monitor, light: Sun, dark: Moon } as const;
@@ -45,6 +46,8 @@ function ThemeToggle() {
 }
 
 export function SiteHeader() {
+  const path = usePathname();
+  const isHome = path === "/";
   const header = useRef<HTMLElement>(null);
   const mobileToggle = useRef<HTMLButtonElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -71,9 +74,9 @@ export function SiteHeader() {
   return <header lang="en" className="site-header" ref={header}>
     <div className="site-header-inner">
       <a className="site-brand" href="/" aria-label="WPMTest home">WPMTEST<span>.</span></a>
-      <div className="site-header-actions"><a className="site-mobile-articles" href={articlesLink[0]}>{articlesLink[1]}</a><ThemeToggle />
-      <button type="button" className="site-mobile-toggle" ref={mobileToggle} aria-controls="site-navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen((open) => !open)}>Menu <span aria-hidden="true">☰</span></button></div>
+      <button type="button" className="site-mobile-toggle" ref={mobileToggle} aria-controls="site-navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen((open) => !open)}>Menu <span aria-hidden="true">☰</span></button>
         <nav id="site-navigation" className="site-navigation" data-open={mobileOpen} aria-label="Primary navigation">
+          {!isHome && <a className="site-start-test site-start-test-mobile" href={startTestLink}>Start Test</a>}
           {navigationGroups.map((group) => <details className="site-menu" key={group.label} onToggle={(event) => {
             if (!event.currentTarget.open) return;
             header.current?.querySelectorAll(".site-menu[open]").forEach((item) => { if (item !== event.currentTarget) item.removeAttribute("open"); });
@@ -87,8 +90,14 @@ export function SiteHeader() {
               {"hub" in group && <a className="site-menu-hub" href={group.hub[0]}>{group.hub[1]} →</a>}
             </div>
           </details>)}
-          <a className="site-articles" href={articlesLink[0]}>{articlesLink[1]}</a>
+          {[articlesLink, resourcesLink].map(([href, label]) =>
+            <a key={href} href={href} aria-current={path === href || path === href.slice(0, -1) ? "page" : undefined}>{label}</a>
+          )}
         </nav>
+        <div className="site-header-actions">
+          {!isHome && <a className="site-start-test site-start-test-desktop" href={startTestLink}>Start Test</a>}
+          <ThemeToggle />
+        </div>
     </div>
   </header>;
 }
