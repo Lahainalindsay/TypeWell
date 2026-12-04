@@ -33,7 +33,7 @@ describe("client app hydration boundary", () => {
 
   it("keeps mobile input editable while focusing it through the typing prompt", () => {
     const app = readFileSync(resolve("src/App.tsx"), "utf8");
-    const styles = readFileSync(resolve("src/styles.css"), "utf8");
+    const styles = readFileSync(resolve("src/stable-typing.css"), "utf8");
 
     expect(app).toContain('className="typing-capture-input"');
     expect(app).toContain("onBeforeInput={onBeforeInput}");
@@ -41,7 +41,7 @@ describe("client app hydration boundary", () => {
     expect(app).not.toContain("Touchscreen mode measures speed");
     expect(app).not.toContain('className="typing-capture-input" value="" readOnly');
     expect(styles).toContain(".typing-capture-input");
-    expect(styles).toContain(".trainer .typing-capture-input");
+    expect(styles).toContain(".typing-surface > .typing-capture-input");
   });
 
   it("keeps mobile navigation and completed-test actions reachable", () => {

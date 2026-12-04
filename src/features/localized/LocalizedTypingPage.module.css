@@ -112,8 +112,6 @@
 .current { color: var(--text); background: color-mix(in srgb, var(--accent), transparent 78%); box-shadow: inset 2px 0 var(--accent); }
 .fade { color: color-mix(in srgb, var(--muted), var(--bg) 20%); }
 
-.captureInput { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: 0; opacity: 0; border: 0; pointer-events: none; }
-.captureInput:focus { border-color: var(--accent); outline: 3px solid rgba(8,120,239,.14); }
 .startHint, .mobileNote { color: var(--muted); line-height: 1.6; }
 .mobileNote { padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--panel); }
 
@@ -226,13 +224,5 @@
 .certificate>small{display:block;font-size:.68rem;line-height:1.4}
 @media(max-width:650px){.certificate{padding:32px 17px}.certificate header small{display:none}.certificateStats{grid-template-columns:repeat(2,minmax(0,1fr))}.certificateStats .metric:nth-child(2){border-right:0}.certificateStats .metric{border-bottom:1px solid #b58a3566}.certificateStats .metric:nth-child(n+3){border-bottom:0}}
 @media print{@page{size:landscape;margin:.3in}.certificate{break-after:page;page-break-after:always;box-shadow:none;min-height:0!important;height:7in}.certificate:last-of-type{break-after:auto;page-break-after:auto}.certificateChoice{display:none}}
-
-@media (max-width: 900px), (pointer: coarse) {
-  .captureInput {
-    position: relative; display: block; opacity: 1; pointer-events: auto;
-    width: 100%; height: 48px; min-height: 48px; padding: .65rem;
-    border: 2px solid var(--accent); border-radius: 10px; font-size: 16px; resize: none;
-  }
-}
 
 @media print { .page { margin: 0 !important; padding: 0 !important; max-width: none; } .certificate, .certificate * { visibility: visible !important; } }

@@ -317,45 +317,10 @@ h1 { font-size: clamp(2rem, 4vw, 4rem); margin: 0 0 0.5rem; letter-spacing: 0; }
 }
 :root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 @media (max-width: 900px) {
-  /* Keep the focused input in document flow on touchscreens.
-     Hidden absolute inputs cause mobile browsers to scroll away from the prompt. */
-  .trainer .typing-capture-input {
-    position: relative;
-    display: block;
-    opacity: 1;
-    pointer-events: auto;
-    width: 100%;
-    min-height: 52px;
-    height: 52px;
-    padding: .85rem 1rem;
-    border: 2px solid var(--accent);
-    border-radius: 10px;
-    background: var(--panel-strong);
-    color: var(--text);
-    font-size: 16px;
-    resize: none;
-    touch-action: manipulation;
-  }
   .trainer .typing-text {
     height: clamp(110px, 23dvh, 180px);
     padding: .85rem;
   }
-  .utility-test .typing-capture-input {
-    position: relative;
-    opacity: 1;
-    pointer-events: auto;
-    width: 100%;
-    min-height: 52px;
-    height: 52px;
-    padding: .85rem 1rem;
-    border: 2px solid var(--accent);
-    border-radius: 10px;
-    background: var(--panel-strong);
-    color: var(--text);
-    resize: none;
-    touch-action: manipulation;
-  }
-  .typing-capture-input::placeholder { color: var(--muted); opacity: 1; }
   .mobile-typing-note {
     display: block;
     margin: 0;
@@ -407,7 +372,6 @@ h1 { font-size: clamp(2rem, 4vw, 4rem); margin: 0 0 0.5rem; letter-spacing: 0; }
 
 .revival-prompt { max-height: 13rem; overflow: auto; padding: 1rem; margin: 1rem 0; font-size: clamp(1.2rem, 3vw, 1.6rem); line-height: 1.9; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 12px; }
 .revival-prompt .current { border-bottom: 3px solid var(--accent); background: color-mix(in srgb, var(--accent), transparent 80%); }
-.revival-capture { display: block; width: 100%; min-height: 7rem; font-size: 16px; line-height: 1.6; margin-block: .75rem; }
 .revival-character-reference { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
 .revival-character-reference span { display: grid; place-items: center; min-width: 2.8rem; min-height: 2.8rem; padding: .4rem; font-size: 1.25rem; border: 1px solid var(--line); border-radius: 7px; }
 @font-face { font-family: 'WPM Cherokee'; src: url('/fonts/noto-sans-cherokee.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
