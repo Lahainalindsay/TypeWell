@@ -3,7 +3,7 @@ import { Breadcrumbs } from "../../src/components/Breadcrumbs";
 import { absoluteUrl } from "../../src/lib/seo/site";
 
 const title = "Typing Resources";
-const description = "Use the WPM calculator, understand your typing speed, set up your desk, and find practice for school or work.";
+const description = "Use the WPM calculator, understand your typing speed, and find guides to setting up your desk and practicing your typing.";
 
 export const metadata: Metadata = {
   title,
@@ -27,6 +27,12 @@ const collections = [
       ["/blog/desk-setup-for-typing/", "Desk setup guide", "Adjust your chair, keyboard, and lighting. Contains affiliate links."],
       ["/typing-test-for-kids/", "Typing for kids", "Find a short test and practice tips for younger typists."],
       ["/typing-test-for-employment/", "Typing for work", "Practice for employment tests and understand your results."],
+    ],
+  },
+  {
+    title: "Language learning software",
+    links: [
+      ["/blog/glossika-language-revival/", "WPMTest × Glossika", "Explore a daily language practice routine. Contains affiliate links."],
     ],
   },
 ] as const;
