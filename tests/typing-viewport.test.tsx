@@ -61,6 +61,17 @@ it.each(["/", "/mobile-typing-test/", "/typing-personality-test/"])(
     expect(passage.children[1].classList.contains("incorrect")).toBe(true);
     expect(passage.children[2].classList.contains("current")).toBe(true);
 
+    act(() => {
+      input.dispatchEvent(new InputEvent("beforeinput", {
+        inputType: "deleteContentBackward", bubbles: true, cancelable: true
+      }));
+      input.dispatchEvent(new InputEvent("beforeinput", {
+        inputType: "insertText", data: second, bubbles: true, cancelable: true
+      }));
+    });
+    expect(passage.children[1].classList.contains("correct")).toBe(true);
+    expect(passage.children[2].classList.contains("current")).toBe(true);
+
     if (initialPath === "/") {
       const options = host.querySelector<HTMLDetailsElement>(".home-test-options")!;
       expect(options.open).toBe(false);

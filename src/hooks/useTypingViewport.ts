@@ -1,14 +1,13 @@
 import { useEffect, type RefObject } from "react";
 
-/** Fit the passage and real input into the space above the software keyboard.
- * Run on focus/viewport changes, never on keystrokes or ordinary page scrolling.
+/** Keep caret tracking inside the passage. The browser handles page scrolling
+ * when the real input receives focus.
  */
-export function useTypingViewport(ref: RefObject<HTMLTextAreaElement | HTMLInputElement | null>) {
+export function useTypingViewport(ref: RefObject<HTMLTextAreaElement | HTMLInputElement | null>, enabled = true) {
   useEffect(() => {
     const input = ref.current;
-    if (!input) return;
+    if (!enabled || !input) return;
     let frame = 0;
-    let settle = 0;
     const viewport = window.visualViewport;
     const prompt = input.parentElement?.querySelector<HTMLElement>("[data-typing-prompt]");
     function followCharacter() {
@@ -21,42 +20,34 @@ export function useTypingViewport(ref: RefObject<HTMLTextAreaElement | HTMLInput
     const observer = new MutationObserver(followCharacter);
     if (prompt && !prompt.classList.contains("typing-viewport")) observer.observe(prompt, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-typing-current"] });
     function fit() {
-      if (!input || document.activeElement !== input || !window.matchMedia("(max-width: 900px), (pointer: coarse)").matches) return;
+      if (!prompt || document.activeElement !== input ||
+        !window.matchMedia("(max-width: 900px), (pointer: coarse)").matches) return;
       const height = viewport?.height ?? window.innerHeight;
-      const top = viewport?.offsetTop ?? 0;
-      // Keep room for the input and browser chrome, including landscape phones.
-      prompt?.style.setProperty("--typing-visible-height", `${Math.max(60, Math.min(180, height - 130))}px`);
+      const normalHeight = prompt.classList.contains("typing-viewport") ? 150 : 180;
+      // Preserve the idle height unless the visible area is too short.
+      const fittedHeight = Math.max(60, height - 130);
+      if (fittedHeight < normalHeight) {
+        prompt.style.setProperty("--typing-visible-height", `${fittedHeight}px`);
+      } else {
+        prompt.style.removeProperty("--typing-visible-height");
+      }
       followCharacter();
-      const field = input.getBoundingClientRect();
-      const passage = prompt?.getBoundingClientRect();
-      const start = passage?.top ?? field.top;
-      const bottom = Math.max(field.bottom, passage?.bottom ?? field.bottom);
-      const header = document.querySelector<HTMLElement>(".site-header");
-      const visibleTop = Math.max(top, header?.getBoundingClientRect().bottom ?? top);
-      const available = top + height - visibleTop - 24;
-      let delta = 0;
-      if (bottom - start <= available && start < visibleTop + 12) delta = start - visibleTop - 12;
-      else if (bottom > top + height - 12) delta = bottom - top - height + 12;
-      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: "instant" });
     }
     function schedule() { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); }
-    function focus() {
-      schedule();
-      // Some keyboards finish their animation without a final resize event.
-      window.clearTimeout(settle);
-      settle = window.setTimeout(schedule, 350);
+    function blur() {
+      cancelAnimationFrame(frame);
+      prompt?.style.removeProperty("--typing-visible-height");
     }
-    function blur() { prompt?.style.removeProperty("--typing-visible-height"); window.clearTimeout(settle); }
-    input.addEventListener("focus", focus);
+    input.addEventListener("focus", schedule);
     input.addEventListener("blur", blur);
     viewport?.addEventListener("resize", schedule);
     window.addEventListener("resize", schedule);
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(frame); window.clearTimeout(settle);
-      input.removeEventListener("focus", focus); input.removeEventListener("blur", blur);
+      cancelAnimationFrame(frame);
+      input.removeEventListener("focus", schedule); input.removeEventListener("blur", blur);
       viewport?.removeEventListener("resize", schedule); window.removeEventListener("resize", schedule);
       prompt?.style.removeProperty("--typing-visible-height");
     };
-  }, [ref]);
+  }, [enabled, ref]);
 }

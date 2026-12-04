@@ -36,7 +36,7 @@ describe("client app hydration boundary", () => {
     const styles = readFileSync(resolve("src/stable-typing.css"), "utf8");
 
     expect(app).toContain('className="typing-capture-input"');
-    expect(app).toContain("onBeforeInput={onBeforeInput}");
+    expect(app).toContain("useTypingBeforeInput(inputRef");
     expect(app).toContain("onFocusInput={() => inputRef.current?.focus({ preventScroll: true })}");
     expect(app).not.toContain("Touchscreen mode measures speed");
     expect(app).not.toContain('className="typing-capture-input" value="" readOnly');

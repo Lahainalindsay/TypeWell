@@ -88,7 +88,7 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
     {content && mode === 'passage' && <p><a href={content.sourceUrl} target="_blank" rel="noopener noreferrer">{content.sourceTitle}</a>. {content.sourceNote}</p>}
     <p aria-live="off"><strong>{Math.ceil((duration * 1000 - elapsed) / 1000)} seconds remaining</strong> · {score.wpm} WPM · {score.accuracy}%</p>
     <div className="typing-surface">
-    <div data-typing-prompt className="revival-prompt" lang={content?.lang} dir={direction} onClick={() => input.current?.focus({ preventScroll: true })}>
+    <div data-typing-prompt className="revival-prompt" tabIndex={0} lang={content?.lang} dir={direction} onClick={() => input.current?.focus({ preventScroll: true })}>
       {expected.slice(Math.max(0, entered.length - 25), entered.length + 100).map((character, offset) => {
         const index = Math.max(0, entered.length - 25) + offset;
         return <span key={index} className={index === entered.length ? 'current' : index < entered.length ? character === entered[index] ? 'correct' : 'incorrect' : ''}>{character}</span>;
