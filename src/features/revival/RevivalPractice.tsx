@@ -87,17 +87,19 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
     {mode === 'custom' && <label>Your passage<textarea value={custom} disabled={start !== null} maxLength={4000} onChange={event => setCustom(event.target.value)} /><span>Use text you have permission to copy. It stays in this browser.</span></label>}
     {content && mode === 'passage' && <p><a href={content.sourceUrl} target="_blank" rel="noopener noreferrer">{content.sourceTitle}</a>. {content.sourceNote}</p>}
     <p aria-live="off"><strong>{Math.ceil((duration * 1000 - elapsed) / 1000)} seconds remaining</strong> · {score.wpm} WPM · {score.accuracy}%</p>
+    <div className="typing-surface">
     <div data-typing-prompt className="revival-prompt" lang={content?.lang} dir={direction} onClick={() => input.current?.focus({ preventScroll: true })}>
       {expected.slice(Math.max(0, entered.length - 25), entered.length + 100).map((character, offset) => {
         const index = Math.max(0, entered.length - 25) + offset;
         return <span key={index} className={index === entered.length ? 'current' : index < entered.length ? character === entered[index] ? 'correct' : 'incorrect' : ''}>{character}</span>;
       })}
     </div>
-    <label>Type the displayed text<textarea ref={input} lang={content?.lang} dir={direction} disabled={Boolean(result) || (mode === 'custom' && !custom.trim())} value={capture} className="revival-capture" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
+    <textarea aria-label="Type the displayed text" ref={input} lang={content?.lang} dir={direction} disabled={Boolean(result) || (mode === 'custom' && !custom.trim())} value={capture} className="typing-capture-input" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
       onPaste={event => event.preventDefault()} onDrop={event => event.preventDefault()}
       onCompositionStart={() => { composing.current = true; begin(); }}
       onCompositionEnd={event => { composing.current = false; update(event.currentTarget.value); }}
-      onChange={event => { setCapture(event.target.value); if (!composing.current) update(event.target.value); }} /></label>
+      onChange={event => { setCapture(event.target.value); if (!composing.current) update(event.target.value); }} />
+    </div>
     {result && <div role="status"><h3>Test complete</h3><p>{result.wpm} WPM · {result.accuracy}% copy accuracy · {result.correct}/{result.total} matching characters.</p>
     </div>}
     {result && content && <RevivalCertificate id={id} native={native} result={result} />}

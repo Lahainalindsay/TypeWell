@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "../../src/components/Breadcrumbs";
-import { typingLanguageLinks } from "../../src/components/siteNavigation";
 import { absoluteUrl } from "../../src/lib/seo/site";
 
 const title = "Typing Resources";
-const description = "Use the WPM calculator, understand your typing speed, set up your desk, and explore typing guides and tests in other languages.";
+const description = "Use the WPM calculator, understand your typing speed, set up your desk, and find practice for school or work.";
 
 export const metadata: Metadata = {
   title,
@@ -30,13 +29,6 @@ const collections = [
       ["/typing-test-for-employment/", "Typing for work", "Practice for employment tests and understand your results."],
     ],
   },
-  {
-    title: "Practice in another language",
-    links: [
-      ["/language-revival/", "Language Revival", "Explore living-language typing tests, keyboard guides, and history."],
-      ["/blog/glossika-language-revival/", "WPMTest × Glossika", "Explore a daily language practice routine. Contains affiliate links."],
-    ],
-  },
 ] as const;
 
 export default function ResourcesPage() {
@@ -57,9 +49,6 @@ export default function ResourcesPage() {
           </div>
         </section>
       ))}
-      <nav className="resource-languages" aria-label="Typing test languages">
-        {typingLanguageLinks.map(([href, label]) => <a href={href} key={href}>{label}</a>)}
-      </nav>
     </main>
   );
 }

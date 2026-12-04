@@ -159,14 +159,10 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
         <Metric label={content.ui.remaining} value={formatClock(remainingMs, content.locale)} />
       </div>
 
+      <div className="typing-surface">
       <div
         data-typing-prompt className={styles.typingText}
         lang={content.lang}
-        role="textbox"
-        tabIndex={0}
-        onClick={() => inputRef.current?.focus({ preventScroll: true })}
-        onFocus={() => inputRef.current?.focus({ preventScroll: true })}
-        aria-label={content.ui.inputLabel}
       >
         {start > 0 ? <span className={styles.fade}>…</span> : null}
         {visible.map((character, visibleIndex) => {
@@ -186,7 +182,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
 
       <textarea
         ref={inputRef}
-        className={styles.captureInput}
+        className="typing-capture-input"
         value={captureValue}
         rows={1}
         onKeyDown={onKeyDown}
@@ -207,6 +203,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
         inputMode="text"
         aria-label={content.ui.inputLabel}
       />
+      </div>
 
       {!result && <LocalizedKeyboard rows={content.keyboard.rows} current={currentCharacter} lang={content.lang} label={content.keyboard.name} />}
 

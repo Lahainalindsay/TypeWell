@@ -31,9 +31,23 @@
   }
 }
 
-/* The browser must track a real, nearby caret, including on touch laptops. */
-.typing-surface { display: grid; gap: .5rem; overflow-anchor: none; min-width: 0; }
+/* The passage renders the characters and feedback. The real input receives taps
+   and keystrokes in the same rectangle, including on software keyboards. */
+.typing-surface { position: relative; display: grid; width: 100%; max-width: 75ch; margin-inline: auto; overflow-anchor: none; min-width: 0; }
+.typing-surface > .typing-capture-input {
+  position: absolute; inset: 0; z-index: 1; display: block;
+  width: 100%; height: 100%; min-height: 0; margin: 0;
+  padding: .65rem; border: 0; border-radius: inherit;
+  background: transparent; color: transparent; caret-color: transparent;
+  opacity: 0; pointer-events: auto; font-size: 16px; resize: none; cursor: text;
+}
+.typing-surface:focus-within > [data-typing-prompt] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.typing-surface > .typing-capture-input:disabled { pointer-events: none; }
 @media (max-width: 900px), (pointer: coarse) {
+  .typing-surface { max-width: 100%; }
   html:has(.typing-capture-input:focus) { overflow-anchor: none; }
   .typing-text.typing-viewport,
   .home-test .typing-text.typing-viewport {
@@ -41,12 +55,6 @@
     min-height: var(--typing-visible-height, 150px) !important;
     max-height: var(--typing-visible-height, 150px) !important;
     padding: .65rem !important;
-  }
-  .typing-capture-input, .trainer .typing-capture-input, .utility-test .typing-capture-input {
-    position: relative; display: block; opacity: 1; pointer-events: auto;
-    width: 100%; height: 48px; min-height: 48px; padding: .65rem;
-    border: 2px solid var(--accent); border-radius: 10px;
-    background: var(--panel-strong); color: var(--text); font-size: 16px; resize: none;
   }
   [data-typing-prompt]:not(.typing-viewport) {
     max-height: var(--typing-visible-height, 180px) !important;

@@ -34,3 +34,38 @@ it("advances weak-key rows and scrolls the cursor without another click, includi
   expect(prompt.querySelector(".current")).toBe(prompt.children[0]);
   expect(prompt.scrollTop).toBe(0);
 });
+
+it.each(["/", "/mobile-typing-test/", "/typing-personality-test/"])(
+  "keeps typing and colored feedback in the same passage on %s",
+  (initialPath) => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root.render(<App initialPath={initialPath} />));
+
+    const passage = host.querySelector<HTMLElement>(".typing-surface [data-typing-prompt]")!;
+    const input = passage.parentElement!.querySelector<HTMLTextAreaElement>("textarea.typing-capture-input")!;
+    act(() => passage.click());
+    expect(document.activeElement).toBe(input);
+
+    const first = passage.children[0].textContent!;
+    const second = passage.children[1].textContent!;
+    act(() => {
+      for (const key of [first, second === "x" ? "y" : "x"]) {
+        input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      }
+    });
+    expect(passage.children[0].classList.contains("correct")).toBe(true);
+    expect(passage.children[1].classList.contains("incorrect")).toBe(true);
+    expect(passage.children[2].classList.contains("current")).toBe(true);
+
+    if (initialPath === "/") {
+      const options = host.querySelector<HTMLDetailsElement>(".home-test-options")!;
+      expect(options.open).toBe(false);
+      expect(passage.compareDocumentPosition(options) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(host.querySelectorAll("#living-languages li a")).toHaveLength(10);
+    }
+  },
+);
