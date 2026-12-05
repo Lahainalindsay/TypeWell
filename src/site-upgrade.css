@@ -118,13 +118,7 @@
 .home.tw-wpm-test-home .duration-picker button::after { content:" Test"; }
 .home.tw-wpm-test-home .home-test .metrics,
 .home.tw-wpm-test-home .home-test .metrics.big { margin-bottom:.25rem; }
-/* Override older fixed-height homepage rules. The prompt grows downward with its wrapped rows,
-   so the document itself scrolls naturally as the passage becomes taller. */
-.home.tw-wpm-test-home .home-test .typing-text {
-  height:auto !important;
-  min-height:0 !important;
-  max-height:none !important;
-}
+/* Passage height and internal scrolling are owned by stable-typing.css. */
 .home.tw-wpm-test-home .home-test .keyboard { margin-top:.35rem; }
 
 .home .philosophy { display:block; padding:1.5rem 0 0; }
