@@ -43,8 +43,7 @@ export const guides: Guide[] = [
    { heading: "Rehearse both requirements at once", paragraphs: ["Imagine a posting asks for 45 WPM at 95% accuracy over five minutes. Your fictional practice runs are 49 WPM at 94%, 46 WPM at 97%, and 44 WPM at 98%. Only the middle attempt meets both thresholds. An average across the runs would hide how often you met the actual requirement.", "Mark each attempt as meeting both targets or missing one. If speed clears the bar but accuracy dips, review the detailed results and drill recurring mistakes. If accuracy is steady but speed dips, repeat the five-minute sample and look for long pauses before increasing your pace."] },
    { heading: "Describe certificates honestly", paragraphs: ["A WPMTest certificate records a completed online test. It is self-administered, does not verify identity and is not accredited. Keep duration and accuracy beside the speed. Do not call it employer-approved or nationally recognized.", "Use practice to identify what to improve, then complete the assessment actually requested. Preparation is useful; collecting a certificate the employer will not accept is not a substitute."] }
   ], practice: "/typing-test-for-employment/", practiceLabel: "Practice employment prose typing"
- }
-
+ },
  {
   slug: "audio-transcription-typing-test",
   title: "Audio Transcription Test: Practice and Scoring",
