@@ -8,6 +8,7 @@ import { author, breadcrumbList, publisher } from "../../lib/seo/structured";
 import styles from "./editorial.module.css";
 type GuideTopic = Exclude<ArticleTopic, "best-typing-test-websites" | "data-entry-typing-test-for-employment">;
 const introductions: Record<GuideTopic, string> = {
+ "audio-transcription-typing-test": "Learn to follow audio assessment instructions, replay difficult phrases strategically, and understand word accuracy, exact-text scoring and word error rate without confusing listening time with WPM.",
  "wpm-vs-kph": "Use WPM for prose and KPH for numeric entry. WPMTest divides correct prose characters by five and by elapsed minutes, while KPH scales the numeric characters entered to an hourly rate.",
  "data-entry-accuracy": "Data-entry field accuracy counts exact matches, and complete-record accuracy counts rows with every field correct. One wrong value in four six-field records leaves you with 95.8% field accuracy and 75% record accuracy.",
  "avoid-data-entry-errors": "Check identifiers for swapped digits and leading zeroes, then compare amounts on both sides of the decimal. WPMTest’s record drills count an entry as correct only when it exactly matches the source.",
@@ -17,13 +18,14 @@ const relatedTopics: Record<GuideTopic, ArticleTopic[]> = {
  "wpm-vs-kph": ["data-entry-accuracy", "prepare-employment-typing-test"],
  "data-entry-accuracy": ["wpm-vs-kph", "avoid-data-entry-errors"],
  "avoid-data-entry-errors": ["data-entry-accuracy", "data-entry-typing-test-for-employment"],
- "prepare-employment-typing-test": ["data-entry-typing-test-for-employment", "best-typing-test-websites"]
+ "prepare-employment-typing-test": ["data-entry-typing-test-for-employment", "best-typing-test-websites", "audio-transcription-typing-test"],
+ "audio-transcription-typing-test": ["prepare-employment-typing-test", "wpm-vs-kph"]
 };
 
 export function guideMetadata(slug: GuideTopic): Metadata {
  const guide = guides.find(item => item.slug === slug)!;
  const url = absoluteUrl(`/blog/${slug}/`);
- const image = absoluteUrl(`/images/guides/${slug}.jpg`);
+ const image = absoluteUrl(slug === "audio-transcription-typing-test" ? "/og-default.png" : `/images/guides/${slug}.jpg`);
  return { title: guide.title.length <= 49 ? `${guide.title} | WPMTest` : guide.title, description: guide.description, alternates: { canonical:url }, robots: {index:true,follow:true}, openGraph: { title:guide.title, description:guide.description, type:"article", url, images:[{url:image,width:1200,height:630,alt:guide.title}] }, twitter: {card:"summary_large_image",title:guide.title,description:guide.description,images:[image]} };
 }
 export function GuidePage({slug}: {slug:GuideTopic}) {
@@ -34,8 +36,8 @@ export function GuidePage({slug}: {slug:GuideTopic}) {
   "@context": "https://schema.org",
   "@graph": [
    { "@type": "Article", headline: guide.title, description: guide.description,
-     mainEntityOfPage: canonical, author, publisher, datePublished: "2026-10-03", dateModified,
-     image: absoluteUrl(`/images/guides/${slug}.jpg`) },
+     mainEntityOfPage: canonical, author, publisher, datePublished: guide.datePublished ?? "2026-10-03", dateModified,
+     image: absoluteUrl(slug === "audio-transcription-typing-test" ? "/og-default.png" : `/images/guides/${slug}.jpg`) },
    breadcrumbList([{ name: "Home", url: "/" }, { name: "Articles", url: "/blog/" }, { name: guide.title, url: `/blog/${slug}/` }])
   ]
  };
@@ -62,6 +64,7 @@ export function GuidePage({slug}: {slug:GuideTopic}) {
     {slug === "avoid-data-entry-errors" && <ErrorCheck />}
     <GuideTakeaways topic={slug} />
     <RelatedGuides topics={relatedTopics[slug]} />
+    {guide.sources?.length ? <section className={styles.related} aria-labelledby="guide-sources-heading"><h2 id="guide-sources-heading">Sources and further reading</h2><ul>{guide.sources.map(source => <li key={source.url}><a href={source.url} rel="noopener noreferrer">{source.title}</a></li>)}</ul></section> : null}
     <PracticeCard href={guide.practice} label={guide.practiceLabel} />
    </div>
   </article><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}} />
