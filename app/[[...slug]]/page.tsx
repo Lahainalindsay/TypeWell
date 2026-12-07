@@ -18,7 +18,7 @@ const dedicatedRoutes = new Set([
   "/blog/typing-test-on-phone-vs-keyboard/",
   "/blog/why-learning-to-type-still-matters-in-the-age-of-ai/",
   "/customer-service-typing-test/", "/certificate/verify/",
-  "/blog/wpm-vs-kph/", "/blog/data-entry-accuracy/", "/blog/avoid-data-entry-errors/", "/blog/prepare-employment-typing-test/",
+  "/blog/wpm-vs-kph/", "/blog/data-entry-accuracy/", "/blog/avoid-data-entry-errors/", "/blog/prepare-employment-typing-test/", "/blog/audio-transcription-typing-test/",
   "/about/", "/blog/", "/blog/best-typing-test-websites/", "/blog/data-entry-typing-test-for-employment/", "/certificate/sample/", "/contact/",
   "/data-entry-practice/", "/data-entry-practice/alphanumeric/", "/data-entry-practice/currency-dates/",
   "/data-entry-practice/invoices-orders/", "/data-entry-practice/names-addresses/", "/data-entry-typing-test/",

@@ -1,4 +1,4 @@
-export interface Guide { slug: string; title: string; description: string; sections: { heading: string; paragraphs: string[] }[]; practice: string; practiceLabel: string; }
+export interface Guide { slug: string; title: string; description: string; datePublished?: string; sections: { heading: string; paragraphs: string[] }[]; practice: string; practiceLabel: string; sources?: { title: string; url: string }[]; }
 export const guides: Guide[] = [
  {
   slug: "wpm-vs-kph", title: "WPM vs KPH: How to Read Your Typing Score", description: "Worked examples of WPM, numeric KPH, corrections and accuracy using WPMTest’s actual scoring rules.",
@@ -44,4 +44,48 @@ export const guides: Guide[] = [
    { heading: "Describe certificates honestly", paragraphs: ["A WPMTest certificate records a completed online test. It is self-administered, does not verify identity and is not accredited. Keep duration and accuracy beside the speed. Do not call it employer-approved or nationally recognized.", "Use practice to identify what to improve, then complete the assessment actually requested. Preparation is useful; collecting a certificate the employer will not accept is not a substitute."] }
   ], practice: "/typing-test-for-employment/", practiceLabel: "Practice employment prose typing"
  }
+
+ {
+  slug: "audio-transcription-typing-test",
+  title: "Audio Transcription Test: Practice and Scoring",
+  description: "A practical guide to listening, replaying, proofreading and understanding transcript accuracy before a workplace audio typing assessment.",
+  datePublished: "2026-12-07",
+  sections: [
+   { heading: "Read the assessment rules before you press Play", paragraphs: [
+    "There is no universal workplace transcription format. Check the actual instructions for duration, permitted replays, playback speed, punctuation, numerals, speaker labels, corrections and whether the transcript must be verbatim or lightly edited. A test that expects every spoken word is not asking you to rewrite the speaker into a polished email.",
+    "WPMTest's practice uses short fictional workplace clips, a synthetic English voice and replay controls. It asks you to spell numbers as spoken and lets you review the full transcript. That is one transparent practice format, not a promise that an employer uses the same rules. Follow the employer's instructions when they differ."
+   ] },
+   { heading: "Listen for the whole thought, then type in phrases", paragraphs: [
+    "If the assessment permits it, listen once for the overall message before chasing individual words. Notice the topic, speaker, names, sequence and likely sentence boundaries. Context can help you recognize a familiar term, but it is not permission to invent a word you did not hear.",
+    "Work in short phrases that you can hold accurately. Type the words you heard, then continue. If you are simulating a no-pause assessment, keep moving and save uncertain details for the review time the instructions allow. A perfect first listen is not a requirement; careful recovery is part of the task."
+   ] },
+   { heading: "Replay with a purpose", paragraphs: [
+    "Replay the uncertain phrase rather than restarting the entire recording every time. Pause or seek to the relevant point, listen for the consonants and word endings, then return to the sentence. Repeatedly replaying a clear section is not proofreading; it is just giving the audio a second job as background music.",
+    "A slower playback speed can help you distinguish a difficult phrase during practice. WPMTest offers 0.75×, 1× and 1.25×. Slower playback also increases elapsed attempt time, and the history records playback settings and play starts. Return to normal speed for a realistic final run, and do not use speed controls if the real assessment forbids them."
+   ] },
+   { heading: "Transcribe the words, not the version you wish they had said", paragraphs: [
+    "For verbatim work, do not silently repair grammar, remove repeated words or replace a speaker's wording with a more elegant sentence. If the instructions request edited prose, follow that style instead. Names, abbreviations and numbers deserve special attention because one plausible-looking substitution can change the meaning.",
+    "The WPMTest sample asks you to spell numbers as spoken, so “fifteen” and “15” are different entries. An employer may require numerals, timestamps or a house style; use that specification instead. Punctuation and capitalization should follow the task instructions, not a guess about what the scoring software might prefer."
+   ] },
+   { heading: "Read the score without inventing a WPM", paragraphs: [
+    "Word error rate (WER) counts substitutions, deletions and insertions against the reference word count: (substitutions + deletions + insertions) ÷ reference words × 100. WPMTest's word-accuracy display is 100 minus that error rate, floored at zero. WER can exceed 100% when the transcript contains many extra words. These are text-comparison measures, not a judgment of comprehension or professional readiness.",
+    "The word comparison ignores case and punctuation; the separate exact-text score includes them. The exercise also normalizes Unicode, curly apostrophes and repeated whitespace. Its total time includes listening, pauses and editing, so it deliberately does not report prose WPM. Correcting a mistake changes the final transcript; it does not turn this listening-and-editing task into a standard keyboard-speed test."
+   ] },
+   { heading: "Use a short practice loop, then change the clip", paragraphs: [
+    "Choose a clip you have not memorized. Listen, transcribe, replay only the uncertain phrase, submit, and review the substitutions, missing words and additions. Pick one recurring error to work on next: number forms, word endings, names or punctuation. Then move to another clip and see whether the same problem appears.",
+    "Repeating the same recording can improve recall of that recording without proving that your transcription skill has improved. Rotate the available clips and compare like-for-like attempts. This is a practical routine, not a validated training prescription; adjust it to the duration and rules of the assessment you actually need to take."
+   ] },
+   { heading: "Keep real customer and patient material out of practice", paragraphs: [
+    "Use fictional or appropriately licensed audio for practice. Do not paste private customer calls, patient details, financial records or confidential workplace recordings into a public exercise. WPMTest's bundled examples are fictional and its history stores attempt metrics locally in the browser; an exported history file is still personal performance data, so keep it somewhere appropriate.",
+    "A completed practice run is not an accredited credential, a proctored result or proof that an employer will accept your score. Use it to identify what to improve, then follow the named provider and conditions in the real assessment."
+   ] }
+  ],
+  practice: "/transcription-typing-practice/",
+  practiceLabel: "Try audio transcription typing practice",
+  sources: [
+   { title: "NIST — OpenASR20 Evaluation Plan (word error rate)", url: "https://www.nist.gov/system/files/documents/2021/08/03/OpenASR20_EvalPlan_v1_5.pdf" },
+   { title: "W3C — Understanding WCAG 2.2: Audio-only and Video-only (Prerecorded)", url: "https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded" }
+  ]
+ }
+
 ];

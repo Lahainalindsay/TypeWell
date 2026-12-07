@@ -5,5 +5,5 @@ export const deskSetupUpdated = deskSetupPublished;
 export const editorialUpdated = "2026-11-12";
 
 export function guideUpdated(slug: string) {
-  return slug === "wpm-vs-kph" ? "2026-11-14" : editorialUpdated;
+  return slug === "audio-transcription-typing-test" ? "2026-12-07" : slug === "wpm-vs-kph" ? "2026-11-14" : editorialUpdated;
 }

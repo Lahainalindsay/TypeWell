@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-labelledby="title desc">
+  <title id="title">Listen, type and review an audio transcript</title>
+  <desc id="desc">Three connected steps: listen for meaning, type in short phrases, and review word and exact-text accuracy.</desc>
+  <rect width="760" height="280" rx="22" fill="#f5f2ec"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#202b32">
+    <g transform="translate(28 34)">
+      <rect width="210" height="212" rx="16" fill="#fff" stroke="#c8d2d5" stroke-width="2"/>
+      <circle cx="105" cy="64" r="34" fill="#e4f0ef"/>
+      <path d="M79 64h8l7-17 12 34 10-27 8 10h8" fill="none" stroke="#256b69" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="105" y="132" text-anchor="middle" font-size="22" font-weight="700">LISTEN</text>
+      <text x="105" y="163" text-anchor="middle" font-size="14">Understand the</text>
+      <text x="105" y="184" text-anchor="middle" font-size="14">whole thought</text>
+    </g>
+    <path d="M250 140h22m-8-8 8 8-8 8" fill="none" stroke="#64777d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(275 34)">
+      <rect width="210" height="212" rx="16" fill="#fff" stroke="#c8d2d5" stroke-width="2"/>
+      <circle cx="105" cy="64" r="34" fill="#e9edf5"/>
+      <rect x="76" y="48" width="58" height="34" rx="5" fill="none" stroke="#3c5e91" stroke-width="3"/>
+      <path d="M84 58h7m5 0h7m5 0h7m5 0h7M84 70h7m5 0h7m5 0h7m5 0h7" stroke="#3c5e91" stroke-width="3" stroke-linecap="round"/>
+      <text x="105" y="132" text-anchor="middle" font-size="22" font-weight="700">TYPE</text>
+      <text x="105" y="163" text-anchor="middle" font-size="14">Work in short</text>
+      <text x="105" y="184" text-anchor="middle" font-size="14">spoken phrases</text>
+    </g>
+    <path d="M497 140h22m-8-8 8 8-8 8" fill="none" stroke="#64777d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(522 34)">
+      <rect width="210" height="212" rx="16" fill="#fff" stroke="#c8d2d5" stroke-width="2"/>
+      <circle cx="105" cy="64" r="34" fill="#f4ebdf"/>
+      <path d="m86 64 12 12 27-29" fill="none" stroke="#8b5c2b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="105" y="132" text-anchor="middle" font-size="22" font-weight="700">REVIEW</text>
+      <text x="105" y="163" text-anchor="middle" font-size="14">Check word errors</text>
+      <text x="105" y="184" text-anchor="middle" font-size="14">and exact text</text>
+    </g>
+  </g>
+</svg>

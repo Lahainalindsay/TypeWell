@@ -22,6 +22,6 @@ export default function Page() {
       <p>Total attempt time includes listening, pauses and editing. No WPM is calculated from this combined task. Opening the reference or pasting text is disclosed without a hidden score penalty.</p>
       <p>Scoring reference: <a href="https://www.nist.gov/system/files/documents/2021/08/03/OpenASR20_EvalPlan_v1_5.pdf">NIST word error rate definition</a>. Accessibility reference: <a href="https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded">W3C prerecorded audio alternatives</a>.</p>
     </section>
-    <nav className="actions" aria-label="Related typing practice"><a href="/customer-service-typing-test/">Customer service typing</a><a href="/typing-test-for-employment/">Employment typing</a><a href="/typing-test-with-punctuation/">Punctuation practice</a><a href="/progress/">Prose and numeric progress</a></nav>
+    <nav className="actions" aria-label="Related typing practice"><a href="/customer-service-typing-test/">Customer service typing</a><a href="/typing-test-for-employment/">Employment typing</a><a href="/typing-test-with-punctuation/">Punctuation practice</a><a href="/progress/">Prose and numeric progress</a><a href="/blog/audio-transcription-typing-test/">Read the transcription practice guide</a></nav>
   </main>;
 }
