@@ -1,5 +1,14 @@
 # Editorial review — 2026-12-07
 
+## Previous proposals and PR status reconciliation
+
+- The 2026-11-30 proposal for **Audio Transcription Typing Practice** is no longer merely proposed. It was approved and implemented in [PR #43](https://github.com/Lahainalindsay/TypeWell/pull/43), merged 2026-12-01. The live Professional hub links to Audio Transcription Practice. The route itself could not be fetched directly in this review, so playback and deployed-route behavior were not re-verified.
+- [PR #41](https://github.com/Lahainalindsay/TypeWell/pull/41) and [PR #42](https://github.com/Lahainalindsay/TypeWell/pull/42) merged 2026-11-27. PR #41 added missed-field retries and comparable progress; PR #42 completed the ten featured Language Revival typing pathways, keyboard/history links and bilingual certificate options. The previously recorded mobile/desktop, RTL/IME and print-PDF visual QA remains a manual follow-up.
+- [PR #44](https://github.com/Lahainalindsay/TypeWell/pull/44) merged 2026-12-02, adding typing-flow/practice discovery changes and the AI-age typing article.
+- [PR #45](https://github.com/Lahainalindsay/TypeWell/pull/45), [#46](https://github.com/Lahainalindsay/TypeWell/pull/46), [#47](https://github.com/Lahainalindsay/TypeWell/pull/47) and [#48](https://github.com/Lahainalindsay/TypeWell/pull/48) merged 2026-12-04. These cover navigation/homepage polish, restoring the Languages menu and Living Languages section, and mobile/software-keyboard input stability. Physical-device keyboard checks remain distinct from emulation.
+- [PR #49](https://github.com/Lahainalindsay/TypeWell/pull/49) merged 2026-12-06, restoring the compact follow-along passage. Its PR records real iPhone Safari/software-keyboard verification as still pending.
+- No open PRs were found before this review. This review creates [PR #50](https://github.com/Lahainalindsay/TypeWell/pull/50); it remains open and unmerged.
+
 ## Selected improvement
 
 Add a focused article, **Audio Transcription Test: Practice and Scoring**, at `/blog/audio-transcription-typing-test/`. This supports the existing audio transcription practice page rather than adding another overlapping tool.
