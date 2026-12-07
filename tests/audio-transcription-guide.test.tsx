@@ -6,6 +6,7 @@ import { guides } from "../src/features/editorial/guides";
 import sitemap from "../app/sitemap";
 import { GET as getFeed } from "../app/feed.xml/route";
 import { SITE_ORIGIN } from "../src/lib/seo/site";
+import BlogPage from "../app/blog/page";
 
 const slug = "audio-transcription-typing-test";
 const path = `/blog/${slug}/`;
@@ -25,6 +26,12 @@ describe("audio transcription editorial guide", () => {
     expect(page.querySelector('a[href="https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded"]')).not.toBeNull();
     expect(page.textContent).toContain("Word error rate");
     expect(page.textContent).toContain("does not report prose WPM");
+    const structuredData = Array.from(page.querySelectorAll('script[type="application/ld+json"]')).map(node => JSON.parse(node.textContent || "{}"));
+    expect(JSON.stringify(structuredData)).toContain('"@type":"Article"');
+    expect(JSON.stringify(structuredData)).toContain('"datePublished":"2026-12-07"');
+    const listing = renderToStaticMarkup(<BlogPage />);
+    expect(listing).toContain(`/blog/${slug}/`);
+    expect(listing).toContain("Audio Transcription Test: Practice and Scoring");
   });
 
   it("uses a canonical URL and appears once in the sitemap and RSS feed", async () => {
@@ -34,6 +41,7 @@ describe("audio transcription editorial guide", () => {
     const urls = sitemap().map(entry => entry.url);
     expect(urls.filter(url => url === `${SITE_ORIGIN}${path}`)).toHaveLength(1);
     const feed = await (await getFeed()).text();
-    expect(feed.split(path).length - 1).toBe(1);
+    const matchingItems = feed.split("<item>").slice(1).filter(item => item.includes(path));
+    expect(matchingItems).toHaveLength(1);
   });
 });
