@@ -1,3 +1,4 @@
+import { typingFasterArticle } from "../../src/features/editorial/typingFasterArticle";
 import { typingAiArticle } from "../../src/features/editorial/typingInTheAgeOfAi";
 import { guides } from "../../src/features/editorial/guides";
 import { personalityArticleTitle } from "../../src/features/editorial/personalityArticle";
@@ -12,6 +13,7 @@ function escapeXml(value: string) {
 
 export function GET() {
   const entries = [
+    typingFasterArticle,
     typingAiArticle,
     { path: "/blog/desk-setup-for-typing/", title: "Set Yourself Up for Success: A Desk That Works With You" },
     { path: "/blog/glossika-language-revival/", title: "The Story Doesn’t End at the Keyboard" },
