@@ -4,6 +4,7 @@ import { SITE_NAME } from "../../lib/seo/site";
 import { TypingPreviews } from "../../components/TypingPreviews";
 import GlossikaCard from '../partners/GlossikaCard';
 import {localizedGlossikaCourses} from '../partners/glossika';
+import PassageTranslation from "../revival/PassageTranslation";
 import LocalizedTypingTest from "./LocalizedTypingTest";
 import type { LocalizedTypingContent } from "./content";
 import styles from "./LocalizedTypingPage.module.css";
@@ -30,8 +31,9 @@ export default function LocalizedTypingPage({ content }: { content: LocalizedTyp
         <p>{content.intro}</p>
       </section>
 
-      {content.lang === "haw" && <nav aria-label="Hawaiian language resources"><a href="/language-revival/hawaiian/">Discover the Language</a> · <a href="#haw-keyboard-heading">Keyboard &amp; Setup Guide</a> · <a href={revivalStoryUrl("hawaiian")} target="_blank" rel="noopener noreferrer">The Revival Story ↗</a></nav>}
+      {content.lang === "haw" && <nav aria-label="Hawaiian language resources"><a href="/language-revival/hawaiian/">Hawaiian language guide</a> · <a href="/language-revival/hawaiian/#keyboard-setup">Set up your keyboard</a> · <a href={revivalStoryUrl("hawaiian")} target="_blank" rel="noopener noreferrer">The Revival Story ↗</a></nav>}
       <LocalizedTypingTest content={content} />
+      {content.lang === "haw" && <PassageTranslation id="hawaiian" />}
 
       <section className={styles.keyboardSection} aria-labelledby={`${content.lang}-keyboard-heading`}>
         <div>

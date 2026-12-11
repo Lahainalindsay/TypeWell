@@ -53,7 +53,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
   useTypingViewport(inputRef);
   const metrics = calculateMetrics(session, now || performance.now());
   const targetCharacters = useMemo(() => splitGraphemes(target), [target]);
-  const remainingMs = session.startedAt ? Math.max(0, duration * 1000 - ((now || performance.now()) - session.startedAt)) : duration * 1000;
+  const remainingMs = session.startedAt !== null ? Math.max(0, duration * 1000 - ((now || performance.now()) - session.startedAt)) : duration * 1000;
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(performance.now()), 200);
@@ -72,12 +72,12 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
   }, [target]);
 
   useEffect(() => {
-    if (result || !session.startedAt) return;
+    if (result || session.startedAt === null) return;
     if (session.endedAt || remainingMs <= 0) {
       inputRef.current?.blur();
-      setResult(calculateMetrics(session, performance.now()));
+      setResult(calculateMetrics(session, session.startedAt + duration * 1000));
     }
-  }, [result, remainingMs, session]);
+  }, [result, remainingMs, session, duration]);
 
   function resetSession() {
     setSession(createSession(target));
@@ -90,15 +90,16 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
 
   function reset() {
     resetSession();
-    inputRef.current?.focus({ preventScroll: true });
+    requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
   }
 
   function applyKeys(keys: string[]) {
     if (!keys.length || result) return;
-    setSession((previous) => keys.reduce(
-      (state, key, index) => applyInput(state, key, performance.now() + index),
-      previous
-    ));
+    const time = performance.now();
+    setSession((previous) => {
+      if (previous.endedAt !== null || (previous.startedAt !== null && time - previous.startedAt >= duration * 1000)) return previous;
+      return keys.reduce((state, key) => applyInput(state, key, time), previous);
+    });
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -153,7 +154,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
         ))}
       </fieldset>
 
-      <div className={styles.metrics} aria-live="polite">
+      <div className={styles.metrics}>
         <Metric label={content.ui.wpm} value={metrics.wpm} />
         <Metric label={content.ui.accuracy} value={`${metrics.accuracy}%`} />
         <Metric label={content.ui.consistency} value={`${metrics.consistency}%`} />
@@ -188,6 +189,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
         className="typing-capture-input"
         value={captureValue}
         rows={1}
+        disabled={Boolean(result)}
         onKeyDown={onKeyDown}
         onCompositionStart={() => { composing.current = true; }}
         onCompositionEnd={onCompositionEnd}
@@ -209,8 +211,9 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
 
       {!result && <LocalizedKeyboard rows={content.keyboard.rows} current={currentCharacter} lang={content.lang} label={content.keyboard.name} />}
 
+      <div className={styles.resultAnnouncement} role="status">{result && `${content.ui.complete}. ${resultTitle}`}</div>
       {result ? (
-        <div className={styles.result} role="dialog" aria-label={content.ui.complete}>
+        <div className={styles.result}>
           <p className={styles.eyebrow}>{content.ui.complete}</p>
           <h2>{resultTitle}</h2>
           <div className={styles.metrics}>

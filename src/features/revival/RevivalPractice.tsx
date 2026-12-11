@@ -5,6 +5,7 @@ import { splitGraphemes } from '../../engine/graphemes';
 import { useTypingViewport } from '../../hooks/useTypingViewport';
 import { revivalTestContent } from './testContent';
 import { languagePathways } from './pathways';
+import PassageTranslation from './PassageTranslation';
 import RevivalCertificate, { type RevivalResult } from './RevivalCertificate';
 import styles from '../localized/LocalizedTypingPage.module.css';
 
@@ -46,15 +47,15 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
   const score = copyScore(target, typed, elapsed);
   const direction = content?.direction === 'rtl' ? 'rtl' : 'ltr';
 
-  function finish(time: number, text = typed) {
-    const elapsed = Math.max(1, Math.min(duration * 1000, time - (start ?? time)));
+  function finish(time: number, text = typed, startedAt = start ?? time) {
+    const elapsed = Math.max(1, Math.min(duration * 1000, time - startedAt));
     setNow(time); setCapture(text);
     setResult({ ...copyScore(target, text, elapsed), elapsed, completed: new Date().toISOString(), material: mode === 'passage' ? '¶' : mode === 'characters' ? 'Aa' : '✎' });
   }
   useEffect(() => {
     if (start === null || result) return;
     const timer = window.setInterval(() => {
-      const time = Date.now();
+      const time = performance.now();
       if (time - start >= duration * 1000) finish(start + duration * 1000);
       else setNow(time);
     }, 100);
@@ -65,19 +66,17 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
     setTyped(''); setCapture(''); setStart(null); setNow(0); setResult(null); composing.current = false;
     requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
   }
-  function begin() {
-    if (start === null) { const time = Date.now(); setStart(time); setNow(time); }
-  }
   function update(value: string) {
-    const time = Date.now();
+    const time = performance.now();
     if (start !== null && time - start >= duration * 1000) { finish(start + duration * 1000); return; }
-    begin();
+    if (start === null && !value) return;
+    if (start === null) setStart(time);
     const text = splitGraphemes(value).slice(0, expected.length).join('');
     setTyped(text); setCapture(text); setNow(time);
-    if (text === target) finish(time, text);
+    if (text === target) finish(time, text, start ?? time);
   }
   const native = languagePathways.find(language => language.id === id)?.native ?? name;
-  return <section className={styles.testPanel} aria-label={`${name} typing test`}>
+  return <><section className={styles.testPanel} aria-label={`${name} typing test`}>
     <h2>{name} Typing Test</h2>
     <p>Choose a duration and material, then copy the displayed text. The timer begins with your first input.</p>
     <div className={styles.resultActions}>
@@ -88,7 +87,7 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
     {content && mode === 'passage' && <p><a href={content.sourceUrl} target="_blank" rel="noopener noreferrer">{content.sourceTitle}</a>. {content.sourceNote}</p>}
     <p aria-live="off"><strong>{Math.ceil((duration * 1000 - elapsed) / 1000)} seconds remaining</strong> · {score.wpm} WPM · {score.accuracy}%</p>
     <div className="typing-surface">
-    <div data-typing-prompt className="revival-prompt" tabIndex={0} lang={content?.lang} dir={direction} onClick={() => input.current?.focus({ preventScroll: true })}>
+    <div data-typing-prompt className="revival-prompt" lang={content?.lang} dir={direction} onClick={() => input.current?.focus({ preventScroll: true })}>
       {expected.slice(Math.max(0, entered.length - 25), entered.length + 100).map((character, offset) => {
         const index = Math.max(0, entered.length - 25) + offset;
         return <span key={index} className={index === entered.length ? 'current' : index < entered.length ? character === entered[index] ? 'correct' : 'incorrect' : ''}>{character}</span>;
@@ -96,14 +95,13 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
     </div>
     <textarea aria-label="Type the displayed text" ref={input} lang={content?.lang} dir={direction} disabled={Boolean(result) || (mode === 'custom' && !custom.trim())} value={capture} className="typing-capture-input" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
       onPaste={event => event.preventDefault()} onDrop={event => event.preventDefault()}
-      onCompositionStart={() => { composing.current = true; begin(); }}
+      onCompositionStart={() => { composing.current = true; }}
       onCompositionEnd={event => { composing.current = false; update(event.currentTarget.value); }}
       onChange={event => { setCapture(event.target.value); if (!composing.current) update(event.target.value); }} />
     </div>
-    {result && <div role="status"><h3>Test complete</h3><p>{result.wpm} WPM · {result.accuracy}% copy accuracy · {result.correct}/{result.total} matching characters.</p>
-    </div>}
+    <div role="status">{result && <><h3>Test complete</h3><p>{result.wpm} WPM · {result.accuracy}% copy accuracy · {result.correct}/{result.total} matching characters.</p></>}</div>
     {result && content && <RevivalCertificate id={id} native={native} result={result} />}
     <button type="button" onClick={reset}>Restart test</button>
     <p>Scoring compares the final copied text with the target after NFC normalization. Corrections replace earlier mistakes. WPM means matching grapheme clusters ÷ 5 ÷ elapsed minutes. Compare the same material, keyboard and duration. The certificate records this copying result and does not certify language fluency.</p>
-  </section>;
+  </section>{content && <PassageTranslation id={id} mode={mode} key={mode} />}</>;
 }

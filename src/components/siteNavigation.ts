@@ -57,7 +57,7 @@ const linkLanguageRevival = ["/language-revival/", "Language Revival"] as const;
 export const articlesLink = linkArticles;
 export const resourcesLink = ["/resources/", "Resources"] as const;
 export const startTestLink = "/#start-typing-test";
-export const languageRevivalLink = linkLanguageRevival;
+export const languageRevivalLink = ["/language-revival/", "My Living Languages"] as const;
 
 export const typingLanguageLinks = [enLanguage, frLanguage, itLanguage, hiLanguage, esLanguage, deLanguage, ptLanguage, ruLanguage, filLanguage, hawLanguage] as const;
 
@@ -70,12 +70,12 @@ export const navigationGroups = [
     { title: "Build your skills", links: [linkTypingPractice, linkTouchTypingLessons, linkWeakKeyPractice, linkTypingGames, linkRhythmTrainer, linkProgress] }
   ] },
   { label: "For Work", sections: [
-    { title: "Professional tests", links: [linkEmploymentTypingTest, linkDataEntryTypingTest, linkCustomerServiceTypingTest, linkKeyTypingTest, linkKphTypingTest] },
+    { title: "Professional tests", links: [linkEmploymentTypingTest, linkDataEntryTypingTest, linkCustomerServiceTypingTest, linkKeyTypingTest, linkKphTypingTest, ["/transcription-typing-practice/", "Transcription Practice"]] },
     { title: "Data entry practice", links: [linkAlphanumeric, linkNamesAddresses, linkCurrencyDates, linkInvoicesOrders] }
-  ], hub: linkProfessionalTypingTests },
+  ], hub: ["/professionals/", "View all professional tests"] },
   { label: "Languages", sections: [
     { title: "Typing tests by language", links: typingLanguageLinks },
-  ], hub: ["/language-revival/", "Living Languages"] },
+  ] },
 ] as const;
 
 export const footerColumns = [

@@ -18,17 +18,16 @@ export function HomePage({ test }: { test: React.ReactNode }) {
       <h1>Free Typing Test</h1>
     </div></section>
     {test}
-    <BrowserLanguageSuggestion />
     <section className="home-living-languages" id="living-languages" aria-labelledby="living-languages-heading">
-      <div className="home-section-heading">
-        <h2 id="living-languages-heading">Living Languages</h2>
-        <a href="/language-revival/">Explore Language Revival →</a>
-      </div>
-      <p>Practice ten living languages, learn how to type their characters, and explore the stories behind them.</p>
-      <ul aria-label="Living Languages typing tests">
-        {languagePathways.map(({ id, name, test }) => <li key={id}><a href={test}>{name}</a></li>)}
+      <h2 id="living-languages-heading">My Living Languages</h2>
+      <p className="living-languages-tagline">Living languages. A place in the digital world.</p>
+      <p>Learn how to set up your keyboard, type in a language’s own writing system, and explore the stories behind it. Each guide includes a live typing test and an English translation of the practice passage so you can understand what you’re typing.</p>
+      <a className="button pathway-primary" href="/language-revival/">Explore My Living Languages</a>
+      <ul aria-label="My Living Languages guides">
+        {languagePathways.map(({ id, name }) => <li key={id}><a href={`/language-revival/${id}/`}>{name}<span aria-hidden="true">→</span></a></li>)}
       </ul>
     </section>
+    <BrowserLanguageSuggestion />
     <section className="home-language-tests" aria-labelledby="language-tests-heading">
       <h2 id="language-tests-heading">Typing tests by language</h2>
       <ul>{typingLanguageLinks.map(([href, label]) => <li key={href}><a href={href}>{label}</a></li>)}</ul>
@@ -37,7 +36,7 @@ export function HomePage({ test }: { test: React.ReactNode }) {
       <h2 id="pathways-heading">Choose your path</h2>
       <div className="home-pathway-grid">
         <a href="#popular-heading"><h3>Test Your Speed</h3><p>Explore timed tests and specialized formats.</p><strong>View popular tests →</strong></a>
-        <a href="/professionals/"><h3>Professional Skills</h3><p>Practice workplace typing, data entry, numbers, 10-key and employment assessments.</p><strong>Explore Professional Tests →</strong></a>
+        <a href="/professionals/"><h3>Professional Skills</h3><p>Practice workplace typing, data entry, numbers, 10-key and employment assessments.</p><strong>View all professional tests</strong></a>
         <a href="/typing-practice/"><h3>Improve Your Typing</h3><p>Build accuracy, rhythm, technique and weak-key control.</p><strong>Start Practicing →</strong></a>
       </div>
     </section>
@@ -75,7 +74,7 @@ export function HomePage({ test }: { test: React.ReactNode }) {
     <section className="home-professional" aria-labelledby="professional-heading"><div>
       <p className="eyebrow">For work and job preparation</p><h2 id="professional-heading">Typing skills that translate to the workplace.</h2>
       <p>Practice alphanumeric records, names and addresses, invoices and orders, currency and dates, and numeric keypad entry. Measure WPM for prose and KPM or KPH for numeric work.</p>
-      <a className="button" href="/professionals/">Explore Professional Tests →</a>
+      <a className="button" href="/professionals/">View all professional tests</a>
     </div></section>
     <section className="home-learning" aria-labelledby="learning-heading"><div><p className="eyebrow">Build the habit</p><h2 id="learning-heading">Improve one skill at a time.</h2><p>Use guided lessons, focused practice, weak-key drills and rhythm training to build accuracy before speed.</p></div><a className="button" href="/typing-practice/">Start Practicing →</a></section>
   </div>;
