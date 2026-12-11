@@ -59,9 +59,13 @@ export default function ProfessionalsPage() {
   return <main id="main-content" tabIndex={-1} className="tw-standalone">
       <Breadcrumbs items={[{ name: "Professional Typing Tests", url: "/professionals/" }]} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-    <span className="tw-kicker">Professional keyboard skills</span>
     <h1>Professional Typing Tests</h1>
     <p className="lead">Prepare for workplace typing and data-entry assessments. Choose prose typing, structured records, or numeric keypad work based on the job you want.</p>
+    <div className="professional-categories">{categories.map((category) => <section className="professional-category" key={category.heading}>
+      <div><h2>{category.heading}</h2><p>{category.description}</p></div>
+      <div className="professional-links">{category.links.map(([href, title, description]) => <a href={href} key={href}><strong>{title}</strong><span>{description}</span><span aria-hidden="true">↗</span></a>)}</div>
+    </section>)}</div>
+    <nav className="professional-other" aria-label="More workplace typing skills"><span>More workplace skills</span><a href="/typing-test/code/">Coding symbols</a><a href="/typing-test-with-punctuation/">Punctuation</a><a href="/transcription-typing-practice/">Audio transcription practice</a></nav>
     <section className="professional-explainer" aria-labelledby="practice-sequence">
       <h2 id="practice-sequence">Practice one workplace task at a time</h2>
       <ol>
@@ -71,11 +75,6 @@ export default function ProfessionalsPage() {
         <li><strong>Put the fields together.</strong> Retest with the <a href="/data-entry-typing-test/">full data entry test</a>. If the job focuses on a keypad or recorded speech, switch to <a href="/10-key-typing-test/">10-key practice</a> or <a href="/transcription-typing-practice/">audio transcription</a>.</li>
       </ol>
     </section>
-    <div className="professional-categories">{categories.map((category) => <section className="professional-category" key={category.heading}>
-      <div><h2>{category.heading}</h2><p>{category.description}</p></div>
-      <div className="professional-links">{category.links.map(([href, title, description]) => <a href={href} key={href}><strong>{title}</strong><span>{description}</span><span aria-hidden="true">↗</span></a>)}</div>
-    </section>)}</div>
-    <nav className="professional-other" aria-label="More workplace typing skills"><span>More workplace skills</span><a href="/typing-test/code/">Coding symbols</a><a href="/typing-test-with-punctuation/">Punctuation</a><a href="/transcription-typing-practice/">Audio transcription practice</a></nav>
     <section className="professional-explainer"><h2>Which score matters?</h2><p><strong>WPM</strong> measures prose typing in five-character words. <strong>KPM</strong> counts keystrokes per minute; <strong>KPH</strong> projects that rate across an hour. For data entry, field accuracy matters alongside speed because an incorrect date or amount can change a record.</p><a href="/data-entry-practice/">Explore all data entry practice →</a></section>
   </main>;
 }

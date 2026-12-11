@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Moon, Sun, Monitor } from "lucide-react";
 import { loadProgress, saveProgress } from "../storage/progress";
 import { resolveTheme, THEME_EVENT, type ThemePreference } from "../lib/theme";
-import { articlesLink, footerColumns, navigationGroups, resourcesLink, startTestLink } from "./siteNavigation";
+import { articlesLink, footerColumns, languageRevivalLink, navigationGroups, resourcesLink, startTestLink } from "./siteNavigation";
 
 const themeOrder: ThemePreference[] = ["system", "light", "dark"];
 const themeIcon = { system: Monitor, light: Sun, dark: Moon } as const;
@@ -48,6 +48,7 @@ function ThemeToggle() {
 export function SiteHeader() {
   const path = usePathname();
   const isHome = path === "/";
+  const isCurrent = (href: string) => path === href || path === href.slice(0, -1);
   const header = useRef<HTMLElement>(null);
   const mobileToggle = useRef<HTMLButtonElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -81,17 +82,17 @@ export function SiteHeader() {
             if (!event.currentTarget.open) return;
             header.current?.querySelectorAll(".site-menu[open]").forEach((item) => { if (item !== event.currentTarget) item.removeAttribute("open"); });
           }}>
-            <summary>{group.label}</summary>
+            <summary data-active={group.sections.some(section => section.links.some(([href]) => isCurrent(href))) || ("hub" in group && isCurrent(group.hub[0]))}>{group.label}</summary>
             <div className="site-menu-panel">
+              {"hub" in group && <a className="site-menu-hub" href={group.hub[0]} aria-current={isCurrent(group.hub[0]) ? "page" : undefined}>{group.hub[1]}</a>}
               {group.sections.map((section) => <div className="site-menu-section" key={section.title}>
                 <strong>{section.title}</strong>
-                {section.links.map(([href, label]) => <a href={href} key={href}>{label}</a>)}
+                {section.links.map(([href, label]) => <a href={href} key={href} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a>)}
               </div>)}
-              {"hub" in group && <a className="site-menu-hub" href={group.hub[0]}>{group.hub[1]} →</a>}
             </div>
           </details>)}
-          {[articlesLink, resourcesLink].map(([href, label]) =>
-            <a key={href} href={href} aria-current={path === href || path === href.slice(0, -1) ? "page" : undefined}>{label}</a>
+          {[languageRevivalLink, articlesLink, resourcesLink].map(([href, label]) =>
+            <a key={href} href={href} aria-current={isCurrent(href) ? "page" : href === languageRevivalLink[0] && path?.startsWith(href) ? "location" : undefined}>{label}</a>
           )}
         </nav>
         <div className="site-header-actions">

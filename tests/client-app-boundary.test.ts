@@ -54,7 +54,7 @@ describe("client app hydration boundary", () => {
     expect(shell).toContain('className="site-mobile-toggle"');
     expect(navigationGroups.map(group => group.label)).toContain("For Work");
     expect(footerColumns.some(([, ...links]) => links.some(link => link === articlesLink))).toBe(true);
-    expect(shell).toContain('[articlesLink, resourcesLink]');
+    expect(shell).toContain('[languageRevivalLink, articlesLink, resourcesLink]');
     expect(shell).toContain('className="site-start-test site-start-test-mobile"');
     expect(app).toContain('id="start-typing-test"');
     expect(layout).toContain('<SiteHeader />{children}<SiteFooter />');
