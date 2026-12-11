@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { typingTestLanguagePaths } from "../lib/seo/localized";
-import { languagePathways } from "../features/revival/pathways";
+import { languagePathways, languageRevivalTitle, revivalStoriesOrigin } from "../features/revival/pathways";
 import { typingLanguageLinks } from "./siteNavigation";
 import { TypingPreviews } from "./TypingPreviews";
 import { typingStudies } from "./TypingBenchmarks";
@@ -19,11 +19,15 @@ export function HomePage({ test }: { test: React.ReactNode }) {
     </div></section>
     {test}
     <section className="home-living-languages" id="living-languages" aria-labelledby="living-languages-heading">
-      <h2 id="living-languages-heading">My Living Languages</h2>
-      <p className="living-languages-tagline">Living languages. A place in the digital world.</p>
-      <p>Learn how to set up your keyboard, type in a language’s own writing system, and explore the stories behind it. Each guide includes a live typing test and an English translation of the practice passage so you can understand what you’re typing.</p>
-      <a className="button pathway-primary" href="/language-revival/">Explore My Living Languages</a>
-      <ul aria-label="My Living Languages guides">
+      <h2 id="living-languages-heading">{languageRevivalTitle}</h2>
+      <p className="living-languages-tagline">Every language has a story worth telling and a future worth protecting.</p>
+      <p>Exploring the stories of languages that survived suppression, the communities bringing them back, and the next generation carrying them forward.</p>
+      <div className="living-languages-actions">
+        <a className="button pathway-primary" href="/language-revival/#language-heading">Explore Languages <span aria-hidden="true">→</span></a>
+        <a href={`${revivalStoriesOrigin}/#why`}>How this started</a>
+      </div>
+      <p>Explore ten languages, read their histories, learn how to set up your keyboard, and practice typing.</p>
+      <ul aria-label="Language Revival Series guides">
         {languagePathways.map(({ id, name }) => <li key={id}><a href={`/language-revival/${id}/`}>{name}<span aria-hidden="true">→</span></a></li>)}
       </ul>
     </section>

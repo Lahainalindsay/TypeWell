@@ -1,3 +1,4 @@
+import { languageRevivalTitle } from "../features/revival/pathways";
 import { typingTestLanguagePaths } from "../lib/seo/localized";
 
 const linkStandardTypingTest = ["/", "Standard Typing Test"] as const;
@@ -52,12 +53,11 @@ const linkContact = ["/contact/", "Contact"] as const;
 const linkPrivacy = ["/privacy/", "Privacy"] as const;
 const linkTerms = ["/terms/", "Terms"] as const;
 const linkSettings = ["/settings/", "Settings"] as const;
-const linkLanguageRevival = ["/language-revival/", "Language Revival"] as const;
 
 export const articlesLink = linkArticles;
 export const resourcesLink = ["/resources/", "Resources"] as const;
 export const startTestLink = "/#start-typing-test";
-export const languageRevivalLink = ["/language-revival/", "My Living Languages"] as const;
+export const languageRevivalLink = ["/language-revival/", languageRevivalTitle] as const;
 
 export const typingLanguageLinks = [enLanguage, frLanguage, itLanguage, hiLanguage, esLanguage, deLanguage, ptLanguage, ruLanguage, filLanguage, hawLanguage] as const;
 
@@ -81,6 +81,6 @@ export const navigationGroups = [
 export const footerColumns = [
   ["Typing & practice", linkStandardTypingTest, linkMinuteTest, linkMinuteTest3, linkMinuteTest5, linkPageTypingTests, linkMobileTypingTest, linkTypingPractice, linkTouchTypingLessons, linkWeakKeyPractice, linkRhythmTrainer, linkProgress],
   ["Professional & tools", linkProfessionalTypingTests, linkDataEntryTypingTest, linkCustomerServiceTypingTest, linkDataEntryPractice, linkKeyTypingTest, linkKphTypingTest, linkScoringMethodology, linkWpmCalculator, linkAverageSpeed, linkCertificate, linkSampleCertificate, linkVerifyACertificate, linkEducators, linkStudents],
-  ["Languages", linkLanguageRevival, frLanguage, itLanguage, hiLanguage, esLanguage, deLanguage, ptLanguage, ruLanguage, filLanguage, hawLanguage],
+  ["Languages", languageRevivalLink, frLanguage, itLanguage, hiLanguage, esLanguage, deLanguage, ptLanguage, ruLanguage, filLanguage, hawLanguage],
   ["Company", linkAbout, linkArticles, resourcesLink, linkCorrectionsPolicy, linkContact, linkPrivacy, linkTerms, linkSettings],
 ] as const;
