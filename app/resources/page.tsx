@@ -4,7 +4,7 @@ import { Breadcrumbs } from "../../src/components/Breadcrumbs";
 import { absoluteUrl } from "../../src/lib/seo/site";
 
 const title = "Typing Resources";
-const description = "Use the WPM calculator, understand your typing speed, and find guides to setting up your desk and practicing your typing. Browse gear for typing, data entry, and copying from paper.";
+const description = "Calculate WPM, compare typing speeds, and find practice guides and gear for typing, data entry, and copying from paper.";
 
 export const metadata: Metadata = {
   title,
