@@ -1,3 +1,5 @@
+export const languageRevivalTitle = "Language Revival Series";
+
 export const revivalStoriesOrigin = "https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site";
 export function revivalStoryUrl(id: string) { return `${revivalStoriesOrigin}/languages/${id}`; }
 export type Entry = { id: string; name: string; native: string; region: string; layout: string; test: string; detail: string };
