@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Breadcrumbs, JsonLd } from "../../src/components/Breadcrumbs";
 import { AuthorByline } from "../../src/features/editorial/ArticleVisual";
 import { typingFasterArticle } from "../../src/features/editorial/typingFasterArticle";
+import { amazonAffiliateUrl, amazonDisclosure } from "../../src/features/partners/amazon";
 import { absoluteUrl } from "../../src/lib/seo/site";
 import { author, publisher } from "../../src/lib/seo/structured";
 import styles from "../blog/hawaiian-language-revival/article.module.css";
@@ -26,9 +27,8 @@ const keyboards = [
   { name: "Logitech ERGO K860", type: "Split ergonomic wireless", features: "Split, curved layout and integrated palm rest", use: "Trying a more pronounced split" }
 ];
 
-function AmazonLink({ name }: { name: string }) {
-  const query = new URLSearchParams({ k: name, tag: "islandtech04-20" });
-  return <a href={`https://www.amazon.com/s?${query}`} rel="sponsored" aria-label={`Check Amazon prices for ${name} (paid link)`}>Check price on Amazon (paid link)</a>;
+function AmazonLink({ name, asin }: { name: string; asin?: string }) {
+  return <a href={amazonAffiliateUrl(name, asin)} rel="sponsored" aria-label={`Check Amazon prices for ${name} (paid link)`}>Check price on Amazon (paid link)</a>;
 }
 
 const benchmarks = [
@@ -66,7 +66,7 @@ export default function TypingFasterPage() {
           <img {...image} srcSet="/images/typing-editorial-desk-600.webp 600w, /images/typing-editorial-desk-1000.webp 1000w, /images/typing-editorial-desk.webp 1536w" sizes="(max-width: 700px) 100vw, 1050px" fetchPriority="high" />
         </figure>
         <div className={styles.body}>
-          <p>This article contains affiliate links. As an Amazon Associate, I earn from qualifying purchases. This means I may receive a commission if you purchase through links in this article, at no additional cost to you.</p>
+          <p>{amazonDisclosure}</p>
           <p className={styles.lead}>Have you ever watched someone type effortlessly, with their fingers flying across the keyboard, and wondered how they do it?</p>
           <p>Whether you’re writing assignments, answering work emails, chatting with teammates, or preparing for a typing test, the same habits apply. Start with a pace you can control and build from there. Your Backspace key has been doing enough overtime.</p>
 
@@ -139,7 +139,7 @@ export default function TypingFasterPage() {
           <section className={styles.section}>
             <h2>10. Try mechanical switches if you like tactile feedback</h2>
             <p>Linear switches move smoothly, tactile switches have a noticeable bump, and clicky switches add an audible click. The Logitech G413 SE is a wired mechanical keyboard with tactile switches. Consider how the keys feel and how much noise your workspace can tolerate.</p>
-            <p><AmazonLink name="Logitech G413 SE Mechanical Keyboard" /></p>
+            <p><AmazonLink name="Logitech G413 SE Mechanical Keyboard" asin="B08Z6X4NK3" /></p>
           </section>
 
           <section className={styles.section}>
