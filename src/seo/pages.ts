@@ -337,7 +337,8 @@ export const seoPages: SeoPage[] = [
     intro: "Use this calculator when you already have raw typing data — characters typed, time elapsed, and error count — from a source outside WPMTest, like a school assignment, workplace typing log, or transcription timesheet, and need to convert it into a standard WPM figure.",
     content: [
       "The calculation uses the industry-standard convention that five characters, including spaces, equal one “word,” regardless of the actual words in the text — this keeps scores comparable across different pieces of text, since counting real words would unfairly reward short, simple-word passages. Gross WPM counts character inputs. WPMTest’s net WPM subtracts current incorrect characters before dividing by five and elapsed minutes. Other providers may use different penalties.",
-      "Worked example: 1,500 correct characters typed in 5 minutes = (1,500 ÷ 5) ÷ 5 = 60 gross WPM. If 30 of those characters were errors, net WPM drops to roughly 54, depending on the exact penalty formula used.",
+      "Worked example: 1,500 correct characters typed in 5 minutes = (1,500 ÷ 5) ÷ 5 = 60 gross WPM. With 30 incorrect characters, the calculator reports (1,470 ÷ 5) ÷ 5 = 58.8 WPM and 98% accuracy. The raw score remains 60 WPM.",
+      "The calculator uses the larger of Characters typed and Words typed multiplied by five. Clear the Words field to zero when calculating from a character count, or clear Characters when estimating from a word count. For example, 300 words creates a basis of 1,500 characters even if you enter a smaller character total. Enter elapsed time in seconds, so five minutes is 300.",
       "For a live, timed measurement instead of a manual calculation, use the typing test directly — it calculates gross and net WPM automatically along with accuracy and a weak-key breakdown."
     ],
     related: [
@@ -347,7 +348,7 @@ export const seoPages: SeoPage[] = [
     ],
     faqs: [
       { question: "Why 5 characters per word and not real words?", answer: "It standardizes scoring across texts of different difficulty — “cat” and “extraordinary” would otherwise count as equally fast." },
-      { question: "What's the difference between gross and net WPM?", answer: "Gross counts all keystrokes; net subtracts errors and is the number most certifications and job postings mean by “WPM.”" }
+      { question: "What's the difference between gross and net WPM?", answer: "The calculator’s raw WPM uses the character total. Its WPM result uses correct characters. Other tests can apply different error penalties, so check the scoring rules before comparing results." }
     ]
   },
   {
