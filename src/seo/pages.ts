@@ -13,6 +13,24 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://wpmtest.app
 
 export const seoPages: SeoPage[] = [
   {
+    path: "/rhythm/",
+    title: "Typing Rhythm Trainer - Practice Steady Keystrokes | WPMTest",
+    description: "Practice steady typing with a visual beat and optional audio metronome. Compare early and late keystrokes and adjust your practice tempo.",
+    h1: "Typing Rhythm Trainer",
+    intro: "Use a steady beat to notice where your typing speeds up, hesitates, or loses its rhythm.",
+    content: [
+      "Start at 40 or 50 BPM, choose Single Keys or Letter Sequences, and select Start Timing. Type one character per beat. Spaces count as keystrokes too, so include them when practicing words and sentences.",
+      "The visual pulse works with audio switched off. If you use sound, headphones can make the beat easier to hear. Browser audio may require selecting Start Timing before it plays.",
+      "Average deviation shows how far your keystrokes land from the expected beat. Standard deviation describes how much that timing varies. Review both alongside accuracy. If you repeatedly rush a familiar sequence or pause at a difficult reach, slow the tempo and practice that transition.",
+      "A metronome is a focused drill. Natural typing includes pauses at word boundaries and punctuation. Follow rhythm practice with a normal typing test to see whether the exercise helps you keep a comfortable pace."
+    ],
+    related: [
+      { href: "/typing-practice/", label: "Typing practice" },
+      { href: "/practice/weak-keys/", label: "Weak-key practice" },
+      { href: "/5-minute-typing-test/", label: "Five-minute typing test" }
+    ]
+  },
+  {
     path: "/",
     title: "Free Typing Test & Typing Speed Test | WPMTest",
     description: "Take a free online typing test to check your typing speed in WPM and accuracy. Choose a 1, 3, 5 or 10 minute test and get instant results. No signup.",

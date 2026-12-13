@@ -104,12 +104,13 @@ export function SiteHeader() {
 }
 
 function CookieSettings() {
-  return <button type="button" className="site-cookie-button" onClick={() => {
+  const [notice, setNotice] = useState(false);
+  return <> <button type="button" className="site-cookie-button" onClick={() => {
     const consent = window as Window & { googlefc?: { showRevocationMessage?: () => void }; __tcfapi?: (command: string, version: number, callback: () => void) => void };
     if (consent.googlefc?.showRevocationMessage) consent.googlefc.showRevocationMessage();
     else if (consent.__tcfapi) consent.__tcfapi("displayConsentUi", 2, () => {});
-    else window.location.href = "/privacy/";
-  }}>Cookie Settings</button>;
+    else setNotice(true);
+  }}>Cookie Settings</button>{notice && <p role="status">Advertising consent controls are unavailable in this browser. <a href="/privacy/">Read the privacy policy and advertising choices</a>.</p>}</>;
 }
 
 export function SiteFooter() {
