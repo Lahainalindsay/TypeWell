@@ -88,7 +88,7 @@ describe("SEO route registry", () => {
   it("uses secondary headings when an interactive tool is embedded below a page H1", () => {
     const appSource = readFileSync(join(process.cwd(), "src/App.tsx"), "utf8");
     expect(appSource).toContain('heading={embedded ? "h2" : undefined}');
-    expect(appSource).toContain('title="Word Rush" heading="h2"');
+    expect(readFileSync(join(process.cwd(), "src/features/typingGames/WordRush.tsx"), "utf8")).toContain('<h2 id="word-rush-title">Word Rush</h2>');
 
     for (const path of [
       "app/typing-test-for-kids/page.tsx",

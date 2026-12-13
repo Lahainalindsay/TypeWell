@@ -5,6 +5,13 @@ const words = [
   "anchor", "ripple", "sunset", "current", "paddle", "breeze", "harbor", "seagull"
 ];
 
+export const tideDifficulties = {
+  calm: { label: "Calm", speed: 1.4 },
+  normal: { label: "Classic", speed: 1 },
+  surge: { label: "Surge", speed: 0.75 },
+};
+export type TideDifficulty = keyof typeof tideDifficulties;
+
 export const laneCount = 3;
 const waveDuration = 18_000;
 
@@ -27,10 +34,15 @@ type Game = {
   score: number;
   streak: number;
   lives: number;
+  difficulty: TideDifficulty;
+  cleared: number;
+  bestStreak: number;
+  feedback: string;
+  feedbackId: number;
 };
 
 type Action =
-  | { type: "start"; deck: readonly string[] }
+  | { type: "start"; deck: readonly string[]; difficulty?: TideDifficulty }
   | { type: "tick"; milliseconds: number }
   | { type: "type"; value: string }
   | { type: "pause" }
@@ -46,7 +58,12 @@ export const initialGame: Game = {
   input: "",
   score: 0,
   streak: 0,
-  lives: 3
+  lives: 3,
+  difficulty: "normal",
+  cleared: 0,
+  bestStreak: 0,
+  feedback: "",
+  feedbackId: 0,
 };
 
 export function shuffledWords() {
@@ -77,18 +94,18 @@ function spawnWord(game: Game): Game {
     text: game.deck[game.nextWord % game.deck.length],
     lane,
     enteredAt: game.elapsed,
-    travelTime: Math.max(3_100, 8_000 - (wave - 1) * 700)
+    travelTime: Math.max(3_100, 8_000 - (wave - 1) * 700) * tideDifficulties[game.difficulty].speed
   };
   return {
     ...game,
     active: [...game.active, word],
     nextWord: game.nextWord + 1,
-    nextSpawn: game.elapsed + Math.max(800, 2_700 - (wave - 1) * 275)
+    nextSpawn: game.elapsed + Math.max(800, 2_700 - (wave - 1) * 275) * tideDifficulties[game.difficulty].speed
   };
 }
 
 export function wordTideReducer(game: Game, action: Action): Game {
-  if (action.type === "start") return spawnWord({ ...initialGame, deck: action.deck, status: "playing" });
+  if (action.type === "start") return spawnWord({ ...initialGame, deck: action.deck.length ? action.deck : words, difficulty: action.difficulty ?? "normal", status: "playing" });
   if (action.type === "resume" && game.status === "paused") return { ...game, status: "playing" };
   if (game.status !== "playing") return game;
   if (action.type === "pause") return { ...game, status: "paused" };
@@ -104,12 +121,17 @@ export function wordTideReducer(game: Game, action: Action): Game {
       active: game.active.filter(word => word.id !== match.id),
       input: "",
       streak,
+      cleared: game.cleared + 1,
+      bestStreak: Math.max(game.bestStreak, streak),
+      feedback: "+" + (10 + Math.min(20, Math.floor(streak / 3) * 5)) + " · " + match.text + " cleared",
+      feedbackId: game.feedbackId + 1,
       score: game.score + 10 + Math.min(20, Math.floor(streak / 3) * 5)
     };
     return next.active.length ? next : spawnWord(next);
   }
 
   if (action.type !== "tick") return game;
+  if (!Number.isFinite(action.milliseconds) || action.milliseconds < 0) return game;
   const elapsed = game.elapsed + action.milliseconds;
   const active = game.active.filter(word => distanceToShore(word, elapsed) < 1);
   const missed = game.active.length - active.length;
@@ -119,6 +141,8 @@ export function wordTideReducer(game: Game, action: Action): Game {
     elapsed,
     active,
     lives,
+    feedback: missed ? "A word reached the shore. Streak reset." : game.feedback,
+    feedbackId: game.feedbackId + Number(missed > 0),
     streak: missed ? 0 : game.streak,
     input: missed && !active.some(word => word.text.startsWith(game.input)) ? "" : game.input,
     status: lives ? "playing" : "over"
