@@ -1,3 +1,4 @@
+import { bestTypingKeyboards } from "../../src/features/editorial/bestTypingKeyboards";
 import { typingFasterArticle } from "../../src/features/editorial/typingFasterArticle";
 import { typingAiArticle } from "../../src/features/editorial/typingInTheAgeOfAi";
 import { guides } from "../../src/features/editorial/guides";
@@ -13,6 +14,7 @@ function escapeXml(value: string) {
 
 export function GET() {
   const entries = [
+    bestTypingKeyboards,
     typingFasterArticle,
     typingAiArticle,
     { path: "/blog/desk-setup-for-typing/", title: "Set Yourself Up for Success: A Desk That Works With You" },
