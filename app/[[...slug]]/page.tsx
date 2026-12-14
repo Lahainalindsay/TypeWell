@@ -9,6 +9,7 @@ import { publisher, siteEntities, website } from "../../src/lib/seo/structured";
 import { TypingPreviews } from "../../src/components/TypingPreviews";
 
 const dedicatedRoutes = new Set([
+  "/blog/best-keyboards-for-typing-2027/",
   "/how-to-type-faster/",
   "/transcription-typing-practice/",
   "/blog/desk-setup-for-typing/",
