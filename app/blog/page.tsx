@@ -1,3 +1,4 @@
+import { bestTypingKeyboards } from "../../src/features/editorial/bestTypingKeyboards";
 import { typingFasterArticle } from "../../src/features/editorial/typingFasterArticle";
 import { typingAiArticle } from "../../src/features/editorial/typingInTheAgeOfAi";
 import { ArticleCard, type ArticleCardProps } from "../../src/features/editorial/ArticleCard";
@@ -32,6 +33,7 @@ const deskImage = { src: "/images/typing-editorial-desk-600.webp", alt: "Keyboar
 const resultsImage = { src: "/images/typing-previews/results.svg", alt: "Sample typing speed and accuracy results", width: 540, height: 310 };
 
 const featuredArticles: ArticleCardProps[] = [
+  { ...bestTypingKeyboards, href: bestTypingKeyboards.path, category: "Comparisons", affiliate: true, image: deskImage },
   { ...typingFasterArticle, href: typingFasterArticle.path, category: "Guides", affiliate: true, image: deskImage },
   { ...typingAiArticle, href: typingAiArticle.path, category: "Guides", image: { ...typingAiArticle.image, src: "/images/typing-in-the-age-of-ai-600.webp", width: 600, height: 300 } },
   {
