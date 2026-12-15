@@ -1,12 +1,14 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from collections import Counter
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, unquote
 import json,xml.etree.ElementTree as E
 class Page(HTMLParser):
- def __init__(self):super().__init__();self.title='';self.intitle=False;self.meta={};self.canon=[];self.h1=0;self.img=[];self.links=[];self.text=[];self.skip=0;self.hreflang={};self.schemas=[];self.schema=None;self.sources=[];self.title_count=0;self.has_breadcrumb=False;self.schema_errors=[]
+ def __init__(self):super().__init__();self.title='';self.intitle=False;self.meta={};self.canon=[];self.h1=0;self.img=[];self.links=[];self.text=[];self.skip=0;self.hreflang={};self.schemas=[];self.schema=None;self.sources=[];self.title_count=0;self.has_breadcrumb=False;self.ids=set();self.main_count=0;self.schema_errors=[]
  def handle_starttag(self,t,a):
   d=dict(a)
+  if d.get("id"):self.ids.add(d["id"])
+  if t=='main':self.main_count+=1
   if t=='title':self.intitle=True;self.title_count+=1
   if t=='nav' and d.get('aria-label','').casefold()=='breadcrumb':self.has_breadcrumb=True
   if t in ['script','style']:self.skip+=1
@@ -50,6 +52,7 @@ for path,p in pages.items():
  if path != '/' and (not p.has_breadcrumb or not any(node.get('@type') == 'BreadcrumbList' for schema in p.schemas for node in schema.get('@graph',[schema]))):
   problems.append('missing visible breadcrumb or BreadcrumbList')
  if p.h1!=1:problems.append('h1='+str(p.h1))
+ if p.main_count!=1:problems.append('main landmarks='+str(p.main_count))
  if len(p.canon)!=1:problems.append('canonical count='+str(len(p.canon)))
  if not p.meta.get('description'):problems.append('missing description')
  if path not in urls and path != '/typing-test/' and 'noindex' not in p.meta.get('robots',''):problems.append('missing sitemap')
@@ -128,6 +131,15 @@ for path,p in pages.items():
  for key in ['og:image','twitter:image']:
   image=p.meta.get(key,'')
   if image.startswith('https://wpmtest.app/') and not (Path('public')/image.removeprefix('https://wpmtest.app/')).is_file(): errors.append((path,'missing social image '+image))
+# Validate fragment targets too; a successful page response can hide a broken
+# keyboard-setup, sources or practice action.
+for path, page in pages.items():
+ for href in page.links:
+  parsed = urlsplit(href)
+  if parsed.netloc not in ('', 'wpmtest.app') or not parsed.fragment: continue
+  destination = parsed.path or path
+  if destination in pages and unquote(parsed.fragment) not in pages[destination].ids:
+   errors.append((path, 'unresolved anchor '+href))
 print('SEO export audit:',len(errors),'errors')
 for path, issue in errors:
  print(path, issue)

@@ -16,8 +16,8 @@ describe("client app hydration boundary", () => {
   it("does not nest main landmarks when the app is embedded", () => {
     const app = readFileSync(resolve("src/App.tsx"), "utf8");
 
-    expect(app).toContain('const ContentLandmark = embedded ? "div" : "main"');
-    expect(app).toContain('id={embedded ? undefined : "main-content"} tabIndex={embedded ? undefined : -1}');
+    expect(app).toContain('const ContentLandmark = embedded || withinMain ? "div" : "main"');
+    expect(app).toContain('id={embedded || withinMain ? undefined : "main-content"} tabIndex={embedded || withinMain ? undefined : -1}');
     expect(app).not.toContain("<main>");
   });
 
@@ -37,7 +37,7 @@ describe("client app hydration boundary", () => {
 
     expect(app).toContain('className="typing-capture-input"');
     expect(app).toContain("useTypingBeforeInput(inputRef");
-    expect(app).toContain("onFocusInput={() => inputRef.current?.focus({ preventScroll: true })}");
+    expect(app).toContain("onFocusInput={focusInput}");
     expect(app).not.toContain("Touchscreen mode measures speed");
     expect(app).not.toContain('className="typing-capture-input" value="" readOnly');
     expect(styles).toContain(".typing-capture-input");
@@ -57,14 +57,15 @@ describe("client app hydration boundary", () => {
     expect(shell).toContain('[languageRevivalLink, articlesLink, resourcesLink]');
     expect(shell).toContain('className="site-start-test site-start-test-mobile"');
     expect(app).toContain('id="start-typing-test"');
-    expect(layout).toContain('<SiteHeader />{children}<SiteFooter />');
+    expect(layout).toContain('<SiteHeader />{children}<SiteFooter /><PageExperience />');
     expect(styles).toContain('max-height: calc(100dvh - 58px)');
   });
 
-  it("keeps sitewide AdSense loading after hydration with an early connection hint", () => {
+  it("loads AdSense only when advertising is enabled and consent setup is confirmed", () => {
     const layout = readFileSync(resolve("app/layout.tsx"), "utf8");
 
     expect(layout).toContain("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js");
+    expect(layout).toContain("{advertisingReady && <Script");
     expect(layout).toContain('strategy="afterInteractive"');
     expect(layout).toContain('rel="preconnect" href="https://pagead2.googlesyndication.com"');
     expect(layout).toContain('crossOrigin="anonymous"');

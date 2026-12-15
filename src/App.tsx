@@ -1,4 +1,5 @@
 "use client";
+import WpmCalculator from "./features/calculator/WpmCalculator";
 import { MissedFieldRetry } from "./features/dataEntry/MissedFieldRetry";
 
 import { TypingBenchmarks } from "./components/TypingBenchmarks";
@@ -6,7 +7,7 @@ import { numericExercise, numericProfileForTitle } from "./features/numericProfi
 
 import { useTypingBeforeInput } from "./hooks/useTypingBeforeInput";
 import { useTypingViewport } from "./hooks/useTypingViewport";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Award, BarChart3, Calculator, Gamepad2, Gauge, Keyboard, LineChart, RotateCcw, Timer, X, Zap } from "lucide-react";
 import { applyInput, calculateMetrics, createSession, round } from "./engine/metrics";
 import { calculateRhythmMetrics, nearestBeat } from "./engine/rhythm";
@@ -39,7 +40,7 @@ const WordTide = dynamic(() => import("./features/typingGames/WordTide").then(mo
 
 type Page = "home" | "learn" | "practice" | "test" | "rhythm" | "progress" | "settings" | "tools" | "games";
 
-export default function WPMTestApp({ initialPath = "/", embedded = false }: { initialPath?: string; embedded?: boolean }) {
+export default function WPMTestApp({ initialPath = "/", embedded = false, withinMain = false }: { initialPath?: string; embedded?: boolean; withinMain?: boolean }) {
   const [page, setPage] = useState<Page>(routeToPage(initialPath));
   const [path, setPath] = useState(initialPath);
   const [progress, setProgress] = useState<ProgressData>(defaultProgress);
@@ -97,11 +98,11 @@ export default function WPMTestApp({ initialPath = "/", embedded = false }: { in
   }
 
   const props = { progress, setProgress, record, go, setFocus, path, embedded };
-  const ContentLandmark = embedded ? "div" : "main";
+  const ContentLandmark = embedded || withinMain ? "div" : "main";
 
   return (
     <div className={focus ? "app focus-active" : "app"}>
-      <ContentLandmark className="app-content" id={embedded ? undefined : "main-content"} tabIndex={embedded ? undefined : -1}>
+      <ContentLandmark className="app-content" id={embedded || withinMain ? undefined : "main-content"} tabIndex={embedded || withinMain ? undefined : -1}>
         {page === "home" && <Home {...props} />}
         {page === "learn" && <Learn {...props} />}
         {page === "practice" && <Practice {...props} />}
@@ -137,8 +138,7 @@ function HomeTest({ progress, setProgress, record, setFocus, path, go }: SharedP
     trackEvent("test_duration_selected", { testType: "home", duration: seconds });
   }
 
-  const options = <details className="home-test-options">
-    <summary>Test options <span>{durationLabels[duration]}</span></summary>
+  const options = <div className="home-test-options" role="group" aria-label="Test options">
     <div className="duration-picker" role="group" aria-label="Typing test duration">
       {Object.entries(durationLabels).map(([seconds, label]) => {
         const selected = duration === Number(seconds);
@@ -152,7 +152,7 @@ function HomeTest({ progress, setProgress, record, setFocus, path, go }: SharedP
         <option value="Tiny Dramas">Tiny dramas</option>
       </select>
     </label>
-  </details>;
+  </div>;
 
   return <section className="home-test" id="start-typing-test" tabIndex={-1}>
     <Trainer title={`${duration / 60} Minute Typing Test`} heading="h2"
@@ -455,9 +455,10 @@ function Trainer(props: {
   const [now, setNow] = useState(performance.now());
   const [pausedAt, setPausedAt] = useState<number | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const focusInput = useCallback(() => inputRef.current?.focus({ preventScroll: true }), []);
   useTypingViewport(inputRef);
   const metrics = calculateMetrics(session, pausedAt ?? now);
-  const targetCharacters = splitGraphemes(activeTarget);
+  const targetCharacters = useMemo(() => splitGraphemes(activeTarget), [activeTarget]);
   const current = targetCharacters[session.typed.length] ?? "";
   const next = targetCharacters[session.typed.length + 1] ?? "";
 
@@ -586,7 +587,7 @@ function Trainer(props: {
     }
   }
 
-  const showKeyboard = props.progress.settings.showKeyboard;
+  const showKeyboard = props.keyboardToggle ? (props.progress.settings.homeShowKeyboard ?? false) : props.progress.settings.showKeyboard;
   const keyboard = showKeyboard && <KeyboardView current={current} next={next}
     last={session.typed.at(-1)}
     incorrect={session.statuses[session.typed.length - 1] === "incorrect" ? session.typed.at(-1) : undefined} />;
@@ -598,7 +599,7 @@ function Trainer(props: {
     </div>
   );
   const liveMetrics = props.progress.settings.showLiveMetrics && (
-    <div className="metrics"><Metric label="WPM" value={metrics.wpm} /><Metric label="Accuracy" value={`${metrics.accuracy}%`} /><Metric label="Consistency" value={`${metrics.consistency}%`} /><Metric label="Time" value={formatTime(metrics.elapsedMs)} />{props.duration && <Metric label="Remaining" value={formatTime(Math.max(0, props.duration * 1000 - metrics.elapsedMs))} />}</div>
+    <div className="metrics"><Metric label="WPM" value={metrics.wpm} /><Metric label="Keystroke accuracy" value={`${metrics.accuracy}%`} /><Metric label="Consistency" value={`${metrics.consistency}%`} /><Metric label="Time" value={formatTime(metrics.elapsedMs)} />{props.duration && <Metric label="Remaining" value={formatTime(Math.max(0, props.duration * 1000 - metrics.elapsedMs))} />}</div>
   );
 
   return (
@@ -609,7 +610,7 @@ function Trainer(props: {
         {props.seoCopy}
         {props.keys && <div className="key-strip">{props.keys.map((key) => <span key={key}>{key}</span>)}<small>Target {props.targetWpm} WPM · {props.targetAccuracy}% accuracy</small></div>}
         {!props.options && liveMetrics}
-        <div className="typing-surface"><TypingText target={activeTarget} statuses={session.statuses} index={session.typed.length} fontSize={props.progress.settings.fontSize} lineHeight={props.progress.settings.lineHeight} onFocusInput={() => inputRef.current?.focus({ preventScroll: true })} />
+        <div className="typing-surface"><TypingText target={activeTarget} statuses={session.statuses} index={session.typed.length} fontSize={props.progress.settings.fontSize} lineHeight={props.progress.settings.lineHeight} onFocusInput={focusInput} />
         <textarea
           ref={inputRef}
           className="typing-capture-input"
@@ -627,12 +628,12 @@ function Trainer(props: {
           aria-describedby="typing-passage-hint"
         />
         </div>
-        <p className="start-hint" id="typing-passage-hint">Tap the passage to type. The timer starts with your first keystroke.</p>
+        <p className="start-hint" id="typing-passage-hint">Tap the passage to type. The timer starts with your first keystroke. Accuracy counts correct character inputs, including the cost of corrections.</p>
         {props.options && <>{liveMetrics}{props.options}{header}</>}
         {pausedAt && <p className="pause-notice" role="status">Test paused while this tab was inactive. Return to continue.</p>}
-        {props.keyboardToggle && <button type="button" className="keyboard-toggle" aria-expanded={props.progress.settings.showKeyboard} aria-controls="home-keyboard-guide" onClick={() => props.setProgress(old => ({
-          ...old, settings: { ...old.settings, showKeyboard: !old.settings.showKeyboard }
-        }))}>{props.progress.settings.showKeyboard ? "Hide keyboard guide" : "Show keyboard guide"}</button>}
+        {props.keyboardToggle && <button type="button" className="keyboard-toggle" aria-expanded={showKeyboard} aria-controls="home-keyboard-guide" onClick={() => props.setProgress(old => ({
+          ...old, settings: { ...old.settings, homeShowKeyboard: !showKeyboard }
+        }))}>{showKeyboard ? "Hide keyboard guide" : "Show keyboard guide"}</button>}
         {props.keyboardToggle ? <div id="home-keyboard-guide" className="keyboard-guide" hidden={!showKeyboard}>{keyboard}</div> : keyboard}
         {props.footer}
         {finished && <ResultScreen personalityTest={props.personalityTest} record={finished} history={props.progress.sessions} reset={reset} onPractice={props.onPractice} />}
@@ -641,7 +642,7 @@ function Trainer(props: {
   );
 }
 
-function TypingText({ target, statuses, index, fontSize, lineHeight, onFocusInput, onClickInput }: { target: string; statuses: string[]; index: number; fontSize: number; lineHeight: number; onFocusInput?: () => void; onClickInput?: () => void }) {
+const TypingText = React.memo(function TypingText({ target, statuses, index, fontSize, lineHeight, onFocusInput, onClickInput }: { target: string; statuses: string[]; index: number; fontSize: number; lineHeight: number; onFocusInput?: () => void; onClickInput?: () => void }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const targetCharacters = useMemo(() => splitGraphemes(target), [target]);
   useEffect(() => {
@@ -676,12 +677,16 @@ function TypingText({ target, statuses, index, fontSize, lineHeight, onFocusInpu
       <p className="accessible-passage">{target}</p>
       <div ref={viewportRef} data-typing-prompt className="typing-text typing-viewport" style={{ fontSize, lineHeight }} aria-hidden="true" onMouseDown={(event) => { event.preventDefault(); onFocusInput?.(); }} onClick={onClickInput ?? onFocusInput}>
         {targetCharacters.map((char, targetIndex) => (
-          <span key={targetIndex} className={`${statuses[targetIndex] ?? "pending"} ${targetIndex === index ? "current" : ""}`}>{char}</span>
+          <TypingCharacter key={targetIndex} char={char} status={statuses[targetIndex] ?? "pending"} current={targetIndex === index} />
         ))}
       </div>
     </>
   );
-}
+});
+
+const TypingCharacter = React.memo(function TypingCharacter({ char, status, current }: { char: string; status: string; current: boolean }) {
+  return <span className={`${status} ${current ? "current" : ""}`}>{char}</span>;
+});
 
 function KeyboardView({ current, next, last, incorrect, compact }: { current?: string; next?: string; last?: string; incorrect?: string; compact?: boolean }) {
   return (
@@ -753,7 +758,7 @@ function ResultScreen({ record, history, reset, onPractice, personalityTest = fa
         <h2>Your typing results</h2>
         <div className="metrics big result-primary-metrics">
           <Metric label="WPM" value={record.metrics.wpm} />
-          <Metric label="Accuracy" value={`${record.metrics.accuracy}%`} />
+          <Metric label="Keystroke accuracy" value={`${record.metrics.accuracy}%`} />
           <Metric label="Consistency" value={`${record.metrics.consistency}%`} />
           <Metric label="Errors" value={record.metrics.uncorrectedErrors} />
         </div>
@@ -940,7 +945,7 @@ function playClick(audioRef: React.MutableRefObject<AudioContext | null>, volume
 
 function Tools({ path, go, progress }: { path: string; go: (page: Page, route?: string) => void; progress: ProgressData }) {
   const normalizedPath = path.replace(/\/$/, "") || "/";
-  if (normalizedPath === "/wpm-calculator") return <WpmCalculator go={go} />;
+  if (normalizedPath === "/wpm-calculator") return <WpmCalculator />;
   if (normalizedPath === "/typing-certificate") return <TypingCertificate progress={progress} go={go} />;
   return <AverageTypingSpeed go={go} />;
 }
@@ -962,27 +967,6 @@ function AverageTypingSpeed({ go }: { go: (page: Page, route?: string) => void }
   );
 }
 
-function WpmCalculator({ go }: { go: (page: Page, route?: string) => void }) {
-  const [characters, setCharacters] = useState(1500);
-  const [words, setWords] = useState(300);
-  const [errors, setErrors] = useState(20);
-  const [seconds, setSeconds] = useState(300);
-  const minutes = Math.max(0, seconds / 60);
-  const characterBasis = Math.max(characters, words * 5);
-  const correctCharacters = Math.max(0, characterBasis - errors);
-  const wpm = minutes ? round((correctCharacters / 5) / minutes) : 0;
-  const rawWpm = minutes ? round((characterBasis / 5) / minutes) : 0;
-  const accuracy = characterBasis ? round((correctCharacters / characterBasis) * 100) : 100;
-  return (
-    <section className="dashboard">
-      <div className="trainer-head"><div><h1>WPM Calculator — Convert Characters and Time to Words Per Minute</h1><p>Calculate words per minute using the standard five-character word convention.</p></div><InternalLink href="/1-minute-typing-test/" go={go}>Try Live Test</InternalLink></div>
-      <div className="grid-two">
-        <div className="panel tool-form"><h2><Calculator size={18} />Inputs</h2><label>Characters typed <input type="number" min="0" value={characters} onChange={(event) => setCharacters(Number(event.target.value))} /></label><label>Words typed <input type="number" min="0" value={words} onChange={(event) => setWords(Number(event.target.value))} /></label><label>Errors <input type="number" min="0" value={errors} onChange={(event) => setErrors(Number(event.target.value))} /></label><label>Time in seconds <input type="number" min="1" value={seconds} onChange={(event) => setSeconds(Number(event.target.value))} /></label></div>
-        <div className="panel"><h2>Result</h2><div className="metrics"><Metric label="WPM" value={wpm} /><Metric label="Raw WPM" value={rawWpm} /><Metric label="Accuracy" value={`${accuracy}%`} /></div><p>Formula: correct characters divided by 5, then divided by elapsed minutes. Raw WPM uses all typed characters before subtracting errors.</p></div>
-      </div>
-    </section>
-  );
-}
 
 function TypingCertificate({ progress, go }: { progress: ProgressData; go: (page: Page, route?: string) => void }) {
   const lastTest = [...progress.sessions].reverse().find((session) => certificateForSession(session));

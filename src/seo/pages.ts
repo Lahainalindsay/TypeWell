@@ -338,7 +338,7 @@ export const seoPages: SeoPage[] = [
     content: [
       "The calculation uses the industry-standard convention that five characters, including spaces, equal one “word,” regardless of the actual words in the text — this keeps scores comparable across different pieces of text, since counting real words would unfairly reward short, simple-word passages. Gross WPM counts character inputs. WPMTest’s net WPM subtracts current incorrect characters before dividing by five and elapsed minutes. Other providers may use different penalties.",
       "Worked example: 1,500 total characters typed in 5 minutes = (1,500 ÷ 5) ÷ 5 = 60 gross WPM. With 30 incorrect characters, the calculator reports (1,470 ÷ 5) ÷ 5 = 58.8 WPM and 98% accuracy. The raw score remains 60 WPM.",
-      "The calculator uses the larger of Characters typed and Words typed multiplied by five. Clear the Words field to zero when calculating from a character count, or clear Characters when estimating from a word count. For example, 300 words creates a basis of 1,500 characters even if you enter a smaller character total. Enter elapsed time in seconds, so five minutes is 300.",
+      "Choose Characters for a measured character count or Estimated words to use five characters per word. Only the selected input is used. Incorrect characters must not exceed the selected total. Enter elapsed time in seconds, so five minutes is 300. The result shows exactly which character count and duration were used.",
       "For a live, timed measurement instead of a manual calculation, use the typing test directly — it calculates gross and net WPM automatically along with accuracy and a weak-key breakdown."
     ],
     related: [

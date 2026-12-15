@@ -1,3 +1,4 @@
+import { trackEvent } from "../../analytics";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { calculateMetrics } from "../../engine/metrics";
 import { analyzeWeakCombinations, analyzeWeakKeys } from "../../engine/weakKeys";
@@ -44,6 +45,7 @@ export function WordRush({ onRecord, active = true }: { onRecord: (record: Sessi
   useEffect(() => {
     if (game.status !== "over" || recorded.current) return;
     recorded.current = true;
+    trackEvent("game_completed", { game: "Word Rush", duration: 20 });
     const stored = Number(safeGet("wpmtest:word-rush-best")) || 0;
     const high = Math.max(stored, game.score);
     safeSet("wpmtest:word-rush-best", String(high));
@@ -67,6 +69,7 @@ export function WordRush({ onRecord, active = true }: { onRecord: (record: Sessi
       if (game.status === "paused") dispatch({ type: "resume" });
       else {
         recorded.current = false;
+        trackEvent("game_started", { game: "Word Rush" });
         dispatch({ type: "start", target: rushDeck() });
       }
     });

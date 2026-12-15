@@ -1,7 +1,7 @@
 export const bestTypingKeyboards = {
   path: "/blog/best-keyboards-for-typing-2027/",
-  title: "Best Keyboards for Typing in 2027",
-  description: "Compare three keyboards for typing in 2027 by layout, key feel, and desk fit. Choose a low-profile, curved, or tactile mechanical option.",
+  title: "Three Logitech Keyboards for Typing: A 2027 Shortlist",
+  description: "Compare Logitech MX Keys S, Wave Keys and G413 SE by layout, connection and desk fit. A researched shortlist based on manufacturer specifications.",
   date: "2026-12-14",
   image: {
     src: "/images/typing-editorial-desk.webp",

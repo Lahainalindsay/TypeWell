@@ -79,7 +79,7 @@ export default function DataEntryTypingTestPage() {
         {
           "@type": "Question",
           name: "What is KPH and do I need it?",
-          acceptedAnswer: { "@type": "Answer", text: "Keystrokes Per Hour measures 10-key numeric entry speed specifically and is common in accounting and bookkeeping postings. Use the KPH Test when a posting asks for it." }
+          acceptedAnswer: { "@type": "Answer", text: "Keystrokes per hour expresses a keystroke rate. Our numeric tests use it for keypad entry; follow the metric and accuracy rules in the actual job posting. Use the KPH Test when a posting asks for it." }
         }
       ]
     }
@@ -171,7 +171,7 @@ export default function DataEntryTypingTestPage() {
             </article>
             <article>
               <h3>What is KPH and do I need it?</h3>
-              <p>Keystrokes Per Hour measures 10-key numeric entry speed specifically and is common in accounting and bookkeeping postings. See the <a href="/kph-typing-test/">KPH Test</a>.</p>
+              <p>Keystrokes per hour expresses a keystroke rate. Our numeric tests use it for keypad entry; follow the metric and accuracy rules in the actual job posting. See the <a href="/kph-typing-test/">KPH Test</a>.</p>
             </article>
           </div>
 

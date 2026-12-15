@@ -48,7 +48,7 @@ export default function BestTypingKeyboardsPage() {
       <JsonLd data={{ "@type": "Article", headline: title, description, url, mainEntityOfPage: url, datePublished: date, dateModified: date, image: imageUrl, inLanguage: "en", author, publisher }} />
       <article>
         <header className={styles.header}>
-          <p className={styles.eyebrow}>Keyboard buying guide</p>
+          <p className={styles.eyebrow}>Researched keyboard shortlist</p>
           <h1>{title}</h1>
           <p className={styles.subtitle}>Three picks for three preferences, plus a short test you can use to decide whether an upgrade earns its desk space.</p>
           <AuthorByline date={date} />
@@ -61,6 +61,12 @@ export default function BestTypingKeyboardsPage() {
           <p className={styles.lead}>Your keyboard has one job between you and that overdue email. It should make the next keystroke feel predictable.</p>
           <p>These picks compare published specifications for everyday typing. Start with the board closest to the feel you already like, then check whether the layout suits what you type all day. A number pad earns its keep in a spreadsheet. In a tiny workspace full of coffee mugs, the jury is still out.</p>
 
+          <section className={styles.section} id="selection-method">
+            <h2>How this shortlist was selected</h2>
+            <p>Manufacturer pages checked December 14, 2026. These three Logitech models illustrate low-profile, curved and mechanical designs with a number pad. They were selected to compare those trade-offs, rather than to rank every keyboard on the market.</p>
+            <p>WPMTest has not hands-on tested these boards. We have no measured noise, comfort or speed advantage to report. The desk photograph is illustrative. Published specifications support the comparison; the exercise below helps you assess a keyboard you can actually try.</p>
+            <p>If you need a compact board, a split design or a different brand, this shortlist does not cover that decision. Check the exact listing’s language layout, operating-system support, included receiver and return terms before buying.</p>
+          </section>
           <section className={styles.section}>
             <h2>Compare the keyboards</h2>
             <div className={tableStyles.scroll} role="region" aria-label="Keyboard comparison" tabIndex={0}>
@@ -95,7 +101,7 @@ export default function BestTypingKeyboardsPage() {
           </section>
 
           <aside className={styles.finalCta}>
-            <h2>Give both keyboards the same test</h2>
+            <h2>Give your keyboards the same test</h2>
             <p>Take three one-minute tests per keyboard, using comparable passages and the same settings. Compare the middle WPM and accuracy scores, then note which keys you missed and which board felt easier to use. For a new layout, repeat the comparison after a few practice sessions.</p>
             <a className={styles.button} href="/1-minute-typing-test/">Take the one-minute typing test →</a>
             <p>Want to work on technique? Try the <a href="/how-to-type-faster/">15-tip typing speed guide</a>.</p>
@@ -104,8 +110,8 @@ export default function BestTypingKeyboardsPage() {
           <aside className={styles.sources}>
             <strong>Manufacturer specifications</strong>
             <ul>
-              <li><a href="https://www.logitech.com/en-us/products/keyboards/mx-keys-s.html">Logitech MX Keys S</a></li>
-              <li><a href="https://www.logitech.com/en-us/products/keyboards/wave-keys-ergonomic-wireless.html">Logitech Wave Keys</a></li>
+              <li><a href="https://www.logitech.com/en-us/shop/p/mx-keys-s">Logitech MX Keys S</a></li>
+              <li><a href="https://www.logitech.com/en-us/shop/p/wave-keys-ergonomic-wireless">Logitech Wave Keys</a></li>
               <li><a href="https://www.logitechg.com/en-us/shop/p/g413-se-gaming-keyboard.920-010433">Logitech G413 SE</a></li>
             </ul>
           </aside>

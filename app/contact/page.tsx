@@ -1,4 +1,5 @@
 import { Breadcrumbs, JsonLd } from "../../src/components/Breadcrumbs";
+import ContactReport from "../../src/features/support/ContactReport";
 import type { Metadata } from "next";
 import { absoluteUrl } from "../../src/lib/seo/site";
 
@@ -19,7 +20,9 @@ export default function ContactPage() {
       <Breadcrumbs items={[{ name: "Contact WPMTest", url: "/contact/" }]} />
       <JsonLd data={{ "@type": "ContactPage", name: "Contact WPMTest", url: "https://wpmtest.app/contact/" }} />
       <h1>Contact WPMTest</h1>
-      <p>Report a bug, request an accessibility improvement, or suggest a practice exercise through the WPMTest project’s public issue tracker.</p>
+      <p>Report a bug, ask an accessibility or privacy question, or offer language proofreading by private email. You can also use our public issue tracker for technical reports.</p>
+      <ContactReport />
+      <h2>Public technical reports</h2>
       <p><a className="button primary" href="https://github.com/Lahainalindsay/TypeWell/issues/new">Submit a support report →</a></p>
       <p>A free GitHub account is required to submit a report. Reports are public: share device and browser details, but never private information. You can <a href="https://github.com/Lahainalindsay/TypeWell/issues">read existing reports</a> without signing in. The project maintainer reviews reports; response times vary.</p>
       <h2>Helpful report details</h2>

@@ -1,4 +1,4 @@
-import { revivalStoryUrl } from './pathways';
+import { languagePathways, revivalStoryUrl } from './pathways';
 import ReviewCopy, { reviewSectionClass, reviewSectionId } from './ReviewCopy';
 import hawaiianReview from './hawaiian-review.json';
 import wenzhouneseReview from './wenzhounese-review.json';
@@ -69,7 +69,7 @@ export default function RevivalArticle({ id }: { id: string }) {
       <header className={styles.storyHeader}>
         <p className={styles.eyebrow}>{story.kicker}</p>
         <h1>{review?.title ?? story.headline}</h1>
-        <p><a href={revivalStoryUrl(id)} target="_blank" rel="noopener noreferrer">Read the {language.name} history on our Language Revival companion site ↗</a></p>
+        <p><a href={revivalStoryUrl(id)} target="_blank" rel="noopener noreferrer">Also explore the {language.name} companion story ↗</a></p>
         <p className={styles.storyDeck}>{review?.deck ?? language.desc}</p>
         <div className={styles.storyMeta}><a href="/about/#lindsay-johnson">Lindsay Johnson</a><span>{readingMinutes} min read</span><time dateTime={dateModified}>Updated {updatedLabel}</time></div>
       </header>
@@ -79,7 +79,7 @@ export default function RevivalArticle({ id }: { id: string }) {
         <dl className={styles.storyFacts}><div><dt>The language</dt><dd dir={direction}>{language.native}</dd></div><div><dt>The place</dt><dd>{language.region}</dd></div><div><dt>Continue the story</dt><dd><a href="#timeline">Explore the timeline ↓</a></dd></div></dl>
       </div>
       <div className={styles.articleLayout}>
-        <aside className={styles.storyRail}><nav className={styles.chapterNav} aria-label="In this article"><p className={styles.eyebrow}>Inside this story</p><ol>{(review?.sections ?? article.sections).map((section, index) => <li key={section.heading}><a href={`#${review ? reviewSectionId(section.heading, index) : `history-${index}`}`}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{section.heading}</a></li>)}</ol><div className={styles.railLinks}><a href="#timeline">Turning points</a><a href="#practice">Written practice</a><a href="#sources">Sources & credits</a></div></nav></aside>
+        <aside className={styles.storyRail}><nav className={styles.chapterNav} aria-label="In this article"><p className={styles.eyebrow}>Inside this story</p><ol>{(review?.sections ?? article.sections).map((section, index) => <li key={section.heading}><a href={`#${review ? reviewSectionId(section.heading, index) : `history-${index}`}`}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{section.heading.replace(/^\d+\s*[—–-]\s*/, "")}</a></li>)}</ol><div className={styles.railLinks}><a href="#timeline">Turning points</a><a href="#practice">Written practice</a><a href="#sources">Sources & credits</a></div></nav></aside>
         <div className={styles.storyBody}>
           {review ? review.sections.map((section, index) => <Fragment key={section.heading}>
             <section className={reviewSectionClass(section.heading)} id={reviewSectionId(section.heading, index)}>
@@ -109,7 +109,7 @@ export default function RevivalArticle({ id }: { id: string }) {
         </div>
       </div>
     </article>
-    {!review?.sections.some(section => section.heading.startsWith('Keep Exploring:')) && <section className={styles.relatedStories} aria-labelledby="related-stories"><header><p className={styles.eyebrow}>Keep exploring</p><h2 id="related-stories">Another place. Another living story.</h2><a href="/language-revival/">All eleven language pathways →</a></header><div className={styles.storyCards}>{related.map(item => { const image = photoData[item.id as keyof typeof photoData]; const next = editorial[item.id as keyof typeof editorial]; return <article key={item.id}><a className={styles.storyCardImage} href={articlePath(item.id)}><img src={image.src} {...responsivePhoto(image, '(max-width: 600px) 100vw, 360px')} width={image.width} height={image.height} alt={image.alt} loading="lazy" decoding="async" /></a><p className={styles.eyebrow}>{item.region}</p><h3><a href={articlePath(item.id)}>{next.headline}</a></h3><PhotoCredit photo={image} /></article>; })}</div></section>}
+    {!review?.sections.some(section => section.heading.startsWith('Keep Exploring:')) && <section className={styles.relatedStories} aria-labelledby="related-stories"><header><p className={styles.eyebrow}>Keep exploring</p><h2 id="related-stories">Another place. Another living story.</h2><a href="/language-revival/">Explore all {languagePathways.length} featured language pathways →</a></header><div className={styles.storyCards}>{related.map(item => { const image = photoData[item.id as keyof typeof photoData]; const next = editorial[item.id as keyof typeof editorial]; return <article key={item.id}><a className={styles.storyCardImage} href={articlePath(item.id)}><img src={image.src} {...responsivePhoto(image, '(max-width: 600px) 100vw, 360px')} width={image.width} height={image.height} alt={image.alt} loading="lazy" decoding="async" /></a><p className={styles.eyebrow}>{item.region}</p><h3><a href={articlePath(item.id)}>{next.headline}</a></h3><PhotoCredit photo={image} /></article>; })}</div></section>}
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
   </main>;
 }

@@ -35,11 +35,5 @@ jobs:
       - name: Audit dependencies
         run: npm audit
 
-      - name: Run tests
-        run: npm test
-
-      - name: Build static site
+      - name: Validate repository, run tests and build static site
         run: npm run build
-
-      - name: Audit generated SEO and image discovery
-        run: npm run audit:seo

@@ -413,14 +413,6 @@ body:has(.focus-active) > .site-header, body:has(.focus-active) > .site-footer {
 }
 
 .home-test-options { width: min(100%, 36rem); margin-inline: auto; }
-.home-test-options summary {
-  display: flex; justify-content: space-between; align-items: center; gap: .75rem;
-  min-height: 44px; padding: .5rem .75rem; cursor: pointer;
-  border: 1px solid var(--tw-line); border-radius: var(--tw-control-radius);
-}
-.home-test-options summary::-webkit-details-marker { display: none; }
-.home-test-options summary span { color: var(--muted); margin-inline-start: auto; }
-.home-test-options summary::after { content: "⌄"; }
 .home.tw-wpm-test-home .home-test-options .duration-picker {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: .35rem; padding: .55rem 0;
@@ -504,3 +496,15 @@ a.pathway-primary {
   height: 100%; padding: .55rem .75rem; background: var(--bg);
 }
 .home-living-languages li a span { color: var(--accent); }
+
+.calculator-mode { display: flex; flex-wrap: wrap; gap: 1rem; border: 0; padding: .5rem 0; }
+.calculator-mode label { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.calculator-mode input[type="radio"] { width: auto; }
+.home-test-options { display: grid; gap: .6rem; }
+
+.support-report { display: grid; gap: 1rem; margin-block: 1.5rem; }
+.support-report > label { display: grid; gap: .5rem; }
+.support-report input, .support-report select, .support-report textarea { width: 100%; min-height: 44px; }
+.support-draft { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.language-review-note { margin-block: 2rem; padding: 1rem; border: 1px solid var(--border); border-radius: .7rem; }
+:where(button, a, input, select, textarea, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

@@ -2,7 +2,7 @@ import { bestTypingKeyboards } from "../src/features/editorial/bestTypingKeyboar
 import { typingFasterArticle } from "../src/features/editorial/typingFasterArticle";
 import { typingAiArticle } from "../src/features/editorial/typingInTheAgeOfAi";
 import { languagePathways } from "../src/features/revival/pathways";
-import { aboutUpdated, deskSetupUpdated, editorialUpdated, guideUpdated } from "../src/lib/seo/pageDates";
+import { aboutUpdated, deskSetupUpdated, editorialUpdated, guideUpdated, qualityUpdated, privacyUpdated, practiceGuideUpdated, pathwayUpdated, homeUpdated } from "../src/lib/seo/pageDates";
 import {personalities} from "../src/features/typingPersonality";
 import {languages,articleLastModified,articlePath,practicePath} from "../src/features/revival/content";
 import { guides } from "../src/features/editorial/guides";
@@ -33,7 +33,7 @@ const contentDates = new Map<string, string>([
   ["/language-revival/", "2026-11-13"],
   ["/about/", aboutUpdated],
   ["/blog/desk-setup-for-typing/", deskSetupUpdated],
-  ["/", "2026-11-15"],
+  ["/", homeUpdated],
   ["/blog/", bestTypingKeyboards.date],
   ["/typing-certificate/", "2026-11-15"],
   ["/contact/", "2026-10-03"],
@@ -44,6 +44,16 @@ const contentDates = new Map<string, string>([
     "/5-minute-typing-test/", "/10-minute-typing-test/", "/numeric-keypad-test/", "/10-key-typing-test/",
     "/kph-typing-test/", "/wpm-calculator/"].map(path => [path, "2026-10-03"] as const),
   ...[1, 2, 3].map(count => [`/${count}-page-typing-test/`, "2026-09-23"] as const),
+  ["/privacy/", privacyUpdated],
+  ["/contact/", qualityUpdated],
+  ["/wpm-calculator/", qualityUpdated],
+  ["/typing-games/", "2026-12-13"],
+  ["/haw/hawaiian-typing-test/", qualityUpdated],
+  ["/language-revival/sorani-kurdish/typing-test/", qualityUpdated],
+  ...["/learn/", "/learn/home-row/", "/learn/top-row/", "/learn/bottom-row/", "/learn/capital-letters/", "/learn/punctuation/", "/learn/numbers/", "/practice/weak-keys/", "/rhythm/"].map(path => [path, practiceGuideUpdated] as const),
+  ...languages.map(language => [practicePath(language.id), qualityUpdated] as const),
+  ...languagePathways.map(language => [`/language-revival/${language.id}/`, pathwayUpdated] as const),
+  ...["catalan", "hakka-sixian", "hakka-hailu", "wenzhounese"].map(id => [`/language-revival/${id}/typing-test/`, qualityUpdated] as const),
 ]);
 
 const supportingIndexableRoutes = [
