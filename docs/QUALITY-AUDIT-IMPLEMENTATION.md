@@ -27,13 +27,15 @@ This work follows the WPMTest quality audit of merged commit 3677b993e0d84210962
 ## Account-dependent items still requiring completion
 
 - GitHub browser is signed out; the connected repository tools have no branch-protection write action and local gh is not authenticated. Main was observed unprotected. Require the available `Workers Builds: wpmtest` check for main, require PRs, and prevent force pushes/deletion after verifying settings access. Do not require a permanently unavailable runner check until its startup problem is diagnosed.
-- GitHub Actions jobs failed before a runner executed steps. Inspect the run annotation and account settings; do not call this a code-test failure or assume a billing cause without evidence. The production build independently runs the full checks.
+- GitHub Actions run 49444521714 explicitly reports: “The job was not started because your account is locked due to a billing issue.” This is an account blocker, not a code-test failure. The production build independently runs the full checks.
 - AdSense browser redirects to a signed-out Google account chooser. Verify approval and publish/verify appropriate regional messages in that account. A source-code flag does not certify regional consent.
 - GA4/Search Console property access and measurement ID were not supplied. Configure the correct existing property, verify ownership, submit the sitemap and inspect indexing/canonical reports. Do not create a new analytics property by guesswork.
 - Obtain independent fluent review for Hawaiian and Sorani reading aids. The implementation deliberately does not call them speaker-reviewed.
 - Test actual iPhone Safari and Android Chrome software keyboards; desktop browser tests and unit tests cannot substitute for them.
 
 ## Deployment configuration
+
+The build rejects enabled advertising without consent readiness, invalid explicit publisher IDs, invalid boolean flags, and enabled analytics without a valid GA4 ID. This validates configuration shape, not approval or consent-message correctness.
 
 Defaults leave optional advertising and remote analytics off. Publisher verification remains in the HTML and ads.txt.
 
