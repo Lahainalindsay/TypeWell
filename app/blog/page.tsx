@@ -103,6 +103,12 @@ export default function BlogPage() {
       <main id="main-content" tabIndex={-1} className="seo-prerender">
         <Breadcrumbs items={[{ name: "All Articles", url: "/blog/" }]} />
 
+        <section className={bridgeStyles.featured} aria-labelledby="featured-articles-heading">
+          <p className="eyebrow">Featured articles</p>
+          <h2 id="featured-articles-heading">A language carries a world. Help keep it in the conversation.</h2>
+          <p>Discover the Language Revival Series: stories of languages pushed to the margins, and the communities building their futures. Explore their histories, set up your keyboard, and put living words on the screen with typing practice in ten languages.</p>
+          <a className={bridgeStyles.featuredLink} href="/language-revival/"><img src="/images/revival/hawaiian.webp" alt="" width="600" height="400" /><span><strong>Explore the Language Revival Series</strong><span>Read the stories. Learn the characters. Start typing. →</span></span></a>
+        </section>
         <p className="eyebrow">Blog & articles</p>
         <h1>All Articles</h1>
         <p>Explore typing test comparisons, practice advice, and articles about keyboard skills. <a href="/feed.xml">Subscribe via RSS</a>.</p>
