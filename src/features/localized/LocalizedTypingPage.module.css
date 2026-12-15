@@ -256,3 +256,5 @@
 .compactHero{width:min(1180px,calc(100% - 32px));margin:26px auto 24px}.compactHero h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.1;margin:0 0 14px}.compactHero a{display:inline-block;min-height:44px;line-height:1.6}.compactHero + .testPanel{margin-bottom:24px}
 
 .visuallyHidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+.compactTypingText{height:var(--typing-visible-height,calc(7.6em + 2 * clamp(18px,3vw,30px) + 4px));max-height:calc(7.6em + 2 * clamp(18px,3vw,30px) + 4px);overflow:hidden;overflow-anchor:none;scroll-behavior:auto}

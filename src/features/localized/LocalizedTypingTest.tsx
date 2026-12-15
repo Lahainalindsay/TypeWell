@@ -176,7 +176,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
       </>}
       <div className="typing-surface">
       <div
-        data-typing-prompt className={styles.typingText}
+        data-typing-prompt className={`${styles.typingText} ${passages ? styles.compactTypingText : ""}`}
         lang={content.lang}
         tabIndex={0}
       >
