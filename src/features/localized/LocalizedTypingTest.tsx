@@ -168,7 +168,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
         ))}
       </fieldset>
 
-      {passages && passage && <><label>Passage<select aria-label="Passage" value={passageIndex} disabled={session.startedAt !== null && !result} onChange={event => setPassageIndex(Number(event.target.value))}>{passages.map((item, index) => <option key={item.id} value={index}>{item.title}</option>)}</select></label><p>Choose a passage before typing. After completion, the next test cycles to the next option.</p><PassageSource passage={passage} /></>}
+      {passages && passage && <><label className={styles.passagePicker}>Passage<select aria-label="Passage" value={passageIndex} disabled={session.startedAt !== null && !result} onChange={event => setPassageIndex(Number(event.target.value))}>{passages.map((item, index) => <option key={item.id} value={index}>{item.title}</option>)}</select></label><p>Choose a passage before typing. After completion, the next test cycles to the next option.</p><PassageSource passage={passage} /></>}
       <div className={styles.metrics}>
         <Metric label={content.ui.wpm} value={metrics.wpm} />
         <Metric label={content.ui.accuracy} value={`${metrics.accuracy}%`} />
