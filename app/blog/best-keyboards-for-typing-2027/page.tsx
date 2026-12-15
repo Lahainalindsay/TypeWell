@@ -1,3 +1,5 @@
+import { ArticleAnswer } from "../../../src/features/editorial/ArticleAnswer";
+import journalStyles from "../../../src/features/editorial/journalArticle.module.css";
 import type { Metadata } from "next";
 import { Breadcrumbs, JsonLd } from "../../../src/components/Breadcrumbs";
 import { AuthorByline } from "../../../src/features/editorial/ArticleVisual";
@@ -43,8 +45,8 @@ const picks = [
 
 export default function BestTypingKeyboardsPage() {
   return (
-    <main id="main-content" tabIndex={-1} className={styles.page}>
-      <Breadcrumbs items={[{ name: "All Articles", url: "/blog/" }, { name: title, url: path }]} />
+    <main id="main-content" tabIndex={-1} className={`${styles.page} ${journalStyles.article}`}>
+      <Breadcrumbs items={[{ name: "Journal", url: "/blog/" }, { name: title, url: path }]} />
       <JsonLd data={{ "@type": "Article", headline: title, description, url, mainEntityOfPage: url, datePublished: date, dateModified: date, image: imageUrl, inLanguage: "en", author, publisher }} />
       <article>
         <header className={styles.header}>
@@ -54,9 +56,11 @@ export default function BestTypingKeyboardsPage() {
           <AuthorByline date={date} />
         </header>
         <figure className={styles.hero}>
-          <img {...image} srcSet="/images/typing-editorial-desk-600.webp 600w, /images/typing-editorial-desk-1000.webp 1000w, /images/typing-editorial-desk.webp 1536w" sizes="(max-width: 700px) 100vw, 1050px" fetchPriority="high" />
+          <img {...image} srcSet="/images/journal/keyboard-technology-600.webp 600w, /images/journal/keyboard-technology-1200.webp 1200w" sizes="(max-width: 700px) 100vw, 1050px" fetchPriority="high" />
+          <figcaption>AI-generated editorial illustration of an unbranded keyboard.</figcaption>
         </figure>
         <div className={styles.body}>
+          <ArticleAnswer question="Which keyboard fits the way you type?">Choose the MX Keys S for a slim, backlit layout, Wave Keys if you prefer a curved layout with a built-in palm rest, or the G413 SE if you want a wired mechanical board with a number pad. The shortlist compares published features and desk fit.</ArticleAnswer>
           <p>{amazonDisclosure}</p>
           <p className={styles.lead}>Your keyboard has one job between you and that overdue email. It should make the next keystroke feel predictable.</p>
           <p>These picks compare published specifications for everyday typing. Start with the board closest to the feel you already like, then check whether the layout suits what you type all day. A number pad earns its keep in a spreadsheet. In a tiny workspace full of coffee mugs, the jury is still out.</p>

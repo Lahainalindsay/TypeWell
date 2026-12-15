@@ -69,7 +69,10 @@ it('offers Hawaiian community and akua options with a paired reading aid', () =>
 });
 it('places the featured language destination above existing article filters', () => {
   const markup = renderToStaticMarkup(<BlogPage />);
-  expect(markup.indexOf('featured-articles-heading')).toBeLessThan(markup.indexOf('<h1>All Articles</h1>'));
+  expect(markup).toContain("<h1>WPMTest Journal</h1>");
+  expect(markup.indexOf('id="featured-articles-heading"')).toBeLessThan(markup.indexOf('id="all-articles"'));
+  expect(markup).toContain('href="https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site/"');
+  expect(markup).toContain('/images/journal/living-languages-1200.webp');
   expect(markup).toContain('href="/language-revival/"'); expect(markup).toContain('aria-label="Article topics"');
 });
 it('renders six locally served product images without losing affiliate links', () => {

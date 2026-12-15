@@ -4,9 +4,9 @@ export const bestTypingKeyboards = {
   description: "Compare Logitech MX Keys S, Wave Keys and G413 SE by layout, connection and desk fit. A researched shortlist based on manufacturer specifications.",
   date: "2026-12-14",
   image: {
-    src: "/images/typing-editorial-desk.webp",
-    alt: "Keyboard and notebook on a typing desk",
-    width: 1536,
-    height: 1024
+    src: "/images/journal/keyboard-technology-1200.webp",
+    alt: "Illustration of a graphite keyboard with amber backlighting on a walnut desk",
+    width: 1200,
+    height: 675
   }
 } as const;

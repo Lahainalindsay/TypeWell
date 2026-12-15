@@ -1,3 +1,4 @@
+import journalStyles from "./journalArticle.module.css";
 import { guideUpdated } from "../../lib/seo/pageDates";
 import type { Metadata } from "next";
 import { absoluteUrl } from "../../lib/seo/site";
@@ -38,11 +39,11 @@ export function GuidePage({slug}: {slug:GuideTopic}) {
    { "@type": "Article", headline: guide.title, description: guide.description,
      mainEntityOfPage: canonical, author, publisher, datePublished: guide.datePublished ?? "2026-10-03", dateModified,
      image: absoluteUrl(slug === "audio-transcription-typing-test" ? "/og-default.png" : `/images/guides/${slug}.jpg`) },
-   breadcrumbList([{ name: "Home", url: "/" }, { name: "Articles", url: "/blog/" }, { name: guide.title, url: `/blog/${slug}/` }])
+   breadcrumbList([{ name: "Home", url: "/" }, { name: "Journal", url: "/blog/" }, { name: guide.title, url: `/blog/${slug}/` }])
   ]
  };
- return <main id="main-content" tabIndex={-1} className={styles.page}>
-  <nav className="seo-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/blog/">Articles</a> › <span>{guide.title}</span></nav>
+ return <main id="main-content" tabIndex={-1} className={`${styles.page} ${journalStyles.article}`}>
+  <nav className="seo-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/blog/">Journal</a> › <span>{guide.title}</span></nav>
   <article>
    <header className={styles.header}><p className="eyebrow">Practical keyboard skills</p><h1>{guide.title}</h1><p>{introductions[slug]}</p><AuthorByline date={dateModified} /></header>
    <ArticleVisual topic={slug} />

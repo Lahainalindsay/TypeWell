@@ -1,3 +1,4 @@
+import journalStyles from "../../../src/features/editorial/journalArticle.module.css";
 import { deskSetupPublished, deskSetupUpdated } from "../../../src/lib/seo/pageDates";
 import { author, publisher } from "../../../src/lib/seo/structured";
 import { Breadcrumbs, JsonLd } from "../../../src/components/Breadcrumbs";
@@ -24,8 +25,8 @@ function AmazonLink({ product, asin, search }: { product: string; asin?: string;
 }
 
 export default function DeskSetupPage() {
-  return <main id="main-content" tabIndex={-1} className={styles.page}>
-    <Breadcrumbs items={[{ name: "All Articles", url: "/blog/" }, { name: "Desk Setup for Typing", url: "/blog/desk-setup-for-typing/" }]} />
+  return <main id="main-content" tabIndex={-1} className={`${styles.page} ${journalStyles.article}`}>
+    <Breadcrumbs items={[{ name: "Journal", url: "/blog/" }, { name: "Desk Setup for Typing", url: "/blog/desk-setup-for-typing/" }]} />
       <JsonLd data={{ "@type": "Article", name: title, url, mainEntityOfPage: url, headline: title, description, datePublished: deskSetupPublished, dateModified: deskSetupUpdated, image: absoluteUrl("/images/typing-editorial-desk.webp"), author, publisher }} />
     <article>
       <header className={styles.header}>
