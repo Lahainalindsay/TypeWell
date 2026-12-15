@@ -1,0 +1,9 @@
+.practice { display: grid; gap: 1.5rem; margin-block: 2rem; }
+.practice label { display: grid; gap: .5rem; margin-block: 1rem; font-weight: 600; }
+.practice audio, .practice textarea { width: 100%; max-width: 100%; }
+.practice textarea { box-sizing: border-box; font: inherit; line-height: 1.7; padding: 1rem; resize: vertical; border: 1px solid currentColor; border-radius: .75rem; color: inherit; background: transparent; }
+.practice select { max-width: 100%; padding: .6rem; font: inherit; }
+.practice details { margin-block: 1rem; padding: 1rem; border: 1px solid currentColor; border-radius: .75rem; }
+.practice summary { cursor: pointer; }
+.practice :focus-visible { outline: 3px solid #39b7b1; outline-offset: 4px; }
+.edits { overflow-wrap: anywhere; }
