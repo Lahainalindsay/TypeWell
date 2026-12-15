@@ -22,6 +22,14 @@ const mobileQuestions = {
 };
 
 export default function LocalizedTypingPage({ content }: { content: LocalizedTypingContent }) {
+  if (content.lang === "haw") return <main id="main-content" tabIndex={-1} className={styles.page} lang="en">
+    <Breadcrumbs items={[{ name: "Hawaiian typing test", url: content.path }]} includeSchema={false} />
+    <header className={styles.compactHero}><h1>Hawaiian typing test</h1><a href="/language-revival/hawaiian/#keyboard-setup">Set up the Hawaiian keyboard before beginning</a></header>
+    <LocalizedTypingTest content={content} />
+    <details className={styles.passageTranslation}><summary>Scoring, sources and language review</summary><p>Type the passage as shown, including ʻokina and kahakō. WPM uses five character inputs per word; accuracy includes corrections. A different paragraph appears on refresh or New test.</p><LanguageReviewNote id="hawaiian" /><a href="/blog/wpm-vs-kph/">How scoring works</a></details>
+    <details className={styles.passageTranslation}><summary>Keyboard help and typing FAQs</summary><h2 id="haw-keyboard-heading">Keyboard installation instructions</h2><p><a href="/language-revival/hawaiian/#keyboard-setup">Install Hawaiian input on your device</a>.</p>{content.faqs.map(faq => <section key={faq.question}><h3>{faq.question}</h3><p>{faq.answer}</p></section>)}</details>
+  </main>;
+
   return (
     <main id="main-content" tabIndex={-1} className={styles.page} lang={content.interfaceLang ?? content.lang}>
       <Breadcrumbs items={[{ name: content.h1, url: content.path }]} homeName={SITE_NAME} includeSchema={false} />
@@ -31,9 +39,7 @@ export default function LocalizedTypingPage({ content }: { content: LocalizedTyp
         <p>{content.intro}</p>
       </section>
 
-      {content.lang === "haw" && <nav aria-label="Hawaiian language resources"><a href="/language-revival/hawaiian/">Hawaiian language guide</a> · <a href="/language-revival/hawaiian/#keyboard-setup">Set up your keyboard</a> · <a href={revivalStoryUrl("hawaiian")} target="_blank" rel="noopener noreferrer">The Revival Story ↗</a></nav>}
       <LocalizedTypingTest content={content} />
-      {content.lang === "haw" && <><LanguageReviewNote id="hawaiian" /></>}
 
       <section className={styles.keyboardSection} aria-labelledby={`${content.lang}-keyboard-heading`}>
         <div>

@@ -13,8 +13,10 @@ import type { LocalizedTypingContent } from "./content";
 import { localizedKeyboardKey } from "./keyboardKey";
 import styles from "./LocalizedTypingPage.module.css";
 
-import { passageCollections, nextPassageIndex } from "../revival/passageCollection";
-import PassageReadingAid, { PassageSource } from "../revival/PassageReadingAid";
+import { passageCollections } from "../revival/passageCollection";
+import PassageReadingAid from "../revival/PassageReadingAid";
+
+import { useRotatingPassage } from "../revival/useRotatingPassage";
 
 const DURATIONS = [60, 180, 300] as const;
 
@@ -43,7 +45,7 @@ function interpolate(template: string, values: Record<string, string | number>):
 
 export default function LocalizedTypingTest({ content }: { content: LocalizedTypingContent }) {
   const passages = content.lang === "haw" ? passageCollections.hawaiian : undefined;
-  const [passageIndex, setPassageIndex] = useState(0);
+  const [passageIndex, nextPassage] = useRotatingPassage("hawaiian", passages?.length ?? 0);
   const passage = passages?.[passageIndex];
   const [duration, setDuration] = useState<(typeof DURATIONS)[number]>(60);
   const [windowSize, setWindowSize] = useState(260);
@@ -101,7 +103,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
   }
 
   function reset() {
-    if (result && passages) setPassageIndex(index => nextPassageIndex(index, passages.length));
+    if (passages) nextPassage();
     resetSession();
     requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
   }
@@ -145,13 +147,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
 
   return (
     <section className={styles.testPanel} aria-labelledby={`${content.lang}-test-heading`}>
-      <div className={styles.testHeader}>
-        <div>
-          <h2 id={`${content.lang}-test-heading`}>{content.ui.testHeading}</h2>
-          <p>{content.ui.testIntro}</p>
-        </div>
-        <button type="button" className={styles.secondaryButton} onClick={reset}>{result && passages ? "Next test · next passage" : content.ui.restart}</button>
-      </div>
+      {passages ? <h2 id={`${content.lang}-test-heading`} className={styles.visuallyHidden}>Hawaiian typing test</h2> : <div className={styles.testHeader}><div><h2 id={`${content.lang}-test-heading`}>{content.ui.testHeading}</h2><p>{content.ui.testIntro}</p></div><button type="button" className={styles.secondaryButton} onClick={reset}>{content.ui.restart}</button></div>}
 
       <fieldset className={styles.durationPicker}>
         <legend>{content.ui.durationLabel}</legend>
@@ -168,7 +164,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
         ))}
       </fieldset>
 
-      {passages && passage && <><label className={styles.passagePicker}>Passage<select aria-label="Passage" value={passageIndex} disabled={session.startedAt !== null && !result} onChange={event => setPassageIndex(Number(event.target.value))}>{passages.map((item, index) => <option key={item.id} value={index}>{item.title}</option>)}</select></label><p>Choose a passage before typing. After completion, the next test cycles to the next option.</p><PassageSource passage={passage} /></>}
+      {!passages && <>
       <div className={styles.metrics}>
         <Metric label={content.ui.wpm} value={metrics.wpm} />
         <Metric label={content.ui.accuracy} value={`${metrics.accuracy}%`} />
@@ -177,6 +173,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
         <Metric label={content.ui.remaining} value={formatClock(remainingMs, content.locale)} />
       </div>
 
+      </>}
       <div className="typing-surface">
       <div
         data-typing-prompt className={styles.typingText}
@@ -224,9 +221,19 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
       />
       </div>
 
-      {!result && <LocalizedKeyboard rows={content.keyboard.rows} current={currentCharacter} lang={content.lang} label={content.keyboard.name} />}
+      {passages && <>
+      <div className={styles.metrics}>
+        <Metric label={content.ui.wpm} value={metrics.wpm} />
+        <Metric label={content.ui.accuracy} value={`${metrics.accuracy}%`} />
+        <Metric label={content.ui.consistency} value={`${metrics.consistency}%`} />
+        <Metric label={content.ui.time} value={formatClock(metrics.elapsedMs, content.locale)} />
+        <Metric label={content.ui.remaining} value={formatClock(remainingMs, content.locale)} />
+      </div>
 
-      <p lang="en" className={styles.keyboardNote}>Accuracy counts correct character inputs. Erasing a mistake does not erase its cost in this score. <a href="/blog/wpm-vs-kph/">Scoring details</a>.</p>
+<button type="button" className={styles.secondaryButton} onClick={reset}>New test</button></>}
+      {!result && !passages && <LocalizedKeyboard rows={content.keyboard.rows} current={currentCharacter} lang={content.lang} label={content.keyboard.name} />}
+
+      {!passages && <p lang="en" className={styles.keyboardNote}>Accuracy counts correct character inputs. Erasing a mistake does not erase its cost in this score. <a href="/blog/wpm-vs-kph/">Scoring details</a>.</p>}
       <div className={styles.resultAnnouncement} role="status">{result && `${content.ui.complete}. ${resultTitle}`}</div>
       {result ? (
         <div className={styles.result}>

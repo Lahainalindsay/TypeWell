@@ -1,10 +1,10 @@
 {
   "maori": [
     {
-      "id": "culture",
+      "id": "community",
       "title": "Community · learning together",
-      "text": "Kei te marae te whānau. Kei te kōrero ngā kaumātua ki ngā tamariki. Ka whakarongo mātou, ka ako hoki i te reo Māori. He taonga te reo.",
-      "english": "The family is at the marae. The elders are speaking to the children. We listen and also learn the Māori language. The language is a treasure.",
+      "text": "Kei te marae te whānau. Kei te kōrero ngā kaumātua ki ngā tamariki. Ka whakarongo mātou, ka ako hoki i te reo Māori. He taonga te reo. Ka noho tahi mātou ki te kai. Ka pātai ngā tamariki mō ngā kupu hou, ā, ka āwhina ngā kaumātua. Ka hoki ki te kāinga, ka kōrero anō mātou i te reo. Mā te whakamahi i te reo i ia rā e ora ai.",
+      "english": "The family is at the marae. The elders are speaking to the children. We listen and also learn the Māori language. The language is a treasure. We sit together to eat. The children ask about new words, and the elders help. When we return home, we speak the language again. Using the language every day helps keep it alive.",
       "sourceUrl": "https://www.tpk.govt.nz/en/whakamahia/te-reo-maori",
       "sourceTitle": "Te Puni Kōkiri · te reo Māori",
       "kind": "editorial"
@@ -12,8 +12,8 @@
     {
       "id": "culture",
       "title": "Culture · Matariki",
-      "text": "Ka hui te whānau i te wā o Matariki. Ka maumahara mātou ki te hunga kua mate. Ka kai tahi mātou, ka kōrero mō ngā wawata mō te tau hou.",
-      "english": "The family gathers at Matariki. We remember those who have died. We eat together and talk about hopes for the new year.",
+      "text": "Ka hui te whānau i te wā o Matariki. Ka maumahara mātou ki te hunga kua mate. Ka kai tahi mātou, ka kōrero mō ngā wawata mō te tau hou. Ka titiro mātou ki ngā whetū i mua i te putanga mai o te rā. Ka mihi ki ngā taonga o te taiao. He wā tēnei hei whakatā, hei whakarongo, hei noho tahi hoki. He rerekē ngā tikanga o ia hapori.",
+      "english": "The family gathers at Matariki. We remember those who have died. We eat together and talk about hopes for the new year. We look at the stars before sunrise. We give thanks for the gifts of the natural world. This is a time to rest, listen, and be together. Each community has different traditions.",
       "sourceUrl": "https://www.tepapa.govt.nz/digital-museum/explore-digital-museum/matariki-maori-new-year/how-celebrate-matariki/how-celebrate",
       "sourceTitle": "Te Papa · celebrating Matariki",
       "kind": "editorial"
@@ -21,10 +21,10 @@
   ],
   "basque": [
     {
-      "id": "culture",
+      "id": "community",
       "title": "Community · Euskara every day",
-      "text": "Gure herrian euskara entzuten da eskolan eta plazan. Haurrak eta helduak elkarrekin ari dira hizketan. Hizkuntza ikasteko, egunero pixka bat hitz egiten dugu.",
-      "english": "In our town, Basque can be heard at school and in the square. Children and adults are talking together. To learn the language, we speak a little every day.",
+      "text": "Gure herrian euskara entzuten da eskolan eta plazan. Haurrak eta helduak elkarrekin ari dira hizketan. Hizkuntza ikasteko, egunero pixka bat hitz egiten dugu. Gaur, auzoko liburutegian elkartu gara. Amonak bere haurtzaroko istorio bat kontatu digu, eta guk galderak egin dizkiogu. Ondoren, istorioaren zati bat idatzi dugu. Horrela, hitzak entzun, irakurri eta eguneroko bizitzan erabiltzen ditugu.",
+      "english": "In our town, Basque can be heard at school and in the square. Children and adults are talking together. To learn the language, we speak a little every day. Today we have met at the neighbourhood library. Grandmother has told us a story from her childhood, and we have asked her questions. Afterwards, we have written part of the story down. In this way, we hear words, read them, and use them in everyday life.",
       "sourceUrl": "https://www.etxepare.eus/en",
       "sourceTitle": "Etxepare Basque Institute",
       "kind": "editorial"
@@ -32,8 +32,8 @@
     {
       "id": "culture",
       "title": "Culture · improvised verse",
-      "text": "Bertsolariak euskaraz abesten du. Gaia entzun eta bertsoa unean bertan sortzen du. Errima eta doinua zaintzen ditu. Entzuleek arretaz entzuten dute.",
-      "english": "The bertsolari sings in Basque. After hearing the topic, the singer creates the verse on the spot. The singer pays attention to rhyme and melody. The audience listens carefully.",
+      "text": "Bertsolariak euskaraz abesten du. Gaia entzun eta bertsoa unean bertan sortzen du. Errima eta doinua zaintzen ditu. Entzuleek arretaz entzuten dute. Saioa bukatu ondoren, lagunek entzundako hitzei buruz hitz egiten dute. Batzuek bertsoak sortzen ikasi nahi dute. Beste batzuek entzuteaz gozatzen dute. Oholtza gainean ez ezik, eskolan eta lagunartean ere badu lekua euskarak.",
+      "english": "The bertsolari sings in Basque. After hearing the topic, the singer creates the verse on the spot. The singer pays attention to rhyme and melody. The audience listens carefully. After the session, friends talk about the words they have heard. Some want to learn to create verses. Others enjoy listening. Basque has a place not only on the stage, but also at school and among friends.",
       "sourceUrl": "https://www.eke.eus/en/kultura/improvisation",
       "sourceTitle": "Basque Cultural Institute · improvisation",
       "kind": "editorial"
@@ -41,10 +41,10 @@
   ],
   "welsh": [
     {
-      "id": "culture",
+      "id": "community",
       "title": "Community · Welsh in the village",
-      "text": "Yn ein pentref ni, mae pobl yn siarad Cymraeg yn yr ysgol ac yn y siop. Mae plant yn dysgu geiriau newydd bob dydd. Rydyn ni’n ymarfer gyda’n gilydd.",
-      "english": "In our village, people speak Welsh at school and in the shop. Children learn new words every day. We practise together.",
+      "text": "Yn ein pentref ni, mae pobl yn siarad Cymraeg yn yr ysgol ac yn y siop. Mae plant yn dysgu geiriau newydd bob dydd. Rydyn ni’n ymarfer gyda’n gilydd. Heddiw, rydyn ni’n cwrdd yn y llyfrgell i ddarllen stori fer. Mae mam-gu yn cofio’r geiriau a glywodd pan oedd hi’n blentyn. Mae’r plant yn gofyn cwestiynau ac yn ysgrifennu brawddegau. Nid oes rhaid bod yn berffaith i ddechrau siarad.",
+      "english": "In our village, people speak Welsh at school and in the shop. Children learn new words every day. We practise together. Today we meet in the library to read a short story. Grandmother remembers the words she heard as a child. The children ask questions and write sentences. You do not have to be perfect to start speaking.",
       "sourceUrl": "https://www.gov.wales/welsh-language",
       "sourceTitle": "Welsh Government · Welsh language",
       "kind": "editorial"
@@ -52,8 +52,8 @@
     {
       "id": "culture",
       "title": "Culture · the eisteddfod",
-      "text": "Mae’r eisteddfod yn dod â phobl at ei gilydd drwy gerddoriaeth a barddoniaeth. Mae beirdd a chantorion yn rhannu eu gwaith. Mae’r Gymraeg yn rhan bwysig o’r dathlu.",
-      "english": "The eisteddfod brings people together through music and poetry. Poets and singers share their work. Welsh is an important part of the celebration.",
+      "text": "Mae’r eisteddfod yn dod â phobl at ei gilydd drwy gerddoriaeth a barddoniaeth. Mae beirdd a chantorion yn rhannu eu gwaith. Mae’r Gymraeg yn rhan bwysig o’r dathlu. Mae teulu yn eistedd gyda’i gilydd i wrando ar gân newydd. Ar ôl y perfformiad, maen nhw’n siarad am y geiriau a’r alaw. Mae plentyn yn penderfynu ysgrifennu cerdd ei hun. Gall traddodiad fyw pan fydd pobl yn creu rhywbeth newydd.",
+      "english": "The eisteddfod brings people together through music and poetry. Poets and singers share their work. Welsh is an important part of the celebration. A family sits together to listen to a new song. After the performance, they talk about the words and the melody. A child decides to write a poem of their own. A tradition can live when people create something new.",
       "sourceUrl": "https://www.open.edu/openlearn/history-the-arts/music/a-brief-history-the-eisteddfod",
       "sourceTitle": "Open University · history of the eisteddfod",
       "kind": "editorial"
@@ -61,10 +61,10 @@
   ],
   "irish": [
     {
-      "id": "culture",
+      "id": "community",
       "title": "Community · a conversation in Irish",
-      "text": "Táimid ag foghlaim Gaeilge le chéile. Labhraíonn an múinteoir go mall agus cuireann na daltaí ceisteanna. Tar éis an ranga, bainimid úsáid as cúpla focal sa siopa.",
-      "english": "We are learning Irish together. The teacher speaks slowly and the students ask questions. After class, we use a few words in the shop.",
+      "text": "Táimid ag foghlaim Gaeilge le chéile. Labhraíonn an múinteoir go mall agus cuireann na daltaí ceisteanna. Tar éis an ranga, bainimid úsáid as cúpla focal sa siopa. Sa leabharlann, léimid scéal gairid faoi theaghlach cois farraige. Insíonn bean scéal a chuala sí óna seanmháthair. Éisteann na páistí agus scríobhann siad na focail is fearr leo. Ní gá gach focal a thuiscint chun ceist a chur.",
+      "english": "We are learning Irish together. The teacher speaks slowly and the students ask questions. After class, we use a few words in the shop. In the library, we read a short story about a family by the sea. A woman tells a story she heard from her grandmother. The children listen and write the words they like best. You do not have to understand every word to ask a question.",
       "sourceUrl": "https://www.forasnagaeilge.ie/?lang=en",
       "sourceTitle": "Foras na Gaeilge",
       "kind": "editorial"
@@ -72,8 +72,8 @@
     {
       "id": "culture",
       "title": "Culture · Brigid’s cross",
-      "text": "Ar Lá Fhéile Bríde, déanann daoine crosa as luachair. Roinneann siad scéalta faoi Bhríd. Is deis í an fhéile le teacht le chéile agus fáilte a chur roimh an earrach.",
-      "english": "On St Brigid’s Day, people make crosses from rushes. They share stories about Brigid. The festival is an opportunity to gather and welcome spring.",
+      "text": "Ar Lá Fhéile Bríde, déanann daoine crosa as luachair. Roinneann siad scéalta faoi Bhríd. Is deis í an fhéile le teacht le chéile agus fáilte a chur roimh an earrach. Suíonn an teaghlach timpeall an bhoird agus cabhraíonn na daoine fásta leis na páistí. Bíonn luachair agus snáithe ar an mbord. Nuair a bhíonn an obair déanta, crochann siad na crosa sa teach. Leanann an comhrá ar aghaidh i nGaeilge.",
+      "english": "On St Brigid’s Day, people make crosses from rushes. They share stories about Brigid. The festival is an opportunity to gather and welcome spring. The family sits around the table and the adults help the children. Rushes and thread are on the table. When the work is finished, they hang the crosses in the house. The conversation continues in Irish.",
       "sourceUrl": "https://www.museum.ie/getmedia/639f0923-5f46-43f6-ab49-ad22bd32f839/St-Brigid-Fact-Sheet.pdf",
       "sourceTitle": "National Museum of Ireland · St Brigid",
       "kind": "editorial"
@@ -81,10 +81,10 @@
   ],
   "scottish-gaelic": [
     {
-      "id": "culture",
+      "id": "community",
       "title": "Community · a Gaelic class",
-      "text": "Tha sinn ag ionnsachadh Gàidhlig còmhla. Tha an tidsear a’ bruidhinn gu slaodach. Tha sinn a’ leughadh sgeulachd ghoirid agus a’ faighneachd cheistean. Tha gach facal ùr feumail.",
-      "english": "We are learning Gaelic together. The teacher is speaking slowly. We are reading a short story and asking questions. Every new word is useful.",
+      "text": "Tha sinn ag ionnsachadh Gàidhlig còmhla. Tha an tidsear a’ bruidhinn gu slaodach. Tha sinn a’ leughadh sgeulachd ghoirid agus a’ faighneachd cheistean. Tha gach facal ùr feumail. An-diugh tha sinn anns an leabharlann. Tha boireannach ag innse sgeulachd a chuala i bho a seanmhair. Tha a’ chlann ag èisteachd agus a’ sgrìobhadh nam faclan ùra. Às dèidh an leughaidh, bidh sinn a’ bruidhinn mun sgeulachd còmhla.",
+      "english": "We are learning Gaelic together. The teacher is speaking slowly. We are reading a short story and asking questions. Every new word is useful. Today we are in the library. A woman is telling a story she heard from her grandmother. The children are listening and writing the new words. After the reading, we talk about the story together.",
       "sourceUrl": "https://www.smo.uhi.ac.uk/cursaichean-canain/?lang=en",
       "sourceTitle": "Sabhal Mòr Ostaig · language courses",
       "kind": "editorial"
@@ -92,8 +92,8 @@
     {
       "id": "culture",
       "title": "Culture · music and stories",
-      "text": "Tha ceòl agus sgeulachdan cudromach ann an cultar na Gàidhlig. Aig a’ chèilidh, bidh daoine a’ seinn agus ag innse sgeulachdan. Bidh sinn ag èisteachd agus ag ionnsachadh bho chèile.",
-      "english": "Music and stories are important in Gaelic culture. At the ceilidh, people sing and tell stories. We listen and learn from one another.",
+      "text": "Tha ceòl agus sgeulachdan cudromach ann an cultar na Gàidhlig. Aig a’ chèilidh, bidh daoine a’ seinn agus ag innse sgeulachdan. Bidh sinn ag èisteachd agus ag ionnsachadh bho chèile. Tha òran ùr aig aon seinneadair, agus tha seann sgeulachd aig fear eile. Tha an rùm làn de ghuthan is de ghàire. Nuair a thilleas sinn dhachaigh, tha faclan an òrain fhathast nar cuimhne. Tha àite aig a’ Ghàidhlig nar beatha làitheil.",
+      "english": "Music and stories are important in Gaelic culture. At the ceilidh, people sing and tell stories. We listen and learn from one another. One singer has a new song, and another person has an old story. The room is full of voices and laughter. When we return home, the words of the song are still in our memory. Gaelic has a place in our everyday lives.",
       "sourceUrl": "https://www.smo.uhi.ac.uk/course/ba-urram-gaidhlig-is-ceol-traidiseanta/?lang=en",
       "sourceTitle": "Sabhal Mòr Ostaig · Gaelic and traditional music",
       "kind": "editorial"
@@ -101,10 +101,10 @@
   ],
   "manx": [
     {
-      "id": "culture",
+      "id": "community",
       "title": "Community · learning Manx",
-      "text": "Ta shin gynsaghey Gaelg cooidjagh. Ta yn ynseyder loayrt dy moal. Ta shin lhaih skeeal beg as cur feyshtyn. Ta shin jannoo ymmyd jeh nyn jengey dagh laa.",
-      "english": "We are learning Manx together. The teacher is speaking slowly. We are reading a short story and asking questions. We use our language every day.",
+      "text": "Ta shin gynsaghey Gaelg cooidjagh. Ta yn ynseyder loayrt dy moal. Ta shin lhaih skeeal beg as cur feyshtyn. Ta shin jannoo ymmyd jeh nyn jengey dagh laa. Ta ny paitchyn geaishtagh rish y skeeal. Ta focklyn noa ayn, agh ta yn ynseyder cur cooney dooin. Lurg y lhaih, ta shin loayrt mychione y skeeal. Ta traa ain son feyshtyn, as ta shin goaill taitnys jeh yn ynsagh.",
+      "english": "We are learning Manx together. The teacher is speaking slowly. We are reading a short story and asking questions. We use our language every day. The children are listening to the story. There are new words, but the teacher helps us. After the reading, we talk about the story. We have time for questions, and we enjoy learning.",
       "sourceUrl": "https://www.learnmanx.com/",
       "sourceTitle": "Culture Vannin · Learn Manx",
       "kind": "editorial"
@@ -112,8 +112,8 @@
     {
       "id": "culture",
       "title": "Culture · stories by the sea",
-      "text": "Ta’n faarkey mygeayrt Ellan Vannin. Ta ymmodee skeealyn ain mychione yn ellan as y faarkey. Ta shin geaishtagh rish ny skeealyn as cooinaghtyn er ny deiney roishin.",
-      "english": "The sea surrounds the Isle of Man. We have many stories about the island and the sea. We listen to the stories and remember the people before us.",
+      "text": "Ta’n faarkey mygeayrt Ellan Vannin. Ta ymmodee skeealyn ain mychione yn ellan as y faarkey. Ta shin geaishtagh rish ny skeealyn as cooinaghtyn er ny deiney roishin. Ta ben aeg lhaih skeeal da ny paitchyn. Ta baatey beag ayn, as ta’n gheay sheidey. Ta ny paitchyn gearey as cur feyshtyn. Tra ta’n skeeal ec y jerrey, ta shin loayrt mychione ny focklyn noa.",
+      "english": "The sea surrounds the Isle of Man. We have many stories about the island and the sea. We listen to the stories and remember the people before us. A young woman is reading a story to the children. There is a small boat in it, and the wind is blowing. The children laugh and ask questions. When the story ends, we talk about the new words.",
       "sourceUrl": "https://www.culturevannin.im/",
       "sourceTitle": "Culture Vannin",
       "kind": "editorial"
@@ -121,10 +121,10 @@
   ],
   "taiwanese-taigi": [
     {
-      "id": "culture",
+      "id": "community",
       "title": "Community · speaking at home",
-      "text": "Lán tī chhù lāi kóng Tâi-gí. Gín-á thiaⁿ a-kong a-má kóng-ōe. Lán ta̍k kang o̍h chi̍t-sut-á, mā ē-sái chò-hóe tha̍k chheh.",
-      "english": "We speak Taiwanese at home. Children listen to their grandparents speaking. We learn a little every day and can also read together.",
+      "text": "Lán tī chhù lāi kóng Tâi-gí. Gín-á thiaⁿ a-kong a-má kóng-ōe. Lán ta̍k kang o̍h chi̍t-sut-á, mā ē-sái chò-hóe tha̍k chheh. Kin-á-ji̍t, lán chò-hóe tha̍k chi̍t phiⁿ té kò͘-sū. A-má kóng ū chi̍t kù ōe sī i sè-hàn ê sî thiaⁿ--ê. Gín-á mn̄g sin ê jī, tāi-lâng màn-mān kóng. Lán ēng ka-kī ê ōe lâi siá ka-kī ê seng-oa̍h.",
+      "english": "We speak Taiwanese at home. Children listen to their grandparents speaking. We learn a little every day and can also read together. Today we read a short story together. Grandmother says there is a phrase she heard when she was little. The children ask about new words, and the adults speak slowly. We use our own language to write about our lives.",
       "sourceUrl": "https://sutian.moe.edu.tw/zh-hant/su/13982/",
       "sourceTitle": "Taiwan Ministry of Education · Pe̍h-ōe-jī",
       "kind": "editorial"
@@ -132,8 +132,8 @@
     {
       "id": "culture",
       "title": "Culture · telling a story",
-      "text": "A-má kóng chi̍t ê kò͘-sū. Gín-á chē tī sin-piⁿ, an-chēng thiaⁿ. Kò͘-sū lāi ū soaⁿ, ū hái, mā ū lâng ê seng-oa̍h.",
-      "english": "Grandmother tells a story. The children sit beside her and listen quietly. In the story there are mountains, the sea, and people’s lives.",
+      "text": "A-má kóng chi̍t ê kò͘-sū. Gín-á chē tī sin-piⁿ, an-chēng thiaⁿ. Kò͘-sū lāi ū soaⁿ, ū hái, mā ū lâng ê seng-oa̍h. Kò͘-sū kóng liáu, lán chò-hóe thó-lūn. A-kong mā kóng i sè-hàn ê tāi-chì. Ū lâng siá lo̍h-lâi, ū lâng koh kóng chi̍t pái. Kóng-ōe kah siá-jī lóng sī hō͘ gí-giân kè-sio̍k oa̍h lo̍h-khì ê hong-hoat.",
+      "english": "Grandmother tells a story. The children sit beside her and listen quietly. In the story there are mountains, the sea, and people’s lives. When the story ends, we discuss it together. Grandfather also talks about his childhood. Someone writes it down, and someone tells it again. Speaking and writing are both ways to help a language continue living.",
       "sourceUrl": "https://sutian.moe.edu.tw/zh-hant/su/13982/",
       "sourceTitle": "Taiwan Ministry of Education · POJ writing background",
       "kind": "editorial"
@@ -141,10 +141,10 @@
   ],
   "sorani-kurdish": [
     {
-      "id": "culture",
+      "id": "community",
       "title": "Community · a Kurdish class",
-      "text": "ئێمە پێکەوە زمانی کوردی فێر دەبین. مامۆستا بە هێواشی قسە دەکات و قوتابییەکان پرسیار دەکەن. هەموو ڕۆژێک چەند وشەیەکی نوێ دەخوێنینەوە و دەنووسین.",
-      "english": "We learn Kurdish together. The teacher speaks slowly and the students ask questions. Every day we read and write a few new words.",
+      "text": "ئێمە پێکەوە زمانی کوردی فێر دەبین. مامۆستا بە هێواشی قسە دەکات و قوتابییەکان پرسیار دەکەن. هەموو ڕۆژێک چەند وشەیەکی نوێ دەخوێنینەوە و دەنووسین. ئەمڕۆ لە کتێبخانە چیرۆکێکی کورت دەخوێنینەوە. باپیرە باس لە ژیانی خۆی لە گوند دەکات. منداڵەکان گوێ دەگرن و ناوی شوێنەکان دەنووسن. دواتر هەر کەسێک بە وشەی خۆی بەشێک لە چیرۆکەکە دەگێڕێتەوە.",
+      "english": "We learn Kurdish together. The teacher speaks slowly and the students ask questions. Every day we read and write a few new words. Today we read a short story in the library. Grandfather talks about his life in the village. The children listen and write down the place names. Afterwards, each person retells part of the story in their own words.",
       "sourceUrl": "https://www.soran.edu.iq/",
       "sourceTitle": "Soran University",
       "kind": "editorial"
@@ -152,8 +152,8 @@
     {
       "id": "culture",
       "title": "Culture · Newroz",
-      "text": "نەورۆز جەژنی سەرەتای بەهارە. خێزانەکان و هاوڕێیان کۆ دەبنەوە. خەڵک جلی کوردی دەپۆشن و پێکەوە هەڵپەڕکێ دەکەن. جەژنەکە هیوای ساڵێکی نوێ لەگەڵ خۆی دەهێنێت.",
-      "english": "Newroz is a festival at the beginning of spring. Families and friends gather. People wear Kurdish clothing and dance together. The festival brings hope for a new year.",
+      "text": "نەورۆز جەژنی سەرەتای بەهارە. خێزانەکان و هاوڕێیان کۆ دەبنەوە. خەڵک جلی کوردی دەپۆشن و پێکەوە هەڵپەڕکێ دەکەن. جەژنەکە هیوای ساڵێکی نوێ لەگەڵ خۆی دەهێنێت. لەو ڕۆژەدا، باپیرە چیرۆکێک دەگێڕێتەوە و منداڵەکان گوێ دەگرن. لەسەر خوانەکە خواردنی جۆراوجۆر هەیە. پاش خواردن، هاوڕێیان پێکەوە گۆرانی دەڵێن. ڕێوڕەسمەکان لە ناوچەیەکەوە بۆ ناوچەیەکی تر جیاوازن، بەڵام خۆشیی کۆبوونەوە هاوبەشە.",
+      "english": "Newroz is a festival at the beginning of spring. Families and friends gather. People wear Kurdish clothing and dance together. The festival brings hope for a new year. On that day, grandfather tells a story and the children listen. There are different foods on the table. After eating, friends sing together. Customs differ from one region to another, but the joy of gathering is shared.",
       "sourceUrl": "https://kcakurds.org/culture/",
       "sourceTitle": "Kurdistan Communities Assembly · culture",
       "kind": "editorial"
@@ -161,7 +161,7 @@
   ],
   "cherokee": [
     {
-      "id": "culture",
+      "id": "community",
       "title": "Community · language department (short excerpt)",
       "text": "ᏣᎳᎩ ᎦᏬᏂᎯᏍᏗ ᎠᏂᏫᏒᏍᎩ",
       "english": "Cherokee Language Department. A short published heading, not a new sentence translation.",
@@ -181,10 +181,10 @@
   ],
   "hawaiian": [
     {
-      "id": "culture",
+      "id": "community",
       "title": "Community · learning ʻōlelo Hawaiʻi",
-      "text": "He wahi ke kula e aʻo ai i ka ʻōlelo Hawaiʻi. Ke kamaʻilio nei ke kumu me nā haumāna. Ke heluhelu nei lākou i nā moʻolelo a ke kākau nei i nā huaʻōlelo hou. E aʻo pū kākou.",
-      "english": "School is a place to learn Hawaiian. The teacher is speaking with the students. They are reading stories and writing new words. Let us learn together.",
+      "text": "He wahi ke kula e aʻo ai i ka ʻōlelo Hawaiʻi. Ke kamaʻilio nei ke kumu me nā haumāna. Ke heluhelu nei lākou i nā moʻolelo a ke kākau nei i nā huaʻōlelo hou. E aʻo pū kākou. Ma hope o ke kula, hoʻi nā keiki i ka hale. Kamaʻilio lākou me ka ʻohana no nā mea a lākou i aʻo ai. Heluhelu ke kupuna i kekahi moʻolelo pōkole. Hoʻolohe nā keiki, a laila nīnau lākou i nā nīnau. Ola ka ʻōlelo ma ka hoʻohana ʻana i kēlā me kēia lā.",
+      "english": "School is a place to learn Hawaiian. The teacher is speaking with the students. They are reading stories and writing new words. Let us learn together. After school, the children return home. They talk with the family about the things they have learned. The elder reads a short story. The children listen and then ask questions. The language lives through everyday use.",
       "sourceUrl": "https://www.ahapunanaleo.org/",
       "sourceTitle": "ʻAha Pūnana Leo",
       "kind": "editorial"
@@ -192,8 +192,8 @@
     {
       "id": "culture",
       "title": "Tradition · four major akua",
-      "text": "Nui nā akua ma nā moʻolelo Hawaiʻi. ʻO Kāne, ʻo Kanaloa, ʻo Kū, a ʻo Lono kekahi mau akua nui. Pili ʻo Kāne i ke ola a me ka wai. Pili ʻo Kanaloa i ke kai. Pili ʻo Kū i ke kaua a me ka hana. Pili ʻo Lono i ka mahiʻai a me ka maluhia.",
-      "english": "There are many akua in Hawaiian stories. Kāne, Kanaloa, Kū, and Lono are among the major akua. Kāne is associated with life and water. Kanaloa is associated with the sea. Kū is associated with warfare and work. Lono is associated with agriculture and peace.",
+      "text": "Nui nā akua ma nā moʻolelo Hawaiʻi. ʻO Kāne, ʻo Kanaloa, ʻo Kū, a ʻo Lono kekahi mau akua nui. Pili ʻo Kāne i ke ola a me ka wai. Pili ʻo Kanaloa i ke kai. Pili ʻo Kū i ke kaua a me ka hana. Pili ʻo Lono i ka mahiʻai a me ka maluhia. He ʻokoʻa nā moʻolelo a me nā kuʻuna o kēlā me kēia wahi. Na nā kūpuna i hoʻoili mai i ka ʻike ma ka moʻolelo a me ke oli. Ma hope mai, ua kākau ʻia nā moʻolelo ma nā puke a me nā nūpepa ʻōlelo Hawaiʻi.",
+      "english": "There are many akua in Hawaiian stories. Kāne, Kanaloa, Kū, and Lono are among the major akua. Kāne is associated with life and water. Kanaloa is associated with the sea. Kū is associated with warfare and work. Lono is associated with agriculture and peace. Stories and traditions differ from place to place. The ancestors passed down knowledge through stories and chant. Later, stories were written in books and Hawaiian-language newspapers.",
       "sourceUrl": "https://www.nps.gov/puho/learn/historyculture/kii.htm",
       "sourceTitle": "National Park Service · Hawaiian akua",
       "kind": "editorial"
