@@ -2,11 +2,13 @@ import { bestTypingKeyboards } from "../../src/features/editorial/bestTypingKeyb
 import { typingFasterArticle } from "../../src/features/editorial/typingFasterArticle";
 import { typingAiArticle } from "../../src/features/editorial/typingInTheAgeOfAi";
 import { ArticleCard, type ArticleCardProps } from "../../src/features/editorial/ArticleCard";
+import { JournalArchive } from "./JournalArchive";
+import styles from "./journal.module.css";
 import bridgeStyles from "./revivalBridge.module.css";
 import { languages, articlePath } from "../../src/features/revival/content";
 import { deskSetupUpdated, editorialUpdated, guideUpdated } from "../../src/lib/seo/pageDates";
 
-import { Breadcrumbs } from "../../src/components/Breadcrumbs";
+import { Breadcrumbs, JsonLd } from "../../src/components/Breadcrumbs";
 
 import { personalityArticleTitle } from "../../src/features/editorial/personalityArticle";
 import { guides } from "../../src/features/editorial/guides";
@@ -15,25 +17,37 @@ import { absoluteUrl, SITE_NAME } from "../../src/lib/seo/site";
 
 const canonical = absoluteUrl("/blog/");
 
+const journalTitle = "WPMTest Journal | Typing Guides & Keyboard Stories";
+const journalDescription = "Explore practical typing guides, career-ready data entry, keyboard comparisons, and stories from the Language Revival Series.";
+const languageSeriesUrl = "https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site/";
+const livingLanguagesImage = {
+  src: "/images/journal/living-languages-1200.webp",
+  alt: "A Hawaiian elder shares a story with three girls beneath a banyan tree",
+  width: 1200,
+  height: 675,
+};
+
 export const metadata: Metadata = {
-  title: "Typing Blog & Articles | WPMTest",
-  description: "Browse practical typing guides, test comparisons, desk setup advice, data-entry skills and keyboard practice resources from WPMTest.",
+  title: journalTitle,
+  description: journalDescription,
   alternates: { canonical },
-  openGraph: { title: "Typing Blog & Articles | WPMTest",
-    description: "Explore typing speed guides, keyboard technique, workplace data-entry practice and evidence-based test comparisons.",
-    url: canonical,
-    type: "website", images: [{ url: absoluteUrl("/og-default.png"), width: 1200, height: 630, alt: "WPMTest typing tools" }] },
-  twitter: { card: "summary_large_image",
-    title: "Typing Blog & Articles | WPMTest",
-    description: "Explore typing speed guides, keyboard technique, workplace data-entry practice and evidence-based test comparisons.", images: [absoluteUrl("/og-default.png")] },
-  robots: { index: true, follow: true }
+  openGraph: {
+    title: journalTitle, description: journalDescription, url: canonical, type: "website",
+    images: [{ url: absoluteUrl(livingLanguagesImage.src), width: livingLanguagesImage.width,
+      height: livingLanguagesImage.height, alt: livingLanguagesImage.alt }],
+  },
+  twitter: {
+    card: "summary_large_image", title: journalTitle, description: journalDescription,
+    images: [absoluteUrl(livingLanguagesImage.src)],
+  },
+  robots: { index: true, follow: true },
 };
 
 const deskImage = { src: "/images/typing-editorial-desk-600.webp", alt: "Keyboard and notebook on a typing desk", width: 600, height: 400 };
 const resultsImage = { src: "/images/typing-previews/results.svg", alt: "Sample typing speed and accuracy results", width: 540, height: 310 };
 
-const featuredArticles: ArticleCardProps[] = [
-  { ...bestTypingKeyboards, href: bestTypingKeyboards.path, category: "Comparisons", affiliate: true, image: deskImage },
+const articles: ArticleCardProps[] = [
+  { ...bestTypingKeyboards, href: bestTypingKeyboards.path, category: "Comparisons", affiliate: true, image: { ...bestTypingKeyboards.image, src: "/images/journal/keyboard-technology-600.webp", width: 600, height: 338 } },
   { ...typingFasterArticle, href: typingFasterArticle.path, category: "Guides", affiliate: true, image: deskImage },
   { ...typingAiArticle, href: typingAiArticle.path, category: "Guides", image: { ...typingAiArticle.image, src: "/images/typing-in-the-age-of-ai-600.webp", width: 600, height: 300 } },
   {
@@ -75,62 +89,95 @@ const featuredArticles: ArticleCardProps[] = [
   },
   ...guides.map((guide): ArticleCardProps => ({
     href: `/blog/${guide.slug}/`, title: guide.title, description: guide.description,
-    category: guide.slug.includes("data-entry") ? "Data entry" : "Guides",
-    date: guideUpdated(guide.slug), image: resultsImage,
+    category: guide.slug === "wpm-vs-kph" ? "Comparisons" : "Data entry",
+    date: guideUpdated(guide.slug), image: { src: `/images/guides/${guide.slug}.svg`, alt: "", width: 760, height: 280 },
   })),
 ];
 
-const articleTopics: { id: string; title: string; categories: ArticleCardProps["category"][] }[] = [
-  { id: "guides", title: "Typing technique", categories: ["Guides"] },
-  { id: "comparisons", title: "Scores and comparisons", categories: ["Comparisons"] },
-  { id: "data-entry", title: "Data entry", categories: ["Data entry"] },
-  { id: "living-languages", title: "Living languages", categories: ["Language revival", "Language practice"] },
-  { id: "fun", title: "Typing for fun", categories: ["Fun"] }
+const featuredTopics = [
+  {
+    title: "Career Development", href: "/blog/prepare-employment-typing-test/",
+    description: "Prepare for an employment typing test and build the accuracy workplace assessments measure.",
+    image: { src: "/images/journal/career-development.webp", alt: "", width: 960, height: 540 },
+  },
+  {
+    title: "Keyboard Technology", href: bestTypingKeyboards.path,
+    description: "Compare keyboard layouts, switch feel, and desk fit before you upgrade.",
+    image: { ...bestTypingKeyboards.image, src: "/images/journal/keyboard-technology-600.webp", width: 600, height: 338 },
+  },
+  {
+    title: "Entertainment", href: "/blog/typing-personality-test/",
+    description: "Find out what your speed, accuracy, and habits say about your typing personality.",
+    image: articles.find(article => article.category === "Fun")!.image,
+  },
 ];
 
 export default function BlogPage() {
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: "WPMTest Typing Blog & Articles",
-    url: canonical,
-    publisher: { "@type": "Organization", name: SITE_NAME },
-    inLanguage: "en-US"
-  };
-
   return (
-    <>
-      <main id="main-content" tabIndex={-1} className="seo-prerender">
-        <Breadcrumbs items={[{ name: "All Articles", url: "/blog/" }]} />
-
-        <section className={bridgeStyles.featured} aria-labelledby="featured-articles-heading">
-          <p className="eyebrow">Featured articles</p>
-          <h2 id="featured-articles-heading">A language carries a world. Help keep it in the conversation.</h2>
-          <p>Discover the Language Revival Series: stories of languages pushed to the margins, and the communities building their futures. Explore their histories, set up your keyboard, and put living words on the screen with typing practice in ten languages.</p>
-          <a className={bridgeStyles.featuredLink} href="/language-revival/"><img src="/images/revival/hawaiian.webp" alt="" width="600" height="400" /><span><strong>Explore the Language Revival Series</strong><span>Read the stories. Learn the characters. Start typing. →</span></span></a>
-        </section>
-        <p className="eyebrow">Blog & articles</p>
-        <h1>All Articles</h1>
-        <p>Explore typing test comparisons, practice advice, and articles about keyboard skills. <a href="/feed.xml">Subscribe via RSS</a>.</p>
-
-        <nav className="professional-other" aria-label="Article topics">
-          {articleTopics.map(topic => <a href={`#${topic.id}`} key={topic.id}>{topic.title}</a>)}
+    <main id="main-content" tabIndex={-1} className={styles.journal}>
+      <header className={styles.masthead}>
+        <Breadcrumbs items={[{ name: "Journal", url: "/blog/" }]} />
+        <h1>WPMTest Journal</h1>
+        <p>Stay curious. Keep growing.</p>
+        <nav aria-label="Journal sections">
+          <a href="#featured-articles-heading">Editor’s Pick</a>
+          <a href="#featured-topics">Featured Topics</a>
+          <a href="#all-articles">All Articles</a>
         </nav>
-        {articleTopics.map(topic => <section id={topic.id} key={topic.id} aria-labelledby={`${topic.id}-heading`}>
-          <h2 id={`${topic.id}-heading`}>{topic.title}</h2>
-          <div className="article-card-grid">
-            {featuredArticles.filter(article => topic.categories.includes(article.category)).map(article => (
-              <ArticleCard key={article.href} {...article} heading="h3" />
+      </header>
+      <div className={styles.content}>
+        <section aria-labelledby="featured-articles-heading" className={styles.section}>
+          <h2 id="featured-articles-heading" className={styles.sectionTitle}>Editor’s Pick</h2>
+          <article className={styles.feature}>
+            <img {...livingLanguagesImage}
+              srcSet="/images/journal/living-languages-640.webp 640w, /images/journal/living-languages-1200.webp 1200w"
+              sizes="(max-width: 760px) 100vw, 620px" fetchPriority="high" />
+            <div className={styles.featureCopy}>
+              <h3>Living Languages</h3>
+              <p className={styles.dek}>Preserving ancestral voices in the digital age.</p>
+              <p>Discover the inspiration behind your Language Revival Series, a project exploring the histories of languages that have endured suppression, celebrating the communities working to revive them, and creating opportunities for these languages to thrive in an increasingly digital world.</p>
+              <a className={styles.primaryLink} href={languageSeriesUrl}>Explore the Language Revival Series <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </section>
+        <section aria-labelledby="featured-topics" className={styles.section}>
+          <h2 id="featured-topics" className={styles.sectionTitle}>Featured Topics</h2>
+          <div className={styles.topics}>
+            {featuredTopics.map(topic => (
+              <article key={topic.title} className={styles.topic}>
+                <a href={topic.href}>
+                  <img {...topic.image} alt="" loading="lazy" decoding="async" />
+                  <div><h3>{topic.title}</h3><p>{topic.description}</p></div>
+                </a>
+              </article>
             ))}
           </div>
-        </section>)}
-        <section className={bridgeStyles.bridge} aria-labelledby="revival-articles">
-          <div><p className="eyebrow">Living languages</p><h2 id="revival-articles">The story belongs to the speakers. The typing tools live here.</h2><p>Our companion Language Revival blog explores community-led language renewal. WPMTest provides practical keyboard information and typing exercises. Older WPMTest history articles remain available in the archive, but new stories belong on the companion site.</p></div>
-          <div className={bridgeStyles.actions}><a href="/language-revival/">Explore language typing tools →</a><a href="https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site/" target="_blank" rel="noopener noreferrer">Read revival stories ↗</a></div>
-          <details className={bridgeStyles.archive}><summary>Older WPMTest revival articles (archive)</summary><p>These earlier articles remain available while the companion blog becomes the home for language history.</p><ul>{languages.map(language => <li key={language.id}><a href={articlePath(language.id)}>{language.name} language revival archive</a></li>)}</ul></details>
         </section>
-      </main>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-    </>
+        <section aria-labelledby="all-articles" className={styles.section}>
+          <h2 id="all-articles" className={styles.sectionTitle}>All Articles</h2>
+          <p>Find a guide for your next practice session, compare typing tools, or explore the stories behind the keys. <a href="/feed.xml">Subscribe via RSS</a>.</p>
+          <JournalArchive articles={articles} />
+        </section>
+        <section className={bridgeStyles.bridge} id="living-languages" aria-labelledby="revival-articles">
+          <div><h2 id="revival-articles">Language stories and typing practice</h2><p>Read the histories and stories of community-led language renewal, or use WPMTest’s keyboard guides and typing exercises to practice a language.</p></div>
+          <div className={bridgeStyles.actions}><a href="/language-revival/">Explore language typing tools →</a><a href={languageSeriesUrl}>Read revival stories ↗</a></div>
+          <details className={bridgeStyles.archive}><summary>Older WPMTest revival articles (archive)</summary><ul>{languages.map(language => <li key={language.id}><a href={articlePath(language.id)}>{language.name} language revival archive</a></li>)}</ul></details>
+        </section>
+      </div>
+      <JsonLd data={{
+        "@type": "CollectionPage",
+        name: "WPMTest Journal",
+        description: journalDescription,
+        url: canonical,
+        publisher: { "@type": "Organization", name: SITE_NAME },
+        inLanguage: "en-US",
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: articles.map((article, index) => ({
+            "@type": "ListItem", position: index + 1, name: article.title, url: absoluteUrl(article.href),
+          })),
+        },
+      }} />
+    </main>
   );
 }

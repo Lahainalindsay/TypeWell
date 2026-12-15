@@ -1,3 +1,5 @@
+import { ArticleAnswer } from "../../src/features/editorial/ArticleAnswer";
+import journalStyles from "../../src/features/editorial/journalArticle.module.css";
 import type { Metadata } from "next";
 import { Breadcrumbs, JsonLd } from "../../src/components/Breadcrumbs";
 import { AuthorByline } from "../../src/features/editorial/ArticleVisual";
@@ -52,8 +54,8 @@ const faqs = [
 
 export default function TypingFasterPage() {
   return (
-    <main id="main-content" tabIndex={-1} className={styles.page}>
-      <Breadcrumbs items={[{ name: "All Articles", url: "/blog/" }, { name: "How to Type Faster", url: path }]} />
+    <main id="main-content" tabIndex={-1} className={`${styles.page} ${journalStyles.article}`}>
+      <Breadcrumbs items={[{ name: "Journal", url: "/blog/" }, { name: "How to Type Faster", url: path }]} />
       <JsonLd data={{ "@type": "Article", url, headline: title, description, mainEntityOfPage: url, datePublished: date, dateModified: date, image: imageUrl, inLanguage: "en", author, publisher }} />
       <article>
         <header className={styles.header}>
@@ -66,6 +68,7 @@ export default function TypingFasterPage() {
           <img {...image} srcSet="/images/typing-editorial-desk-600.webp 600w, /images/typing-editorial-desk-1000.webp 1000w, /images/typing-editorial-desk.webp 1536w" sizes="(max-width: 700px) 100vw, 1050px" fetchPriority="high" />
         </figure>
         <div className={styles.body}>
+          <ArticleAnswer question="How can you type faster with fewer errors?">Measure your WPM and accuracy on a one-minute test. Practice touch typing at a pace you can control, drill the keys you miss most, and increase speed once your accuracy holds across several runs. Compare results using the same test duration and keyboard.</ArticleAnswer>
           <p>{amazonDisclosure}</p>
           <p className={styles.lead}>Have you ever watched someone type effortlessly, with their fingers flying across the keyboard, and wondered how they do it?</p>
           <p>Whether you’re writing assignments, answering work emails, chatting with teammates, or preparing for a typing test, the same habits apply. Start with a pace you can control and build from there. Your Backspace key has been doing enough overtime.</p>

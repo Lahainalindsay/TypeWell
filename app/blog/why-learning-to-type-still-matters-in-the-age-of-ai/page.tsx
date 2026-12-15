@@ -1,3 +1,5 @@
+import { ArticleAnswer } from "../../../src/features/editorial/ArticleAnswer";
+import journalStyles from "../../../src/features/editorial/journalArticle.module.css";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "../../../src/components/Breadcrumbs";
 import { AuthorByline, RelatedGuides } from "../../../src/features/editorial/ArticleVisual";
@@ -35,8 +37,8 @@ export default function TypingInTheAgeOfAiArticle() {
   };
 
   return (
-    <main id="main-content" tabIndex={-1} className={styles.page}>
-      <Breadcrumbs items={[{ name: "All Articles", url: "/blog/" }, { name: "Typing in the Age of AI", url: path }]} />
+    <main id="main-content" tabIndex={-1} className={`${styles.page} ${journalStyles.article}`}>
+      <Breadcrumbs items={[{ name: "Journal", url: "/blog/" }, { name: "Typing in the Age of AI", url: path }]} />
       <article>
         <header className={styles.header}>
           <p className={styles.eyebrow}>Typing technique</p>
@@ -49,6 +51,7 @@ export default function TypingInTheAgeOfAiArticle() {
           <figcaption>AI-generated editorial illustration.</figcaption>
         </figure>
         <div className={styles.body}>
+          <ArticleAnswer question="Is typing still worth learning in the age of AI?">Yes. Typing is still useful for entering instructions, revising AI drafts, editing code, and working quietly when dictation is impractical. Start with a one-minute test to measure your speed and accuracy, then practice the keys that cause the most errors.</ArticleAnswer>
           <p className={styles.lead}>AI can write emails, summarize meetings, explain quantum physics, and produce a suspiciously confident recipe for “healthy brownies” that somehow still contains two cups of sugar.</p>
           <p>So naturally, you might wonder: do I still need to learn how to type?</p>
           <p>Yes. Absolutely. Unequivocally. With all ten fingers, ideally.</p>

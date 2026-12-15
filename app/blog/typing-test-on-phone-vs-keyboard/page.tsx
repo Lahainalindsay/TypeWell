@@ -1,3 +1,4 @@
+import journalStyles from "../../../src/features/editorial/journalArticle.module.css";
 import { editorialUpdated } from "../../../src/lib/seo/pageDates";
 import { Breadcrumbs } from "../../../src/components/Breadcrumbs";
 import { AuthorByline, RelatedGuides } from "../../../src/features/editorial/ArticleVisual";
@@ -21,8 +22,8 @@ export default function PhoneVersusKeyboardArticle() {
   const schema = { "@context": "https://schema.org", "@type": "Article", headline: title, description, mainEntityOfPage: url,
     datePublished: "2026-10-28", dateModified: editorialUpdated, image: absoluteUrl("/images/typing-editorial-desk.webp"), inLanguage: "en",
     author, publisher };
-  return <main id="main-content" tabIndex={-1} className={styles.page}>
-    <Breadcrumbs items={[{ name: "All Articles", url: "/blog/" }, { name: "Phone vs. Keyboard", url: "/blog/typing-test-on-phone-vs-keyboard/" }]} />
+  return <main id="main-content" tabIndex={-1} className={`${styles.page} ${journalStyles.article}`}>
+    <Breadcrumbs items={[{ name: "Journal", url: "/blog/" }, { name: "Phone vs. Keyboard", url: "/blog/typing-test-on-phone-vs-keyboard/" }]} />
     <article>
       <header className={styles.header}>
       <p className={styles.eyebrow}>Typing experiments · Questionable life choices</p>

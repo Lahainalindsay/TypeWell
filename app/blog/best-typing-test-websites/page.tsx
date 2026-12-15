@@ -1,3 +1,4 @@
+import journalStyles from "../../../src/features/editorial/journalArticle.module.css";
 import { editorialUpdated } from "../../../src/lib/seo/pageDates";
 import { author, publisher } from "../../../src/lib/seo/structured";
 import { ArticleVisual, AuthorByline, GuideTakeaways, PracticeCard, RelatedGuides } from "../../../src/features/editorial/ArticleVisual";
@@ -89,7 +90,7 @@ export default function BestTypingTestWebsitesPage() {
 
   return (
     <>
-      <main id="main-content" tabIndex={-1} className={`${styles.page} ${styles.standalone}`}>
+      <main id="main-content" tabIndex={-1} className={`${styles.page} ${styles.standalone} ${journalStyles.article}`}>
         <nav className="seo-breadcrumbs" aria-label="Breadcrumb">
           <a href="/">Home</a> <span aria-hidden="true">›</span>{" "}
           <a href="/blog/">Guides</a> <span aria-hidden="true">›</span>{" "}
