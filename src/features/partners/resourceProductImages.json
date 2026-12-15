@@ -1,0 +1,56 @@
+[
+  {
+    "id": "logitech-g413-se",
+    "image": "/images/resources/logitech-g413-se.webp",
+    "sourceUrl": "https://www.logitechg.com/en-us/shop/p/g413-se-gaming-keyboard",
+    "imageUrl": "https://resource.logitechg.com/w_544%2Ch_466%2Car_7%3A6%2Cc_pad%2Cq_auto%2Cf_auto%2Cdpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g413-se/g413-se-gallery-4-new.png",
+    "width": 544,
+    "height": 466,
+    "checked": "2026-12-15"
+  },
+  {
+    "id": "hyperx-wrist-rest",
+    "image": "/images/resources/hyperx-wrist-rest.webp",
+    "sourceUrl": "https://hyperx.com/products/hyperx-wrist-rest-full-size",
+    "imageUrl": "https://hyperx.com/cdn/shop/files/hyperx_wrist_rest_full_sized_1_main.jpg?v=1771417837",
+    "width": 480,
+    "height": 480,
+    "checked": "2026-12-15"
+  },
+  {
+    "id": "ax-waber-keyboard-tray",
+    "image": "/images/resources/ax-waber-keyboard-tray.webp",
+    "sourceUrl": "https://roomin.base.shop/items/124976285",
+    "imageUrl": "https://baseec-img-mng.akamaized.net/images/item/origin/c1fd9b57e8b3e7b4be096d3ec7b45086.jpg?imformat=generic",
+    "width": 480,
+    "height": 480,
+    "checked": "2026-12-15"
+  },
+  {
+    "id": "simple-houseware-organizer",
+    "image": "/images/resources/simple-houseware-organizer.webp",
+    "sourceUrl": "https://www.michaels.com/product/simple-houseware-mesh-desk-organizer-with-sliding-drawer-double-tray-and-5-upright-sections-black-228034013265510410",
+    "imageUrl": "https://static.platform.michaels.com/2c-prd/39482273442400.jpeg",
+    "width": 480,
+    "height": 480,
+    "checked": "2026-12-15"
+  },
+  {
+    "id": "milentii-desk-cushion",
+    "image": "/images/resources/milentii-desk-cushion.webp",
+    "sourceUrl": "https://www.ebay.com/itm/267715490245",
+    "imageUrl": "https://i.ebayimg.com/images/g/a5UAAeSwrmRqRiuB/s-l500.jpg",
+    "width": 480,
+    "height": 480,
+    "checked": "2026-12-15"
+  },
+  {
+    "id": "fellowes-copyholder",
+    "image": "/images/resources/fellowes-copyholder.webp",
+    "sourceUrl": "https://www.nordisco.com/products/non-magnetic-copyholder-letter-black.html",
+    "imageUrl": "https://cdn11.bigcommerce.com/s-1i834776za/images/stencil/1280x1280/products/9951/191276/10027270__48799.1680213549.jpg?c=1",
+    "width": 480,
+    "height": 480,
+    "checked": "2026-12-15"
+  }
+]

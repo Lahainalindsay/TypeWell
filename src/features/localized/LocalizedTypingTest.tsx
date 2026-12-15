@@ -13,6 +13,9 @@ import type { LocalizedTypingContent } from "./content";
 import { localizedKeyboardKey } from "./keyboardKey";
 import styles from "./LocalizedTypingPage.module.css";
 
+import { passageCollections, nextPassageIndex } from "../revival/passageCollection";
+import PassageReadingAid, { PassageSource } from "../revival/PassageReadingAid";
+
 const DURATIONS = [60, 180, 300] as const;
 
 function buildTarget(passages: string[], duration: number): string {
@@ -39,9 +42,12 @@ function interpolate(template: string, values: Record<string, string | number>):
 }
 
 export default function LocalizedTypingTest({ content }: { content: LocalizedTypingContent }) {
+  const passages = content.lang === "haw" ? passageCollections.hawaiian : undefined;
+  const [passageIndex, setPassageIndex] = useState(0);
+  const passage = passages?.[passageIndex];
   const [duration, setDuration] = useState<(typeof DURATIONS)[number]>(60);
   const [windowSize, setWindowSize] = useState(260);
-  const target = useMemo(() => buildTarget(content.passages, duration), [content.passages, duration]);
+  const target = useMemo(() => buildTarget(passage ? [passage.text] : content.passages, duration), [content.passages, passage, duration]);
   const [session, setSession] = useState<SessionState>(() => createSession(target));
   const [now, setNow] = useState(0);
   const [result, setResult] = useState<Metrics | null>(null);
@@ -95,6 +101,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
   }
 
   function reset() {
+    if (result && passages) setPassageIndex(index => nextPassageIndex(index, passages.length));
     resetSession();
     requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
   }
@@ -143,7 +150,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
           <h2 id={`${content.lang}-test-heading`}>{content.ui.testHeading}</h2>
           <p>{content.ui.testIntro}</p>
         </div>
-        <button type="button" className={styles.secondaryButton} onClick={reset}>{content.ui.restart}</button>
+        <button type="button" className={styles.secondaryButton} onClick={reset}>{result && passages ? "Next test · next passage" : content.ui.restart}</button>
       </div>
 
       <fieldset className={styles.durationPicker}>
@@ -161,6 +168,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
         ))}
       </fieldset>
 
+      {passages && passage && <><label className={styles.passagePicker}>Passage<select aria-label="Passage" value={passageIndex} disabled={session.startedAt !== null && !result} onChange={event => setPassageIndex(Number(event.target.value))}>{passages.map((item, index) => <option key={item.id} value={index}>{item.title}</option>)}</select></label><p>Choose a passage before typing. After completion, the next test cycles to the next option.</p><PassageSource passage={passage} /></>}
       <div className={styles.metrics}>
         <Metric label={content.ui.wpm} value={metrics.wpm} />
         <Metric label={content.ui.accuracy} value={`${metrics.accuracy}%`} />
@@ -269,6 +277,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
           </div>
         </div>
       ) : null}
+      {passage && <PassageReadingAid passage={passage} lang="haw" language="hawaiian" />}
     </section>
   );
 }
