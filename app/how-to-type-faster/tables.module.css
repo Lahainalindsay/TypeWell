@@ -1,0 +1,30 @@
+.scroll {
+  overflow-x: auto;
+  margin-block: 24px;
+}
+
+.table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.table caption {
+  text-align: left;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.table th,
+.table td {
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+
+.table a {
+  font-size: 0.88rem;
+}
