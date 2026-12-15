@@ -62,7 +62,7 @@ it('allows three-minute selection, reset and custom text while preserving combin
   act(() => vi.advanceTimersByTime(60000));
   expect(host.textContent).not.toContain('Test complete');
   expect(select.disabled).toBe(true);
-  const restart = [...host.querySelectorAll('button')].find(button => button.textContent === 'Restart test')!;
+  const restart = [...host.querySelectorAll('button')].find(button => button.textContent === 'New test')!;
   act(() => restart.click());
   expect(select.disabled).toBe(false);
   expect(host.querySelector('textarea')!.value).toBe('');

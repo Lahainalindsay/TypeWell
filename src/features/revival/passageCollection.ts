@@ -1,4 +1,5 @@
 import additions from './themedPassages.json';
+import hawaiianExtensions from './hawaiianExtensions.json';
 import { revivalTestContent } from './testContent';
 import { hawaiianReadingAids, soraniReadingAid } from './englishReadingAids';
 
@@ -10,6 +11,6 @@ export const passageCollections: Record<string, PracticePassage[]> = Object.from
   const first: PracticePassage = id === 'hawaiian'
     ? { id: 'original', title: 'Everyday Hawaiian · original collection', text: hawaiianReadingAids.map(item => item.source).join(' '), english: hawaiianReadingAids.map(item => item.english).join(' '), sourceUrl: '/haw/hawaiian-typing-test/', sourceTitle: 'WPMTest · original Hawaiian practice sentences', kind: 'editorial' }
     : { id: 'original', title: id === 'sorani-kurdish' ? 'Original · university services' : 'Original · human rights', text: original.passage, english: id === 'sorani-kurdish' ? soraniReadingAid.english : id === 'taiwanese-taigi' ? udhrEnglish.split('. ')[0] + '.' : udhrEnglish, sourceUrl: original.sourceUrl, sourceTitle: original.sourceTitle, kind: 'source-excerpt' };
-  return [id, [first, ...extra]];
+  return [id, id === 'hawaiian' ? [...hawaiianReadingAids.map((item, index) => ({ ...first, id: `everyday-${index + 1}`, title: `Everyday Hawaiian ${index + 1}`, text: item.source + " " + hawaiianExtensions[index].text, english: item.english + " " + hawaiianExtensions[index].english })), ...extra] : [first, ...extra]];
 }));
 export function nextPassageIndex(index: number, total: number) { return (index + 1) % total; }

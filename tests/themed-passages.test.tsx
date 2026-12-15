@@ -16,56 +16,60 @@ let host: HTMLDivElement, root: Root;
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addEventListener() {}, removeEventListener() {} })));
+  for (const id of Object.keys(passageCollections)) localStorage.setItem(`wpmtest:passage:${id}:v1`, '-1');
   vi.useFakeTimers(); host = document.createElement('div'); document.body.append(host); root = createRoot(host);
 });
 afterEach(() => { act(() => root.unmount()); host.remove(); vi.useRealTimers(); vi.unstubAllGlobals(); });
-function selectPassage(index: number) {
-  const select = host.querySelector<HTMLSelectElement>('select[aria-label="Passage"]') ?? [...host.querySelectorAll('select')].find(select => select.parentElement?.textContent?.startsWith('Passage'))!;
-  act(() => { select.value = String(index); select.dispatchEvent(new Event('change', { bubbles: true })); });
-  return select;
-}
 function type(text: string) {
   const input = host.querySelector('textarea')!;
   act(() => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(input, text); input.dispatchEvent(new Event('input', { bubbles: true })); });
 }
-it('keeps every original passage and three distinct choices for all ten pathways', () => {
+it('keeps all originals, distinct IDs and longer editorial paragraphs', () => {
   expect(Object.keys(passageCollections)).toHaveLength(10);
   for (const [id, passages] of Object.entries(passageCollections)) {
-    expect(passages).toHaveLength(3); expect(new Set(passages.map(p => p.text)).size).toBe(3);
-    expect(passages[0].text).toBe(id === 'hawaiian' ? hawaiianTypingContent.passages.join(' ') : revivalTestContent[id].passage);
+    expect(passages.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(passages.map(p => p.id)).size).toBe(passages.length);
+    if (id === 'hawaiian') for (const text of hawaiianTypingContent.passages) expect(passages.some(p => p.text.startsWith(text))).toBe(true);
+    else expect(passages[0].text).toBe(revivalTestContent[id].passage);
     for (const passage of passages) { expect(passage.english.trim().length).toBeGreaterThan(15); expect(passage.sourceUrl).toMatch(/^(https:\/\/|\/)/); }
+    if (id !== 'cherokee') for (const passage of passages.filter(p => ['community','culture'].includes(p.id))) expect(passage.text.length).toBeGreaterThan(300);
   }
 });
-it('switches the scored prompt and matching English aid together, then cycles after completion', () => {
-  act(() => root.render(<RevivalPractice id="maori" name="Māori" />));
-  const select = selectPassage(1); const current = passageCollections.maori[1];
-  expect(host.querySelector('[data-typing-prompt]')?.textContent).toBe(current.text.slice(0, 100));
-  expect(host.querySelector('details')?.textContent).toContain(current.english);
-  type(current.text[0]); expect(select.disabled).toBe(true);
-  act(() => vi.advanceTimersByTime(60000));
+it('automatically changes the paragraph on new tests and refresh, keeping English paired', () => {
+  act(() => root.render(<RevivalPractice key="first" id="maori" name="Māori" />));
+  expect(host.querySelector('[data-typing-prompt]')?.textContent).toBe(passageCollections.maori[0].text.slice(0,100));
+  expect(host.querySelector('[aria-label="Passage"]')).toBeNull();
+  act(() => [...host.querySelectorAll('button')].find(b => b.textContent === 'New test')!.click());
+  expect(host.querySelector('details.passageTranslation')?.textContent ?? host.textContent).toContain(passageCollections.maori[1].english);
+  type(passageCollections.maori[1].text[0]); act(() => vi.advanceTimersByTime(60000));
   expect(host.textContent).toContain('Test complete');
-  act(() => [...host.querySelectorAll('button')].find(b => b.textContent === 'Next test · next passage')!.click());
-  expect(select.value).toBe('2'); expect(host.querySelector('details')?.textContent).toContain(passageCollections.maori[2].english);
-  type(passageCollections.maori[2].text[0]); act(() => vi.advanceTimersByTime(60000));
-  act(() => [...host.querySelectorAll('button')].find(b => b.textContent === 'Next test · next passage')!.click());
-  expect(select.value).toBe('0');
+  act(() => [...host.querySelectorAll('button')].find(b => b.textContent === 'New test')!.click());
+  expect(host.textContent).toContain(passageCollections.maori[2].english);
+  act(() => root.render(<RevivalPractice key="refreshed" id="maori" name="Māori" />));
+  expect(host.textContent).toContain(passageCollections.maori[0].english);
 });
-it('preserves a passage on early restart and removes the reading aid in custom mode', () => {
+it('changes early restarts, preserves RTL, and omits the previous translation in custom mode', () => {
   act(() => root.render(<RevivalPractice id="sorani-kurdish" name="Sorani Kurdish" />));
-  selectPassage(2); type('ن');
-  act(() => [...host.querySelectorAll('button')].find(b => b.textContent === 'Restart test')!.click());
+  type('ت');
+  act(() => [...host.querySelectorAll('button')].find(b => b.textContent === 'New test')!.click());
   expect(host.querySelector('[data-typing-prompt]')?.getAttribute('dir')).toBe('rtl');
-  expect(host.querySelector('details')?.textContent).toContain(passageCollections['sorani-kurdish'][2].english);
-  const mode = host.querySelectorAll('select')[1];
-  act(() => { mode.value = 'custom'; mode.dispatchEvent(new Event('change', { bubbles: true })); });
-  expect(host.querySelector('details')?.textContent).not.toContain(passageCollections['sorani-kurdish'][2].english);
+  expect(host.textContent).toContain(passageCollections['sorani-kurdish'][1].english);
+  const mode=host.querySelectorAll('select')[1];
+  act(() => {mode.value='custom';mode.dispatchEvent(new Event('change',{bubbles:true}));});
+  expect(host.textContent).not.toContain(passageCollections['sorani-kurdish'][1].english);
 });
-it('offers Hawaiian community and akua options with a paired reading aid', () => {
+it('keeps Hawaiian time controls before the prompt, rotates without a selector and pairs the akua aid', () => {
+  localStorage.setItem('wpmtest:passage:hawaiian:v1','8');
   act(() => root.render(<LocalizedTypingTest content={hawaiianTypingContent} />));
-  selectPassage(2);
-  expect(host.textContent).toContain('Nui nā akua');
-  expect(host.querySelector('details')?.textContent).toContain('among the major akua');
-  type('N'); expect(host.querySelector<HTMLSelectElement>('select[aria-label="Passage"]')!.disabled).toBe(true);
+  expect(host.textContent).toContain('Nui nā akua'); expect(host.textContent).toContain('among the major akua');
+  expect(host.querySelector('select')).toBeNull();
+  expect(host.querySelector('fieldset')!.compareDocumentPosition(host.querySelector('[data-typing-prompt]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  act(() => [...host.querySelectorAll('button')].find(b=>b.textContent==='New test')!.click());
+  expect(host.textContent).not.toContain('Nui nā akua');
+});
+it('does not advance twice during StrictMode effect replay', () => {
+  act(() => root.render(<React.StrictMode><RevivalPractice id="welsh" name="Welsh" /></React.StrictMode>));
+  expect(localStorage.getItem('wpmtest:passage:welsh:v1')).toBe('0');
 });
 it('places the featured language destination above existing article filters', () => {
   const markup = renderToStaticMarkup(<BlogPage />);

@@ -7,8 +7,9 @@ import { useTypingViewport } from '../../hooks/useTypingViewport';
 import { revivalTestContent } from './testContent';
 import { languagePathways } from './pathways';
 import PassageTranslation from './PassageTranslation';
-import { passageCollections, nextPassageIndex } from './passageCollection';
-import PassageReadingAid, { PassageSource } from './PassageReadingAid';
+import { passageCollections } from './passageCollection';
+import { useRotatingPassage } from './useRotatingPassage';
+import PassageReadingAid from './PassageReadingAid';
 import RevivalCertificate, { type RevivalResult } from './RevivalCertificate';
 import styles from '../localized/LocalizedTypingPage.module.css';
 
@@ -28,7 +29,7 @@ export function copyScore(target: string, typed: string, elapsed: number) {
 export default function RevivalPractice({ id, name }: { id: string; name: string }) {
   const content = revivalTestContent[id];
   const passages = passageCollections[id] ?? [];
-  const [passageIndex, setPassageIndex] = useState(0);
+  const [passageIndex, nextPassage] = useRotatingPassage(id, passages.length);
   const passage = passages[passageIndex];
   const [duration, setDuration] = useState(60);
   const [mode, setMode] = useState(content ? 'passage' : 'characters');
@@ -71,7 +72,7 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
   }, [start, result, duration, typed, target, mode]);
 
   function reset() {
-    if (result && mode === 'passage' && passages.length) setPassageIndex(index => nextPassageIndex(index, passages.length));
+    if (mode === 'passage') nextPassage();
     setTyped(''); setCapture(''); setStart(null); setNow(0); setResult(null); composing.current = false;
     requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
   }
@@ -87,15 +88,13 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
   const native = languagePathways.find(language => language.id === id)?.native ?? name;
   return <><section className={styles.testPanel} aria-label={`${name} typing test`}>
     <h2>{name} {content ? "Typing Test" : "Character Practice"}</h2>
-    <p>Choose a duration and material, then copy the displayed text. The timer begins with your first input.</p>
+    <p>Choose your time, then type the text. Each new test brings a different passage.</p>
     {!content && <p>This introductory resource offers character patterns and your own text. It does not supply a reviewed sentence passage. Completed copying results can be printed in English.</p>}
     <div className={styles.resultActions}>
       <label>Duration<select value={duration} disabled={start !== null} onChange={event => setDuration(Number(event.target.value))}>{[60, 180, 300].map(seconds => <option key={seconds} value={seconds}>{seconds / 60} minute{seconds > 60 ? 's' : ''}</option>)}</select></label>
-      <label>Test material<select value={mode} disabled={start !== null} onChange={event => setMode(event.target.value)}>{content && <option value="passage">Passages</option>}<option value="characters">Characters and writing patterns</option><option value="custom">My own text</option></select></label>
+      <details><summary>Character drills or your own text</summary><label>Test material<select value={mode} disabled={start !== null} onChange={event => setMode(event.target.value)}>{content && <option value="passage">Passages</option>}<option value="characters">Characters and writing patterns</option><option value="custom">My own text</option></select></label></details>
     </div>
-    {mode === 'passage' && passage && <label className={styles.passagePicker}>Passage<select value={passageIndex} disabled={start !== null} onChange={event => setPassageIndex(Number(event.target.value))}>{passages.map((item, index) => <option key={item.id} value={index}>{item.title}</option>)}</select><span>Complete a test, then start the next to cycle through all three options. Choose any option before typing.</span></label>}
     {mode === 'custom' && <label>Your passage<textarea value={custom} disabled={start !== null} maxLength={4000} onChange={event => setCustom(event.target.value)} /><span>Use text you have permission to copy. It stays in this browser.</span></label>}
-    {passage && mode === 'passage' && <PassageSource passage={passage} />}
     <p aria-live="off"><strong>{Math.ceil((duration * 1000 - elapsed) / 1000)} seconds remaining</strong> · {score.wpm} WPM · {score.accuracy}% copy accuracy</p>
     <div className="typing-surface">
     <div data-typing-prompt className="revival-prompt" lang={content?.lang} dir={direction} onClick={() => input.current?.focus({ preventScroll: true })}>
@@ -112,7 +111,7 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
     </div>
     <div role="status">{result && <><h3>Test complete</h3><p>{result.wpm} WPM · {result.accuracy}% copy accuracy · {result.correct}/{result.total} matching characters.</p></>}</div>
     {result && <RevivalCertificate id={id} native={native} result={result} />}
-    <button type="button" onClick={reset}>{result && mode === 'passage' ? 'Next test · next passage' : 'Restart test'}</button>
+    <button type="button" onClick={reset}>{mode === 'passage' ? 'New test' : 'Restart test'}</button>
     <p><a href={`/contact/?topic=language-correction&language=${id}`}>Offer language review or report a passage correction</a>.</p>
     <p>Scoring compares the final copied text with the target after NFC normalization. Corrections replace earlier mistakes. WPM means matching grapheme clusters ÷ 5 ÷ elapsed minutes. Compare the same material, keyboard and duration. The certificate records this copying result and does not certify language fluency.</p>
   </section>{content && (mode === 'passage' && passage ? <PassageReadingAid passage={passage} lang={content.lang} direction={direction} language={id} /> : <PassageTranslation id={id} mode={mode} key={mode} />)}</>;
