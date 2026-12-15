@@ -73,8 +73,10 @@ it.each(["/", "/mobile-typing-test/", "/typing-personality-test/"])(
     expect(passage.children[2].classList.contains("current")).toBe(true);
 
     if (initialPath === "/") {
-      const options = host.querySelector<HTMLDetailsElement>(".home-test-options")!;
-      expect(options.open).toBe(false);
+      const options = host.querySelector<HTMLDivElement>(".home-test-options")!;
+      expect(options.tagName).toBe("DIV");
+      expect(options.querySelectorAll("button")).toHaveLength(4);
+      expect(options.querySelector("select")).not.toBeNull();
       expect(passage.compareDocumentPosition(options) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(host.querySelectorAll("#living-languages li a")).toHaveLength(10);
     }

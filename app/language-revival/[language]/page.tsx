@@ -1,3 +1,5 @@
+import LanguageReviewNote from "../../../src/features/revival/LanguageReviewNote";
+import { preferredStoryUrl } from "../../../src/features/revival/storyLinks";
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '../../../src/components/Breadcrumbs';
@@ -40,8 +42,9 @@ export default async function Page({params}: {params: Promise<{language: string}
     {item.id === 'hawaiian' && <aside className={styles.fallback}><h3>No Hawaiian keyboard listed?</h3><p>You can still enter ʻokina and kahakō. On Windows, search for Character Map, choose a Unicode font, select the needed character and copy it into your document. On Mac, use Character Viewer. The reference above supplies correct forms you can select and copy during setup.</p><p>ʻOkina: <strong>ʻ</strong> · lower-case kahakō: <strong>ā ē ī ō ū</strong> · upper-case: <strong>Ā Ē Ī Ō Ū</strong>.</p><p>This fallback works for occasional writing. For regular typing, a supporting input method avoids repeatedly copying marks.</p></aside>}
    </section>
    <section id="practice"><p className={styles.sectionNumber}>04 / PRACTICE</p><h2>Put Your Setup Into Practice</h2><p>{item.detail}</p><p>After a completed test, choose a certificate in English, the language tested, or both. Download the result or print it as a PDF.</p><h3>Before you start</h3><ul>{guide.checklist.map(check => <li key={check}>{check}</li>)}</ul><p>These activities measure copying accuracy and keyboard familiarity, not speaking ability or language fluency.</p><a href={item.test}>Take the {item.name} typing test</a></section>
-   <section id="story"><p className={styles.sectionNumber}>05 / EXPLORE THE STORY</p><h2>Explore the Revival Story</h2><p>Explore the language’s history and the people sustaining its future on our companion Language Revival site.</p><a href={revivalStoryUrl(item.id)} target="_blank" rel="noopener noreferrer">Read the {item.name} language history article ↗</a></section>
+   <section id="story"><p className={styles.sectionNumber}>05 / EXPLORE THE STORY</p><h2>Explore the Revival Story</h2><p>Explore the language’s history and the people sustaining its future on our companion Language Revival site.</p><a href={preferredStoryUrl(item.id)}>Read the {item.name} language history article</a><p><a href={revivalStoryUrl(item.id)} target="_blank" rel="noopener noreferrer">Also visit the companion story ↗</a></p></section>
    <section aria-labelledby="sources-heading"><h2 id="sources-heading">Keyboard References &amp; Further Help</h2><p>Use the current provider instructions when your device differs from the examples above.</p><ul>{guide.resource && <li><a href={guide.resource.url} target="_blank" rel="noopener noreferrer">{guide.resource.title} ↗</a></li>}{setupSources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title} ↗</a></li>)}</ul></section>
+   <LanguageReviewNote id={item.id} />
   </div>
  </main>;
 }

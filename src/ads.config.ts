@@ -1,9 +1,12 @@
 export type AdSlotId = "belowResults" | "contentMiddle" | "desktopSidebar" | "articleBottom" | "afterHomeTest" | "guideMidArticle";
 
+export const adsensePublisherId = process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID || "ca-pub-2169009102905035";
+export const advertisingReady = process.env.NEXT_PUBLIC_ADS_ENABLED === "true" && process.env.NEXT_PUBLIC_ADS_CONSENT_READY === "true";
+
 export const adsConfig = {
-  enabled: process.env.NEXT_PUBLIC_ADS_ENABLED === "true",
+  enabled: advertisingReady,
   provider: "adsense",
-  publisherId: process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID || "",
+  publisherId: adsensePublisherId,
   slots: {
     belowResults: { minHeight: 90 },
     contentMiddle: { minHeight: 90 },

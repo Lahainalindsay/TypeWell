@@ -1,5 +1,6 @@
 "use client";
 
+import { advertisingReady } from "../ads.config";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Moon, Sun, Monitor } from "lucide-react";
@@ -110,7 +111,7 @@ function CookieSettings() {
     if (consent.googlefc?.showRevocationMessage) consent.googlefc.showRevocationMessage();
     else if (consent.__tcfapi) consent.__tcfapi("displayConsentUi", 2, () => {});
     else setNotice(true);
-  }}>Cookie Settings</button>{notice && <p role="status">Advertising consent controls are unavailable in this browser. <a href="/privacy/">Read the privacy policy and advertising choices</a>.</p>}</>;
+  }}>Cookie Settings</button>{notice && <p role="status">{advertisingReady ? "Advertising consent controls are unavailable in this browser." : "Optional advertising is not enabled on this deployment."} <a href="/privacy/">Read the privacy policy and advertising choices</a>. <a href="/settings/">Optional analytics settings</a>.</p>}</>;
 }
 
 export function SiteFooter() {

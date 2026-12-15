@@ -27,6 +27,7 @@ export interface ProgressData {
     theme: "dark" | "light" | "system";
     showLiveMetrics: boolean;
     showKeyboard: boolean;
+    homeShowKeyboard?: boolean;
     showFingerGuide: boolean;
     fontSize: number;
     lineHeight: number;

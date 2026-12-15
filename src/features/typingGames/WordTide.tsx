@@ -1,3 +1,4 @@
+import { trackEvent } from "../../analytics";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { safeGet, safeSet } from "../../storage/safeStorage";
@@ -49,9 +50,12 @@ export function WordTide({ active = true }: { active?: boolean }) {
 
   function handlePlayButton() {
     if (playing) { dispatch({ type: "pause" }); return; }
+    if (status !== "paused") trackEvent("game_started", { game: "Word Tide" });
     flushSync(() => dispatch(status === "paused" ? { type: "resume" } : { type: "start", deck: shuffledWords(), difficulty }));
     input.current?.focus({ preventScroll: true });
   }
+
+  useEffect(() => { if (status === "over") trackEvent("game_completed", { game: "Word Tide" }); }, [status]);
 
   const hasMatch = !game.input || game.active.some(word => word.text.startsWith(game.input));
   const canChoose = status === "ready" || status === "over";

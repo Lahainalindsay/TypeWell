@@ -1,5 +1,6 @@
 "use client";
 
+import AnalyticsPreferences from "../../components/AnalyticsPreferences";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { Keyboard, Moon } from "lucide-react";
 import { formatTime, Metric, Sparkline } from "../../components/TypingMetrics";
@@ -89,6 +90,7 @@ export function Settings({ progress, setProgress }: PreferencesProps) {
   return (
     <section className="settings-page">
       <h1>Settings</h1>
+      <AnalyticsPreferences />
       <div className="settings-grid">
         <div className="panel"><h2><Moon size={18} />Theme</h2><select aria-label="Color theme" value={settings.theme} onChange={(e) => update("theme", e.target.value as typeof settings.theme)}><option>dark</option><option>light</option><option>system</option></select></div>
         <div className="panel"><h2><Keyboard size={18} />Typing Display</h2><label>Font size <input type="range" min="18" max="34" value={settings.fontSize} onChange={(e) => update("fontSize", Number(e.target.value))} /></label><label>Line height <input type="range" min="1.3" max="2.1" step="0.05" value={settings.lineHeight} onChange={(e) => update("lineHeight", Number(e.target.value))} /></label></div>

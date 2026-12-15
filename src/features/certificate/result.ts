@@ -29,10 +29,10 @@ export function speedCertificateResult(session: SessionRecord, durationSeconds?:
     metrics: numeric ? [
       { label: "KPH", value: String(calculateKph(session.metrics.totalKeystrokes, session.metrics.elapsedMs)) },
       { label: "KPM", value: String(calculateKpm(session.metrics.totalKeystrokes, session.metrics.elapsedMs)) },
-      { label: "Accuracy", value: `${session.metrics.accuracy}%` }
+      { label: "Copy accuracy", value: `${session.metrics.accuracy}%` }
     ] : [
       { label: "Words per minute (WPM)", value: String(session.metrics.wpm) },
-      { label: "Accuracy", value: `${session.metrics.accuracy}%` }
+      { label: "Keystroke accuracy", value: `${session.metrics.accuracy}%` }
     ],
     groups: []
   };

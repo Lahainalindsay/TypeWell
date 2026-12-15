@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# WPMTest publishing quality
+
+Read `docs/EDITORIAL-STANDARDS.md` before changing editorial content, language practice, affiliate recommendations or public page metadata. Preserve routes and functioning tools. Run `npm run build` and review all deletions before publishing a PR. Account approval and physical-device checks cannot be inferred from automated tests.

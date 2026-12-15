@@ -67,7 +67,7 @@ describe("SEO route registry", () => {
   it("server-renders the application instead of hiding it behind a client-only boundary", () => {
     const routeSource = readFileSync(join(process.cwd(), "app/[[...slug]]/page.tsx"), "utf8");
     const clientSource = readFileSync(join(process.cwd(), "src/ClientApp.tsx"), "utf8");
-    expect(routeSource).toContain("<WPMTestApp initialPath={path} />");
+    expect(routeSource).toContain("<WPMTestApp initialPath={path} withinMain />");
     expect(clientSource).not.toContain("ssr: false");
   });
 

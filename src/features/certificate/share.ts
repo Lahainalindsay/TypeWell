@@ -19,7 +19,7 @@ export function resultChallenge(result: CertificateResult) {
   if (minutes && !/^\/(1|3|5|10)-minute-typing-test\/$/.test(path)) path += `?seconds=${Number(minutes) * 60}`;
   const wanted = result.kind === "data-entry" ? ["Field accuracy", "Fields per minute"]
     : result.kind === "numeric" ? ["KPH", "Accuracy"] : ["Words per minute (WPM)", "Accuracy"];
-  const score = wanted.map(label => result.metrics.find(metric => metric.label === label))
+  const score = wanted.map(label => result.metrics.find(metric => metric.label === label) ?? (label === "Accuracy" ? result.metrics.find(metric => /^(Keystroke|Copy) accuracy$/.test(metric.label)) : undefined))
     .filter(metric => metric !== undefined)
     .map(metric => metric.label === "Words per minute (WPM)" ? `${metric.value} WPM`
       : `${metric.value} ${metric.label.toLowerCase() === "kph" ? "KPH" : metric.label.toLowerCase()}`).join(" · ");

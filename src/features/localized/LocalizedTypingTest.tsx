@@ -1,5 +1,7 @@
 "use client";
 
+import { trackEvent, metricRange } from "../../analytics";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useTypingBeforeInput } from "../../hooks/useTypingBeforeInput";
 import { useTypingViewport } from "../../hooks/useTypingViewport";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -48,6 +50,8 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
   const [certificateReady, setCertificateReady] = useState(false);
   const [certificateLanguage, setCertificateLanguage] = useState<"local" | "english" | "both">("local");
   const [captureValue, setCaptureValue] = useState("");
+  const certificateDialog = useRef<HTMLDivElement>(null);
+  useDialogFocus(certificateDialog, certificateOpen, () => setCertificateOpen(false));
   const composing = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   useTypingViewport(inputRef);
@@ -75,7 +79,9 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
     if (result || session.startedAt === null) return;
     if (session.endedAt || remainingMs <= 0) {
       inputRef.current?.blur();
-      setResult(calculateMetrics(session, session.startedAt + duration * 1000));
+      const completed = calculateMetrics(session, session.startedAt + duration * 1000);
+      setResult(completed);
+      trackEvent("language_test_completed", { language: content.lang, duration, wpmRange: metricRange(completed.wpm), accuracyRange: metricRange(completed.accuracy) });
     }
   }, [result, remainingMs, session, duration]);
 
@@ -96,6 +102,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
   function applyKeys(keys: string[]) {
     if (!keys.length || result) return;
     const time = performance.now();
+    if (session.startedAt === null) trackEvent("language_test_started", { language: content.lang, duration });
     setSession((previous) => {
       if (previous.endedAt !== null || (previous.startedAt !== null && time - previous.startedAt >= duration * 1000)) return previous;
       return keys.reduce((state, key) => applyInput(state, key, time), previous);
@@ -211,6 +218,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
 
       {!result && <LocalizedKeyboard rows={content.keyboard.rows} current={currentCharacter} lang={content.lang} label={content.keyboard.name} />}
 
+      <p lang="en" className={styles.keyboardNote}>Accuracy counts correct character inputs. Erasing a mistake does not erase its cost in this score. <a href="/blog/wpm-vs-kph/">Scoring details</a>.</p>
       <div className={styles.resultAnnouncement} role="status">{result && `${content.ui.complete}. ${resultTitle}`}</div>
       {result ? (
         <div className={styles.result}>
@@ -231,11 +239,11 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
 
       {result && certificateOpen ? (
         <div data-language-certificate className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-labelledby={`${content.lang}-certificate-dialog`}>
-          <div className={styles.modal}>
+          <div className={styles.modal} ref={certificateDialog}>
             <button type="button" className={styles.closeButton} onClick={() => setCertificateOpen(false)} aria-label={content.ui.close}>×</button>
+            <h2 id={`${content.lang}-certificate-dialog`}>{content.certificate.dialogTitle}</h2>
             {!certificateReady ? (
               <>
-                <h2 id={`${content.lang}-certificate-dialog`}>{content.certificate.dialogTitle}</h2>
                 <p>{content.certificate.dialogIntro}</p>
                 <label className={styles.nameField}>
                   {content.certificate.nameLabel}
@@ -326,7 +334,7 @@ function Certificate({ content, name, metrics, date, duration }: { content: Loca
         <Metric label={content.certificate.testLabel} value={`${content.certificate.testName} · ${content.ui.durations[duration as 60 | 180 | 300]}`} />
         <Metric label={content.certificate.dateLabel} value={date} />
       </div>
-      <div className={styles.certificateSeal} aria-hidden="true">★<small>WPMTEST</small></div><p className={styles.certificateMotto}>{content.certificate.motto}</p><small>{content.certificate.disclaimer}</small>
+      <p lang="en">Keystroke accuracy counts correct character inputs, including corrections.</p><div className={styles.certificateSeal} aria-hidden="true">★<small>WPMTEST</small></div><p className={styles.certificateMotto}>{content.certificate.motto}</p><small>{content.certificate.disclaimer}</small>
     </article>
   );
 }
@@ -345,7 +353,7 @@ function downloadCertificate(content: LocalizedTypingContent, name: string, metr
       <text x="800" y="575" font-size="22">${escapeXml(certificate.statement)}</text>
       <text x="250" y="700" font-size="54" font-weight="700">${metrics.wpm}</text><text x="600" y="700" font-size="54" font-weight="700">${metrics.accuracy}%</text><text x="1030" y="690" font-size="28" font-weight="700">${escapeXml(certificate.testName)}</text><text x="1030" y="720" font-size="19">${escapeXml(content.ui.durations[duration as 60 | 180 | 300])}</text><text x="1370" y="690" font-size="25" font-weight="700">${escapeXml(date)}</text>
       <text x="250" y="745" font-size="17">${escapeXml(certificate.speedLabel)}</text><text x="600" y="745" font-size="17">${escapeXml(certificate.accuracyLabel)}</text><text x="1030" y="745" font-size="17">${escapeXml(certificate.testLabel)}</text><text x="1370" y="745" font-size="17">${escapeXml(certificate.dateLabel)}</text>
-      <text x="800" y="835" font-size="19" letter-spacing="3">${escapeXml(certificate.motto)}</text><text x="800" y="930" font-size="15" fill="#596577">${escapeXml(certificate.disclaimer)}</text>
+      <text x="800" y="895" font-size="15">Keystroke accuracy: correct character inputs, including corrections.</text><text x="800" y="835" font-size="19" letter-spacing="3">${escapeXml(certificate.motto)}</text><text x="800" y="930" font-size="15" fill="#596577">${escapeXml(certificate.disclaimer)}</text>
     </g></svg>`;
   const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
   const url = URL.createObjectURL(blob);

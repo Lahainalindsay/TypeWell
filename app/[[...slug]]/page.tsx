@@ -109,9 +109,9 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
   const isTypingTest = normalized === "/" || normalized.includes("typing-test") || normalized === "/numeric-keypad-test";
 
   return (
-    <>
+    <main id="main-content" tabIndex={-1}>
       {path === "/" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteEntities) }} />}
-      <WPMTestApp initialPath={path} />
+      <WPMTestApp initialPath={path} withinMain />
       {isTypingTest && path !== "/" && <TypingPreviews />}
       {path !== "/" ? (
         <nav className="seo-breadcrumbs" aria-label="Breadcrumb">
@@ -123,7 +123,7 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
         {seo ? (
           <>
             <p className="eyebrow">{SITE_NAME} guide</p>
-            <h2>How to use this tool and understand your results</h2>
+            <h2>{seo.h1}: instructions and scoring</h2>
             {path === "/typing-certificate/" && <figure className="certificate-preview">
               <img src="/images/typing-previews/certificate.svg" width={540} height={310} alt="Example WPMTest typing certificate with speed and accuracy results" loading="lazy" decoding="async" />
               <figcaption><a href="/certificate/sample/">View the full sample certificate</a></figcaption>
@@ -227,6 +227,6 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
           })
         }}
       />
-    </>
+    </main>
   );
 }

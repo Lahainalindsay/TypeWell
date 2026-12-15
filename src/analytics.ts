@@ -1,3 +1,5 @@
+import { hasMeasurementConsent } from "./measurementConsent";
+
 type AnalyticsEvent =
   | "typing_test_started"
   | "typing_test_completed"
@@ -9,7 +11,14 @@ type AnalyticsEvent =
   | "theme_changed"
   | "data_entry_started"
   | "data_entry_completed"
-  | "ten_key_completed";
+  | "ten_key_completed"
+  | "game_started"
+  | "game_completed"
+  | "language_test_started"
+  | "language_test_completed"
+  | "transcription_completed"
+  | "audio_error"
+  | "web_vital";
 
 type AnalyticsProperties = Record<string, string | number | boolean | null | undefined>;
 
@@ -25,9 +34,10 @@ export function configureAnalytics(nextProvider: AnalyticsProvider | null): void
 }
 
 export function trackEvent(event: AnalyticsEvent, properties: AnalyticsProperties = {}) {
-  if (!analyticsEnabled || typeof window === "undefined") return;
+  if (!analyticsEnabled || typeof window === "undefined" || !hasMeasurementConsent()) return;
+  const allowedKeys = new Set(["testType", "duration", "wpmRange", "accuracyRange", "category", "game", "language", "metricName", "metricValue", "rating"]);
   const sanitized = Object.fromEntries(
-    Object.entries(properties).filter(([key, value]) => value !== undefined && !["text", "customText", "name", "email"].includes(key))
+    Object.entries(properties).filter(([key, value]) => allowedKeys.has(key) && value !== undefined && (typeof value !== "string" || value.length <= 80))
   ) as Record<string, string | number | boolean | null>;
   provider?.track(event, sanitized);
   window.dispatchEvent(new CustomEvent("wpmtest:analytics", { detail: { event, properties: sanitized } }));

@@ -14,10 +14,12 @@ const escapeXml = (value: string) => value.replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
 })[character]!);
 
+const certificateContent = (id: string) => revivalTestContent[id] ?? { lang: "en", direction: "ltr", certificateTitle: "Typing Certificate", certificateSource: "" };
+
 export function revivalCertificateSvg(id: string, native: string, name: string, result: RevivalResult, english: boolean, fontData = '') {
-  const content = revivalTestContent[id];
+  const content = certificateContent(id);
   const title = english ? 'Typing Certificate' : content.certificateTitle;
-  const lines = [native, name, `${result.wpm} WPM     ${result.accuracy}%`, `${Math.round(result.elapsed / 1000)} s     ${result.completed.slice(0, 10)}`, result.material];
+  const lines = [native, name, `${result.wpm} WPM     ${result.accuracy}% copy accuracy`, `${Math.round(result.elapsed / 1000)} s     ${result.completed.slice(0, 10)}`, result.material];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" xml:lang="${english ? 'en' : content.lang}">
   ${fontData ? `<defs><style>@font-face{font-family:WPMCherokee;src:url(data:font/woff2;base64,${fontData}) format('woff2');}</style></defs>` : ''}<rect width="1600" height="1000" fill="#fffdf7"/><rect x="30" y="30" width="1540" height="940" rx="16" fill="none" stroke="#103458" stroke-width="16"/><rect x="55" y="55" width="1490" height="890" fill="none" stroke="#b58a35" stroke-width="3"/>
   <g text-anchor="middle" fill="#103458" font-family="Arial, WPMCherokee, Noto Sans, Noto Sans Cherokee, sans-serif"><text x="800" y="160" font-size="48">WPMTest</text><text x="800" y="290" font-size="58">${escapeXml(title)}</text>
@@ -28,9 +30,10 @@ export function revivalCertificateSvg(id: string, native: string, name: string, 
 export default function RevivalCertificate({ id, native, result }: { id: string; native: string; result: RevivalResult }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
-  const [language, setLanguage] = useState('both');
+  const hasNative = Boolean(revivalTestContent[id]);
+  const [language, setLanguage] = useState(hasNative ? 'both' : 'english');
   const [downloadError, setDownloadError] = useState('');
-  const content = revivalTestContent[id];
+  const content = certificateContent(id);
   const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -73,8 +76,8 @@ export default function RevivalCertificate({ id, native, result }: { id: string;
         <button type="button" onClick={() => setOpen(false)}>Close certificate</button>
         <h2>Your typing result</h2>
         <label>Your name<input autoComplete="name" maxLength={80} value={name} onChange={event => setName(event.target.value)} /></label>
-        <label>Certificate language<select value={language} onChange={event => setLanguage(event.target.value)}><option value="both">English and {native}</option><option value="english">English</option><option value="native">{native}</option></select></label>
-        <p><a href={content.certificateSource} target="_blank" rel="noopener noreferrer">Native certificate-title reference</a></p>
+        <label>Certificate language<select value={language} onChange={event => setLanguage(event.target.value)}>{hasNative && <option value="both">English and {native}</option>}<option value="english">English</option>{hasNative && <option value="native">{native}</option>}</select></label>
+        {hasNative && <p><a href={content.certificateSource} target="_blank" rel="noopener noreferrer">Native certificate-title reference</a></p>}
         <p>This records a self-administered copying result. WPM uses five matching grapheme clusters per word. Symbols identify speed (WPM), accuracy (%), elapsed seconds (s), date (YYYY-MM-DD), and material (¶ passage, Aa characters, ✎ custom text).</p>
         {name.trim() && <>
           {['english', 'native'].filter(value => language === 'both' || language === value).map(value => {
@@ -85,7 +88,7 @@ export default function RevivalCertificate({ id, native, result }: { id: string;
               <div className={styles.certificateName}>{name.trim()}</div>
               <div className={styles.certificateStats}>
                 <div className={styles.metric}><span>WPM</span><strong>{result.wpm}</strong></div>
-                <div className={styles.metric}><span>{english ? 'Accuracy' : '%'}</span><strong>{result.accuracy}%</strong></div>
+                <div className={styles.metric}><span>{english ? 'Copy accuracy' : '%'}</span><strong>{result.accuracy}%</strong></div>
                 <div className={styles.metric}><span>{english ? 'Time' : 's'}</span><strong>{Math.round(result.elapsed / 1000)} s</strong></div>
                 <div className={styles.metric}><span>{english ? 'Date' : 'YYYY-MM-DD'}</span><strong>{result.completed.slice(0, 10)}</strong></div>
               </div><p>{result.material}</p><div className={styles.certificateSeal} aria-hidden="true">★</div>

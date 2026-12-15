@@ -1,3 +1,4 @@
+import LanguageReviewNote from "../revival/LanguageReviewNote";
 import { revivalStoryUrl } from "../revival/pathways";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { SITE_NAME } from "../../lib/seo/site";
@@ -33,7 +34,7 @@ export default function LocalizedTypingPage({ content }: { content: LocalizedTyp
 
       {content.lang === "haw" && <nav aria-label="Hawaiian language resources"><a href="/language-revival/hawaiian/">Hawaiian language guide</a> · <a href="/language-revival/hawaiian/#keyboard-setup">Set up your keyboard</a> · <a href={revivalStoryUrl("hawaiian")} target="_blank" rel="noopener noreferrer">The Revival Story ↗</a></nav>}
       <LocalizedTypingTest content={content} />
-      {content.lang === "haw" && <PassageTranslation id="hawaiian" />}
+      {content.lang === "haw" && <><PassageTranslation id="hawaiian" passages={content.passages} /><LanguageReviewNote id="hawaiian" /></>}
 
       <section className={styles.keyboardSection} aria-labelledby={`${content.lang}-keyboard-heading`}>
         <div>

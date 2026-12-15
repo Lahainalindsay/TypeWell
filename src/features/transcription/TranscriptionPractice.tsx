@@ -1,4 +1,5 @@
 "use client";
+import { trackEvent, metricRange } from "../../analytics";
 import { useEffect, useRef, useState } from "react";
 import { clips, clipDurations } from "./clips";
 import { scoreTranscript } from "./scoring";
@@ -23,6 +24,7 @@ export default function TranscriptionPractice() {
     if (submitted.current || !text.trim()) return;
     submitted.current = true; audio.current?.pause();
     const score = scoreTranscript(clip.transcript, text);
+    trackEvent("transcription_completed", { accuracyRange: metricRange(score.wordAccuracy) });
     const row: Attempt = { date: new Date().toISOString(), clip: clip.id, version: clip.version, wordAccuracy: score.wordAccuracy, exactAccuracy: score.exactAccuracy,
       seconds: Math.round((Date.now() - (started.current ?? Date.now())) / 1000), plays, rates, assisted, pasted };
     const next = [...history, row].slice(-100); setHistory(next); setResult(score); setAttempt(row);
@@ -40,7 +42,7 @@ export default function TranscriptionPractice() {
         onRateChange={e => { if (e.currentTarget.playbackRate !== rate) e.currentTarget.playbackRate = rate; }}
         onLoadedMetadata={() => { if (audio.current) audio.current.playbackRate = rate; }}
         onPlay={() => { if (!submitted.current) { start(); setPlays(p => p + 1); setRates(r => [...new Set([...r, rate])]); } }}
-        onError={() => setMessage("Audio could not load. Try the recording link or use the text alternative.")} />
+        onError={() => { trackEvent("audio_error", { tool: "transcription" }); setMessage("Audio could not load. Try the recording link or use the text alternative."); }} />
       <label>Playback speed<select value={rate} disabled={!!result} onChange={e => { const n = Number(e.target.value); setRate(n); if (audio.current) { audio.current.playbackRate = n; if (!audio.current.paused) setRates(r => [...new Set([...r, n])]); } }}>
         <option value={0.75}>0.75×</option><option value={1}>1×</option><option value={1.25}>1.25×</option></select></label>
       <div className="actions"><button type="button" disabled={!!result} onClick={() => { if (audio.current) { audio.current.currentTime = 0; void audio.current.play().catch(() => setMessage("Use the audio Play control to start playback.")); } }}>Replay from start</button><a href={clip.audio}>Open recording</a></div>

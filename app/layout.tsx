@@ -1,3 +1,5 @@
+import { advertisingReady, adsensePublisherId } from "../src/ads.config";
+import PageExperience from "../src/components/PageExperience";
 import type { Metadata } from "next";
 import Script from "next/script";
 import "../src/styles.css";
@@ -9,7 +11,7 @@ import "../src/redesign.css";
 import { SiteHeader, SiteFooter } from "../src/components/SiteShell";
 import { SITE_NAME, SITE_ORIGIN } from "../src/lib/seo/site";
 
-const adsenseClient = "ca-pub-2169009102905035";
+const adsenseClient = adsensePublisherId;
 const socialImage = "/og-default.png";
 
 // Apply the saved theme before first paint, including non-interactive pages.
@@ -60,17 +62,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
-        <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://googleads.g.doubleclick.net" />
+        {advertisingReady && <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />}
+        {advertisingReady && <link rel="dns-prefetch" href="https://googleads.g.doubleclick.net" />}
         <link rel="alternate" type="application/rss+xml" title="WPMTest Articles" href="/feed.xml" />
         <script defer src="/certificate-flow.js" />
       </head>
-      <body><a className="site-skip-link" href="#main-content" lang="en">Skip to main content</a><SiteHeader />{children}<SiteFooter /></body>
-      <Script
+      <body><a className="site-skip-link" href="#main-content" lang="en">Skip to main content</a><SiteHeader />{children}<SiteFooter /><PageExperience /></body>
+      {advertisingReady && <Script
         src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
         strategy="afterInteractive"
         crossOrigin="anonymous"
-      />
+      />}
     </html>
   );
 }
