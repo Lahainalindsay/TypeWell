@@ -393,12 +393,14 @@ export const seoPages: SeoPage[] = [
   {
     path: "/typing-games/",
     title: "Typing Games - Free Accuracy and Speed Drills | WPMTest",
-    description: "Play free typing games. Clear words before they reach shore in Word Tide or sprint through a 20-second Word Rush.",
+    description: "Play two free typing games. Survive Word Tide with three difficulty levels, or build combos in Word Rush, a 20-second typing sprint.",
     h1: "Typing Games",
-    intro: "Play Word Tide and Word Rush for free on WPMTest.",
+    intro: "Choose a survival game or a short score challenge. Both games work with physical keyboards and touch keyboard input.",
     content: [
-      "In Word Tide, clear words before they reach the shore. Waves get faster, three misses end the run, and clearing words in a row earns bonus points. Your best score stays in this browser.",
-      "Word Rush is a 20-second typing sprint that saves results to your local practice history."
+      "In Word Tide, clear words before they reach the shore. Choose Calm for more travel time, Classic for the original pace, or Surge for a faster challenge. The matching prefix lights up as you type, and each word shows its time remaining. Waves speed up every eighteen seconds. Three misses end the run. Your best score is saved separately for each difficulty in this browser.",
+      "Word Rush is a 20-second typing sprint. Type the highlighted word and press Space to bank it. Each letter in a clean word earns ten points, and every five consecutive clean words raises your multiplier up to four. Correct red letters before Space to keep the streak. The results show clean words, accuracy, WPM, and your best streak, and save to local practice history.",
+      "Use Pause or Escape to take a break. Leaving the browser tab or switching games pauses a running game, so you can return and resume. On a phone, select the input after starting to open your keyboard. With reduced motion enabled, Word Tide replaces moving targets with fixed words and countdowns.",
+      "For a focused practice session, try one calm survival run followed by one sprint. Notice whether your errors come from choosing a target, finding a key, or rushing the space between words. Use weak-key practice for difficult reaches and a timed typing test to compare your normal prose speed."
     ],
     related: [
       { href: "/typing-practice/", label: "Typing Practice" },

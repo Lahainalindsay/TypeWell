@@ -34,6 +34,7 @@ import { resolveTheme, THEME_EVENT, type ThemePreference } from "./lib/theme";
 const Progress = dynamic(() => import("./features/localPreferences/ProgressAndSettings").then(module => module.Progress));
 const Settings = dynamic(() => import("./features/localPreferences/ProgressAndSettings").then(module => module.Settings));
 const PersonalityCard = dynamic(() => import("./features/PersonalityCard").then(module => module.PersonalityCard));
+const WordRush = dynamic(() => import("./features/typingGames/WordRush").then(module => module.WordRush));
 const WordTide = dynamic(() => import("./features/typingGames/WordTide").then(module => module.WordTide));
 
 type Page = "home" | "learn" | "practice" | "test" | "rhythm" | "progress" | "settings" | "tools" | "games";
@@ -1009,12 +1010,17 @@ function TypingCertificate({ progress, go }: { progress: ProgressData; go: (page
   );
 }
 
-function TypingGames({ progress, setProgress, record, setFocus, go }: SharedProps) {
+function TypingGames({ record }: SharedProps) {
+  const [selected, setSelected] = useState<"tide" | "rush">("tide");
   return (
     <section className="dashboard">
-      <div className="trainer-head"><div><h1>Typing Games</h1><p>Play Word Tide or warm up with a 20-second Word Rush.</p></div><Gamepad2 aria-hidden="true" /></div>
-      <WordTide />
-      <Trainer title="Word Rush" heading="h2" subtitle="A short speed-burst game. Type common words cleanly before chasing peak WPM." target={buildInitialPracticeText("Speed Burst", 35)} regenerate={() => buildPracticeText("Speed Burst", 35)} mode="practice" duration={20} progress={progress} setProgress={setProgress} onRecord={record} setFocus={setFocus} onPractice={() => go("practice", "/practice/weak-keys")} seoCopy={<p className="tool-copy">Results are saved with your practice history on this device.</p>} />
+      <div className="trainer-head"><div><h1>Typing Games</h1><p>Defend the shore or race the clock. Build accuracy while chasing your next personal best.</p></div><Gamepad2 aria-hidden="true" /></div>
+      <div className="typing-game-picker" role="group" aria-label="Choose a typing game">
+        <button type="button" aria-pressed={selected === "tide"} onClick={() => setSelected("tide")}><strong>Word Tide</strong><span>Survive the waves</span></button>
+        <button type="button" aria-pressed={selected === "rush"} onClick={() => setSelected("rush")}><strong>Word Rush</strong><span>A 20-second combo sprint</span></button>
+      </div>
+      <div hidden={selected !== "tide"}><WordTide active={selected === "tide"} /></div>
+      <div hidden={selected !== "rush"}><WordRush onRecord={record} active={selected === "rush"} /></div>
     </section>
   );
 }
