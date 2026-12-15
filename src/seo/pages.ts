@@ -13,6 +13,24 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://wpmtest.app
 
 export const seoPages: SeoPage[] = [
   {
+    path: "/rhythm/",
+    title: "Typing Rhythm Trainer - Practice Steady Keystrokes | WPMTest",
+    description: "Practice steady typing with a visual beat and optional audio metronome. Compare early and late keystrokes and adjust your practice tempo.",
+    h1: "Typing Rhythm Trainer",
+    intro: "Use a steady beat to notice where your typing speeds up, hesitates, or loses its rhythm.",
+    content: [
+      "Start at 40 or 50 BPM, choose Single Keys or Letter Sequences, and select Start Timing. Type one character per beat. Spaces count as keystrokes too, so include them when practicing words and sentences.",
+      "The visual pulse works with audio switched off. If you use sound, headphones can make the beat easier to hear. Browser audio may require selecting Start Timing before it plays.",
+      "Average deviation shows how far your keystrokes land from the expected beat. Standard deviation describes how much that timing varies. Review both alongside accuracy. If you repeatedly rush a familiar sequence or pause at a difficult reach, slow the tempo and practice that transition.",
+      "A metronome is a focused drill. Natural typing includes pauses at word boundaries and punctuation. Follow rhythm practice with a normal typing test to see whether the exercise helps you keep a comfortable pace."
+    ],
+    related: [
+      { href: "/typing-practice/", label: "Typing practice" },
+      { href: "/practice/weak-keys/", label: "Weak-key practice" },
+      { href: "/5-minute-typing-test/", label: "Five-minute typing test" }
+    ]
+  },
+  {
     path: "/",
     title: "Free Typing Test & Typing Speed Test | WPMTest",
     description: "Take a free online typing test to check your typing speed in WPM and accuracy. Choose a 1, 3, 5 or 10 minute test and get instant results. No signup.",
@@ -319,7 +337,8 @@ export const seoPages: SeoPage[] = [
     intro: "Use this calculator when you already have raw typing data — characters typed, time elapsed, and error count — from a source outside WPMTest, like a school assignment, workplace typing log, or transcription timesheet, and need to convert it into a standard WPM figure.",
     content: [
       "The calculation uses the industry-standard convention that five characters, including spaces, equal one “word,” regardless of the actual words in the text — this keeps scores comparable across different pieces of text, since counting real words would unfairly reward short, simple-word passages. Gross WPM counts character inputs. WPMTest’s net WPM subtracts current incorrect characters before dividing by five and elapsed minutes. Other providers may use different penalties.",
-      "Worked example: 1,500 correct characters typed in 5 minutes = (1,500 ÷ 5) ÷ 5 = 60 gross WPM. If 30 of those characters were errors, net WPM drops to roughly 54, depending on the exact penalty formula used.",
+      "Worked example: 1,500 correct characters typed in 5 minutes = (1,500 ÷ 5) ÷ 5 = 60 gross WPM. With 30 incorrect characters, the calculator reports (1,470 ÷ 5) ÷ 5 = 58.8 WPM and 98% accuracy. The raw score remains 60 WPM.",
+      "The calculator uses the larger of Characters typed and Words typed multiplied by five. Clear the Words field to zero when calculating from a character count, or clear Characters when estimating from a word count. For example, 300 words creates a basis of 1,500 characters even if you enter a smaller character total. Enter elapsed time in seconds, so five minutes is 300.",
       "For a live, timed measurement instead of a manual calculation, use the typing test directly — it calculates gross and net WPM automatically along with accuracy and a weak-key breakdown."
     ],
     related: [
@@ -329,7 +348,7 @@ export const seoPages: SeoPage[] = [
     ],
     faqs: [
       { question: "Why 5 characters per word and not real words?", answer: "It standardizes scoring across texts of different difficulty — “cat” and “extraordinary” would otherwise count as equally fast." },
-      { question: "What's the difference between gross and net WPM?", answer: "Gross counts all keystrokes; net subtracts errors and is the number most certifications and job postings mean by “WPM.”" }
+      { question: "What's the difference between gross and net WPM?", answer: "The calculator’s raw WPM uses the character total. Its WPM result uses correct characters. Other tests can apply different error penalties, so check the scoring rules before comparing results." }
     ]
   },
   {

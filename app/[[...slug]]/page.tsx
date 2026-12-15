@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import WPMTestApp from "../../src/ClientApp";
+import { lessonGuides } from "../../src/seo/lessonGuides";
 import { getSeoPage, seoPages } from "../../src/seo/pages";
 import { absoluteUrl, canonicalPath, SITE_NAME } from "../../src/lib/seo/site";
 import { typingTestLanguageAlternates } from "../../src/lib/seo/localized";
@@ -59,7 +60,7 @@ function isDedicatedRoute(path: string) {
 
 export function generateStaticParams() {
   const legacyPaths = seoPages.map((page) => page.path).filter((path) => !isDedicatedRoute(path));
-  const paths = [...legacyPaths, ...extraRoutes];
+  const paths = [...new Set([...legacyPaths, ...extraRoutes])];
   return paths.map((path) => {
     const trimmed = path.replace(/^\/|\/$/g, "");
     return { slug: trimmed ? trimmed.split("/") : [] };
@@ -103,6 +104,7 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
 
   if (!seo && !extra) notFound();
 
+  const lessonGuide = lessonGuides.find(guide => canonicalPath(guide.path) === path);
   const isTypingTest = normalized === "/" || normalized.includes("typing-test") || normalized === "/numeric-keypad-test";
 
   return (
@@ -149,6 +151,21 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
             </p>
             <nav aria-label={`Related ${seo.h1} tools`}>
               {seo.related.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
+            </nav>
+          </>
+        ) : lessonGuide ? (
+          <>
+            <h2>{lessonGuide.title}</h2>
+            {lessonGuide.sections.map(([heading, text]) => <section key={heading}>
+              <h3>{heading}</h3><p>{text}</p>
+            </section>)}
+            <h3>Try it in your practice</h3>
+            <p>{lessonGuide.example}</p>
+            <p>Use the displayed lesson above, or copy the mini-drill into the Custom Text option on the <a href="/typing-practice/">practice page</a>.</p>
+            <nav aria-label="Continue learning">
+              <a href="/learn/">Lesson curriculum</a>
+              <a href="/typing-practice/">Custom-text practice</a>
+              <a href="/1-minute-typing-test/">Check your progress</a>
             </nav>
           </>
         ) : (
