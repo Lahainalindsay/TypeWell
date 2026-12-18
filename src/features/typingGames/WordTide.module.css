@@ -277,3 +277,69 @@
   .game:focus-within .upNext { min-height: 0; }
   .game:focus-within .upNext > span { display: none; }
 }
+
+/* Larger playfields, clear targets, and warm editorial chrome. */
+.game {
+  color: #263b3b;
+  background: #fffcf5;
+  border-color: #d4c6ac;
+  box-shadow: 0 12px 36px #4231170d;
+  gap: 1rem;
+}
+.game[data-game="rush"] { background: #fffcf5; border-color: #d4c6ac; }
+.header { align-items: center; }
+.header h2 { font: 500 clamp(2rem, 5vw, 3.4rem)/1.1 Georgia, serif; color: #243c3b; }
+.header p, .header .kicker, .kicker { color: #526462; }
+.stats div { background: #f1eee5; border-color: #d7d3c6; padding: .65rem .3rem; }
+.stats dt { color: #526462; }
+.stats dd { color: #243c3b; }
+.difficulties button { color: #304e4b; background: #fffdf7; border-color: #b2bdb4; }
+.difficulties button[aria-pressed="true"] { background: #205f58; border-color: #205f58; color: #fff; }
+.difficulties button:focus-visible, .resultLinks :focus-visible { outline: 3px solid #98651e; outline-offset: 3px; }
+.difficulties span { color: #526462; }
+.board { background: linear-gradient(90deg, #073d51e8, #115d6bd9), url('/images/word-tide-cover.webp') center/cover; }
+.lanes li { min-height: clamp(5rem, 10vw, 7rem); }
+.slide { font-size: clamp(1.1rem, 2.5vw, 1.5rem); padding: .65rem .85rem; border-radius: .7rem; background: #fffdf3; color: #183f42; border-color: #fff; box-shadow: 0 5px 18px #001d2940; }
+.matched { color: #086349; text-decoration: underline; text-decoration-thickness: 2px; }
+.word[data-match="true"] .slide { outline: 3px solid #8ee5b4; }
+.word[data-near="true"] .slide { background: #ffe1ad; color: #593500; border-color: #f9bb61; }
+.wordClock { border-left: 1px solid #8dada4; padding-left: .5rem; }
+.status:not(:empty) { background: #052f3de6; color: #fff; }
+.comboTrack { display: grid; gap: .4rem; color: #526462; font-size: .9rem; }
+.comboTrack progress { appearance: none; width: 100%; height: .45rem; border: 0; border-radius: 8px; overflow: hidden; background: #e2e5d9; accent-color: #287769; }
+.comboTrack progress::-webkit-progress-bar { background: #e2e5d9; }
+.comboTrack progress::-webkit-progress-value { background: #287769; }
+.targetGuide { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; font-size: .9rem; color: #526462; }
+.targetGuide strong { font: 700 1.25rem ui-monospace, monospace; color: #205f58; }
+.targetGuide > span { margin-left: auto; }
+.controls button { background: #205f58; color: #fff; border-color: #205f58; }
+.controls button:hover { background: #164a44; }
+.controls input { background: #fff; color: #243c3b; border: 2px solid #8fa99f; font: 600 1.15rem ui-monospace, monospace; }
+.controls input::placeholder { color: #61756e; font-size: 1rem; }
+.controls input[aria-invalid="true"] { background: #fff0e9; color: #7e3229; }
+.controls :focus-visible { outline: 3px solid #98651e; outline-offset: 2px; }
+.feedback, .howTo { color: #435c56; }
+.howTo { border-color: #d7d3c6; }
+.timeTrack { height: .65rem; background: #dcdcec; }
+.timeTrack div { background: #6e57aa; }
+.rushStage { padding: 2rem 1rem; background: #f0edf7; border-color: #c5b9dc; }
+.rushWord { color: #382655; font-size: clamp(2.5rem, 8vw, 5.5rem); }
+.rushWord span[data-correct="true"] { color: #136447; }
+.rushWord span[data-correct="false"] { color: #a52b38; background: #ffe2e2; }
+.rushWord span[data-caret="true"] { border-color: #724caa; }
+.rushStage .feedback, .upNext, .upNext > span { color: #635279; }
+.results { background: #f0edf7; border-color: #c5b9dc; }
+.results h3, .results p { color: #49335e; }
+.resultLinks { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; color: #435c56; }
+.resultLinks a { color: #205f58; min-height: 44px; align-content: center; font-weight: 650; }
+.resultLinks button { min-height: 44px; background: #fff; border: 1px solid #8fa99f; color: #205f58; padding: .5rem 1rem; border-radius: .5rem; }
+@media (max-width: 600px) {
+  .game { padding: .85rem; gap: .75rem; }
+  .header > p { margin-top: .5rem; }
+  .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .2rem; }
+  .stats dt { font-size: .7rem; }
+  .stats dd { font-size: 1.1rem; }
+  .slide { font-size: 1.05rem; padding: .5rem; gap: .3rem; }
+  .lanes li { min-height: 4.5rem; }
+  .targetGuide > span { width: 100%; margin: 0; }
+}
