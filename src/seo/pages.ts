@@ -38,7 +38,7 @@ export const seoPages: SeoPage[] = [
     intro: "WPMTest times your typing the moment you press the first key and scores three things most typing tools blur together: raw speed, accuracy, and consistency.",
     content: [
       "Pick a 1, 3, 5, or 10 minute test depending on whether you want a quick pulse-check or a stable benchmark — longer tests smooth out the effect of a rough start or a lucky streak, so they're the better choice if you're recording a score for a job application or a class requirement.",
-      "Every result breaks down your weak keys on a visual keyboard heatmap, so instead of just seeing “62 WPM” you can see exactly which fingers or letter combinations are costing you speed. No account or signup is required to test; your progress stays in your browser, and you can create a printable site-generated certificate from a completed result."
+      "Your result includes a character-level breakdown of where mistakes occurred and practice recommendations based on your score. No account or signup is required to test; your progress stays in your browser, and you can create a printable site-generated certificate from a completed result."
     ],
     related: [
       { href: "/average-typing-speed/", label: "Average Typing Speed" },

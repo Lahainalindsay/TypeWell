@@ -38,8 +38,29 @@ export default function PageExperience() {
         }).catch(() => { vitalsStarted = false; });
       }
     }
-    sync(); window.addEventListener(measurementChoiceEvent, sync); window.addEventListener("storage", sync);
-    return () => { configureAnalytics(null); window.removeEventListener(measurementChoiceEvent, sync); window.removeEventListener("storage", sync); };
+    function trackNavigation(event: MouseEvent) {
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!(link instanceof HTMLAnchorElement)) return;
+      if (link.relList.contains("sponsored")) trackEvent("affiliate_link_clicked");
+      if (link.closest("main") && link.origin === location.origin &&
+        /^(?:\/blog\/|\/how-to-type-faster\/)/.test(location.pathname) &&
+        (link.pathname === "/" || /typing-test|keypad-test/.test(link.pathname))) {
+        trackEvent("article_to_test_navigation");
+      }
+    }
+    const trackDownload = () => trackEvent("certificate_downloaded");
+    sync();
+    document.addEventListener("click", trackNavigation);
+    window.addEventListener("wpmtest:certificate-download", trackDownload);
+    window.addEventListener(measurementChoiceEvent, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      configureAnalytics(null);
+      document.removeEventListener("click", trackNavigation);
+      window.removeEventListener("wpmtest:certificate-download", trackDownload);
+      window.removeEventListener(measurementChoiceEvent, sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
   return null;
 }

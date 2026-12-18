@@ -4,10 +4,9 @@ export function Metric({ label, value, icon }: { label: string; value: ReactNode
   return <div className="metric">{icon}<span>{label}</span><strong>{value}</strong></div>;
 }
 
-export function Sparkline({ values }: { values: number[] }) {
-  const max = Math.max(1, ...values);
+export function Sparkline({ values, max = Math.max(1, ...values), stretch = false }: { values: number[]; max?: number; stretch?: boolean }) {
   const points = values.length ? values.map((value, i) => `${(i / Math.max(1, values.length - 1)) * 100},${42 - (value / max) * 36}`).join(" ") : "0,42 100,42";
-  return <svg className="sparkline" viewBox="0 0 100 48" role="img" aria-label="Performance graph"><polyline points={points} fill="none" stroke="currentColor" strokeWidth="3" vectorEffect="non-scaling-stroke" /></svg>;
+  return <svg className="sparkline" viewBox="0 0 100 48" preserveAspectRatio={stretch ? "none" : undefined} role="img" aria-label="Performance graph"><polyline points={points} fill="none" stroke="currentColor" strokeWidth="3" vectorEffect="non-scaling-stroke" /></svg>;
 }
 
 export function formatTime(ms: number) {

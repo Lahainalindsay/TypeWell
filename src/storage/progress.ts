@@ -11,8 +11,9 @@ export interface SessionRecord {
   metrics: Metrics;
   weakKeys: WeakKey[];
   weakCombinations: WeakCombination[];
-  comparison?: { duration: string; category: string; language: string; input: string; corrections: string };
+  comparison?: { duration: string; category: string; language: string; input: string; corrections: string; stopOnError?: boolean };
   strokes?: Keystroke[];
+  rhythmMeasured?: boolean;
   certificate?: CertificateResult;
 }
 

@@ -8,8 +8,8 @@ import { numericExercise, numericProfileForTitle } from "./features/numericProfi
 import { useTypingBeforeInput } from "./hooks/useTypingBeforeInput";
 import { useTypingViewport } from "./hooks/useTypingViewport";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Award, BarChart3, Calculator, Gamepad2, Gauge, Keyboard, LineChart, RotateCcw, Timer, X, Zap } from "lucide-react";
-import { applyInput, calculateMetrics, createSession, round } from "./engine/metrics";
+import { Award, BarChart3, Calculator, Gamepad2, Gauge, Keyboard, LineChart, RotateCcw, Timer, Zap } from "lucide-react";
+import { applyInput, calculateMetrics, createSession, hasRhythmSample, round } from "./engine/metrics";
 import { calculateRhythmMetrics, nearestBeat } from "./engine/rhythm";
 import { calculateKph, calculateKpm, calculateNumericMetrics } from "./engine/numeric";
 import { isLessonPassed, nextLessonId } from "./engine/lessons";
@@ -25,7 +25,8 @@ import { calculateDataEntryMetrics, dataEntryFields, fictionalDataEntryRecords, 
 import { splitGraphemes } from "./engine/graphemes";
 import { keysFromTextInput } from "./engine/textInput";
 import dynamic from "next/dynamic";
-import { formatTime, Metric, Sparkline } from "./components/TypingMetrics";
+import { formatTime, Metric } from "./components/TypingMetrics";
+import { drillCharacters } from "./features/results/report";
 import type { Metrics } from "./engine/types";
 
 import { speedCertificateResult, dataEntryCertificateResult, certificateForSession } from "./features/certificate/result";
@@ -34,7 +35,7 @@ import { resolveTheme, THEME_EVENT, type ThemePreference } from "./lib/theme";
 
 const Progress = dynamic(() => import("./features/localPreferences/ProgressAndSettings").then(module => module.Progress));
 const Settings = dynamic(() => import("./features/localPreferences/ProgressAndSettings").then(module => module.Settings));
-const PersonalityCard = dynamic(() => import("./features/PersonalityCard").then(module => module.PersonalityCard));
+const PerformanceReport = dynamic(() => import("./features/results/PerformanceReport"));
 const WordRush = dynamic(() => import("./features/typingGames/WordRush").then(module => module.WordRush));
 const WordTide = dynamic(() => import("./features/typingGames/WordTide").then(module => module.WordTide));
 
@@ -88,12 +89,13 @@ export default function WPMTestApp({ initialPath = "/", embedded = false, within
   }
 
   function record(record: SessionRecord, completedLesson?: string) {
+    const { strokes, ...summary } = record;
     setProgress((old) => ({
       ...old,
       completedLessons: completedLesson && !old.completedLessons.includes(completedLesson) ? [...old.completedLessons, completedLesson] : old.completedLessons,
       currentLesson: completedLesson ? nextLessonId(lessons, [...old.completedLessons, completedLesson]) : old.currentLesson,
-      sessions: [...old.sessions, record].slice(-300),
-      strokes: [...old.strokes, ...(record.strokes ?? [])].slice(-5000)
+      sessions: [...old.sessions, summary].slice(-300),
+      strokes: [...old.strokes, ...(strokes ?? [])].slice(-5000)
     }));
   }
 
@@ -105,7 +107,7 @@ export default function WPMTestApp({ initialPath = "/", embedded = false, within
       <ContentLandmark className="app-content" id={embedded || withinMain ? undefined : "main-content"} tabIndex={embedded || withinMain ? undefined : -1}>
         {page === "home" && <Home {...props} />}
         {page === "learn" && <Learn {...props} />}
-        {page === "practice" && <Practice {...props} />}
+        {page === "practice" && <Practice {...props} storageReady={storageReady} />}
         {page === "test" && <Test {...props} />}
         {path.replace(/\/$/, "") === "/mobile-typing-test" && <p className="tool-copy">
           Compare your score with <a href="/blog/typing-test-on-phone-vs-keyboard/">phone and physical keyboard benchmarks</a>, or <a href="/typing-practice/">practice accuracy before your next test</a>.
@@ -127,7 +129,7 @@ function Home({ progress, setProgress, record, setFocus, path, go, embedded }: S
   return <HomePage test={<HomeTest progress={progress} setProgress={setProgress} record={record} setFocus={setFocus} path={path} go={go} embedded={embedded} />} />;
 }
 
-function HomeTest({ progress, setProgress, record, setFocus, path, go }: SharedProps) {
+function HomeTest({ progress, setProgress, record, setFocus, path }: SharedProps) {
   const [duration, setDuration] = useState(() => testDurationFromPath(path));
   useEffect(() => setDuration(challengeDurationFromPath(path)), [path]);
   const [passageType, setPassageType] = useState<"Sentences" | "Fun Facts" | "Tiny Dramas">("Sentences");
@@ -160,7 +162,7 @@ function HomeTest({ progress, setProgress, record, setFocus, path, go }: SharedP
       comparisonCategory={passageType} target={passage} keyboardToggle options={options}
       regenerate={() => buildPracticeText(passageType, Math.max(120, Math.round(duration * 1.8)))}
       mode="test" duration={duration} progress={progress} setProgress={setProgress}
-      onRecord={record} setFocus={setFocus} onPractice={() => go("practice", "/practice/weak-keys")} />
+      onRecord={record} setFocus={setFocus} />
   </section>;
 }
 
@@ -207,22 +209,37 @@ function Learn({ progress, setProgress, record, setFocus, path, go }: SharedProp
   );
 }
 
-function Practice({ progress, setProgress, record, setFocus, path, embedded }: SharedProps) {
+function Practice({ progress, setProgress, record, setFocus, path, embedded, storageReady }: SharedProps & { storageReady: boolean }) {
   const [mode, setMode] = useState<PracticeMode>(() => practiceModeFromPath(path));
   const [duration, setDuration] = useState(60);
   const [count, setCount] = useState(50);
   const [custom, setCustom] = useState("");
-  useEffect(() => setMode(practiceModeFromPath(path)), [path]);
-  const weak = analyzeWeakKeys(progress.strokes);
-  const target = useMemo(() => mode === "Weak Keys" ? generateWeakKeyExercise(weak.map((item) => item.key)) : buildInitialPracticeText(mode, count, custom), [mode, count, custom, path]);
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
+  useEffect(() => {
+    const hash = window.location.hash;
+    setMode(practiceModeFromPath(path));
+    setSelectedKeys(drillCharacters(new URLSearchParams(hash.slice(1)).get("keys")));
+    if (hash === "#accuracy") setCount(25);
+    if (hash === "#speed") setDuration(30);
+  }, [path]);
+  const [weak, setWeak] = useState<string[]>([]);
+  const loadedInitialKeys = useRef(false);
+  useEffect(() => {
+    if (!storageReady || loadedInitialKeys.current) return;
+    loadedInitialKeys.current = true;
+    setWeak(analyzeWeakKeys(progress.strokes).map(item => item.key));
+  }, [storageReady, progress.strokes]);
+  const initialKeys = selectedKeys.length ? selectedKeys : weak;
+  const target = useMemo(() => mode === "Weak Keys" ? generateWeakKeyExercise(initialKeys, undefined, undefined, selectedKeys.length > 0) : buildInitialPracticeText(mode, count, custom), [mode, count, custom, initialKeys]);
   return (
     <Trainer
       title={path.replace(/\/$/, "") === "/touch-typing-practice" ? "Touch Typing Practice" : path.replace(/\/$/, "") === "/practice/weak-keys" ? "Weak-Key Typing Practice" : "Typing Practice — Targeted Drills to Fix Your Weak Keys"}
       heading={embedded ? "h2" : undefined}
       subtitle="Choose a focused mode, duration, or word-count target. Everything runs locally in your browser."
       comparisonCategory={mode}
+      keys={mode === "Weak Keys" && selectedKeys.length ? selectedKeys : undefined}
       target={target}
-      regenerate={mode === "Custom Text" ? undefined : () => mode === "Weak Keys" ? generateWeakKeyExercise(weak.map((item) => item.key)) : buildPracticeText(mode, count, custom)}
+      regenerate={mode === "Custom Text" ? undefined : () => mode === "Weak Keys" ? generateWeakKeyExercise(initialKeys, undefined, undefined, selectedKeys.length > 0) : buildPracticeText(mode, count, custom)}
       mode="practice"
       duration={duration}
       progress={progress}
@@ -292,7 +309,6 @@ function Test({ progress, setProgress, record, setFocus, path, go, embedded }: S
       setProgress={setProgress}
       onRecord={(session) => record(session)}
       setFocus={setFocus}
-      onPractice={() => go("practice", "/practice/weak-keys")}
       seoCopy={<p className="tool-copy">{testDescription} No signup is required, and your result stays in this browser.</p>}
       side={pageCount
         ? <div className="panel"><h2>Page Tests</h2><p>One page is approximately 250 words. Complete the passage to see your result.</p><div className="inline-links">{([1, 2, 3] as const).map((pages) => <a key={pages} href={`/${pages}-page-typing-test/`}>{pages} Page{pages > 1 ? "s" : ""}</a>)}</div></div>
@@ -440,7 +456,6 @@ function Trainer(props: {
   targetAccuracy?: number;
   seoCopy?: React.ReactNode;
   footer?: React.ReactNode;
-  onPractice?: () => void;
   duration?: number;
   progress: ProgressData;
   setProgress: React.Dispatch<React.SetStateAction<ProgressData>>;
@@ -449,15 +464,17 @@ function Trainer(props: {
   side?: React.ReactNode;
 }) {
   const inputMethod = useRef("Unknown");
+  const completed = useRef(false);
+  const sessionStarted = useRef(false);
   const [activeTarget, setActiveTarget] = useState(props.target);
   const [session, setSession] = useState(() => createSession(props.target));
   const [finished, setFinished] = useState<SessionRecord | null>(null);
-  const [now, setNow] = useState(performance.now());
+  const [now, setNow] = useState(() => performance.now());
   const [pausedAt, setPausedAt] = useState<number | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const focusInput = useCallback(() => inputRef.current?.focus({ preventScroll: true }), []);
-  useTypingViewport(inputRef);
-  const metrics = calculateMetrics(session, pausedAt ?? now);
+  useTypingViewport(inputRef, !finished);
+  const metrics = finished?.metrics ?? calculateMetrics(session, pausedAt ?? now);
   const targetCharacters = useMemo(() => splitGraphemes(activeTarget), [activeTarget]);
   const current = targetCharacters[session.typed.length] ?? "";
   const next = targetCharacters[session.typed.length + 1] ?? "";
@@ -465,22 +482,25 @@ function Trainer(props: {
   useEffect(() => {
     const nextTarget = props.regenerate ? props.regenerate() : props.target;
     inputMethod.current = "Unknown";
+    completed.current = false;
+    sessionStarted.current = false;
     setActiveTarget(nextTarget);
     setSession(createSession(nextTarget));
     setFinished(null);
     setPausedAt(null);
   }, [props.duration, props.title, props.target]);
   useEffect(() => {
+    if (session.startedAt === null || finished || pausedAt !== null) return;
     const id = window.setInterval(() => setNow(performance.now()), 250);
     return () => clearInterval(id);
-  }, []);
+  }, [session.startedAt, finished, pausedAt]);
   useEffect(() => {
-    if (!props.duration || !session.startedAt || finished) return;
-    if (pausedAt) return;
+    if (!props.duration || session.startedAt === null || finished) return;
+    if (pausedAt !== null) return;
     if ((now - session.startedAt) / 1000 >= props.duration) complete();
   }, [now, session.startedAt, props.duration, finished, pausedAt]);
   useEffect(() => {
-    if (session.endedAt && !finished) complete();
+    if (session.endedAt !== null && !finished) complete();
   }, [session.endedAt, finished]);
   useEffect(() => {
     const exit = (event: KeyboardEvent) => {
@@ -491,24 +511,30 @@ function Trainer(props: {
   }, []);
   useEffect(() => {
     function handleVisibility() {
+      const timestamp = performance.now();
       if (document.hidden) {
-        if (session.startedAt && !finished) setPausedAt(performance.now());
-        return;
+        if (session.startedAt !== null && !finished) setPausedAt(timestamp);
+      } else if (pausedAt !== null) {
+        const pauseLength = timestamp - pausedAt;
+        setSession(old => ({
+          ...old,
+          startedAt: old.startedAt === null ? null : old.startedAt + pauseLength,
+          lastInputAt: old.lastInputAt === null ? null : old.lastInputAt + pauseLength,
+          keystrokes: old.keystrokes.map(stroke => ({ ...stroke, timestamp: stroke.timestamp + pauseLength }))
+        }));
+        setNow(timestamp);
+        setPausedAt(null);
       }
-      setPausedAt((hiddenAt) => {
-        if (hiddenAt === null) return null;
-        const resumedAt = performance.now();
-        setSession((old) => old.startedAt ? { ...old, startedAt: old.startedAt + (resumedAt - hiddenAt) } : old);
-        return null;
-      });
     }
     document.addEventListener("visibilitychange", handleVisibility);
     return () => document.removeEventListener("visibilitychange", handleVisibility);
-  }, [session.startedAt, finished]);
+  }, [session.startedAt, finished, pausedAt]);
 
   function reset() {
     const nextTarget = props.regenerate ? props.regenerate() : props.target;
     inputMethod.current = "Unknown";
+    completed.current = false;
+    sessionStarted.current = false;
     setActiveTarget(nextTarget);
     setSession(createSession(nextTarget));
     setFinished(null);
@@ -518,7 +544,10 @@ function Trainer(props: {
   }
 
   function complete() {
-    const finalMetrics = calculateMetrics(session, performance.now());
+    if (completed.current || session.startedAt === null) return;
+    completed.current = true;
+    const cutoff = props.duration ? session.startedAt + props.duration * 1000 : performance.now();
+    const finalMetrics = calculateMetrics(session, Math.min(cutoff, performance.now()));
     const weakKeys = analyzeWeakKeys(session.keystrokes);
     const weakCombinations = analyzeWeakCombinations(activeTarget, session.keystrokes);
     const record: SessionRecord = {
@@ -530,12 +559,14 @@ function Trainer(props: {
       weakKeys,
       weakCombinations,
       strokes: session.keystrokes,
+      rhythmMeasured: hasRhythmSample(session.keystrokes),
       comparison: {
         duration: props.duration ? String(props.duration) : "Untimed",
         category: props.comparisonCategory ?? props.title,
         language: document.documentElement.lang || "Unknown",
         input: inputMethod.current,
-        corrections: props.progress.settings.allowCorrections ? "Allowed" : "Disabled"
+        corrections: props.progress.settings.allowCorrections ? "Allowed" : "Disabled",
+        stopOnError: props.progress.settings.stopOnError
       }
     };
     if (props.mode === "test") record.certificate = speedCertificateResult(record, props.duration);
@@ -550,41 +581,42 @@ function Trainer(props: {
     props.onRecord(record);
   }
 
-  function applyKeys(keys: string[]) {
-    if (!keys.length || finished || session.endedAt || (props.duration && session.startedAt && performance.now() - session.startedAt >= props.duration * 1000)) return;
-    setSession((old) => {
-      let nextState = old;
-      keys.forEach((key, index) => {
-        if (key === "Backspace" && !props.progress.settings.allowCorrections) return;
-        const candidate = applyInput(nextState, key, performance.now() + index);
-        if (props.progress.settings.stopOnError && candidate.statuses[candidate.typed.length - 1] === "incorrect") return;
-        nextState = candidate;
-      });
-      if (!old.startedAt && nextState.startedAt) trackEvent("typing_test_started", { testType: props.mode, duration: props.duration ?? null });
-      return nextState;
-    });
+  function applyKeys(keys: string[], method: string) {
+    const timestamp = performance.now();
+    if (!keys.length || finished || pausedAt !== null || session.endedAt !== null ||
+      (props.duration && session.startedAt !== null && timestamp - session.startedAt >= props.duration * 1000)) return;
+    if (keys.some(key => key !== "Backspace")) {
+      if (inputMethod.current === "Unknown") inputMethod.current = method;
+      else if (inputMethod.current !== method) inputMethod.current = "Mixed input";
+      if (!sessionStarted.current) {
+        sessionStarted.current = true;
+        trackEvent("typing_test_started", { testType: props.mode, duration: props.duration ?? null });
+        if (props.mode === "practice" && props.progress.sessions.some(item => item.type === "practice")) {
+          trackEvent("returning_practice_session", { testType: props.mode });
+        }
+      }
+    }
+    setNow(timestamp);
+    setSession(old => keys.reduce((state, key) =>
+      key === "Backspace" && !props.progress.settings.allowCorrections
+        ? state
+        : applyInput(state, key, timestamp, props.progress.settings.stopOnError), old));
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Tab") return;
-    if (event.key.length === 1 || event.key === "Backspace") {
-      inputMethod.current = "Physical keyboard";
+    if (event.nativeEvent.isComposing || event.metaKey || (event.ctrlKey && !event.getModifierState("AltGraph"))) return;
+    const isCharacter = event.key.length === 1 || (event.key.length > 1 && splitGraphemes(event.key).length === 1);
+    if (isCharacter || event.key === "Backspace") {
       event.preventDefault();
-      applyKeys([event.key]);
+      applyKeys([event.key], "Physical keyboard");
     }
   }
 
-  useTypingBeforeInput(inputRef, (keys) => {
-    if (inputMethod.current === "Unknown") inputMethod.current = "On-screen / text input";
-    applyKeys(keys);
-  });
+  useTypingBeforeInput(inputRef, keys => applyKeys(keys, "On-screen / text input"), !finished);
 
   function onTextChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
-    const value = event.currentTarget.value;
-    if (value) {
-      if (inputMethod.current === "Unknown") inputMethod.current = "On-screen / text input";
-      applyKeys(keysFromTextInput("insertText", value));
-    }
+    if ((event.nativeEvent as InputEvent).isComposing) return;
+    applyKeys(keysFromTextInput("insertText", event.currentTarget.value), "On-screen / text input");
   }
 
   const showKeyboard = props.keyboardToggle ? (props.progress.settings.homeShowKeyboard ?? false) : props.progress.settings.showKeyboard;
@@ -612,7 +644,7 @@ function Trainer(props: {
     </div>
   );
   const liveMetrics = props.progress.settings.showLiveMetrics && (
-    <div className="metrics"><Metric label="WPM" value={metrics.wpm} /><Metric label="Keystroke accuracy" value={`${metrics.accuracy}%`} /><Metric label="Consistency" value={`${metrics.consistency}%`} /><Metric label="Time" value={formatTime(metrics.elapsedMs)} />{props.duration && <Metric label="Remaining" value={formatTime(Math.max(0, props.duration * 1000 - metrics.elapsedMs))} />}</div>
+    <div className="metrics"><Metric label="WPM" value={metrics.wpm} /><Metric label="Keystroke accuracy" value={`${metrics.accuracy}%`} /><Metric label="Consistency" value={hasRhythmSample(session.keystrokes) ? `${round(metrics.consistency)}%` : "—"} /><Metric label="Time" value={formatTime(metrics.elapsedMs)} />{props.duration && <Metric label="Remaining" value={formatTime(Math.max(0, props.duration * 1000 - metrics.elapsedMs))} />}</div>
   );
 
   return (
@@ -621,7 +653,7 @@ function Trainer(props: {
       <section className="trainer">
         {!props.options && header}
         {props.seoCopy}
-        {props.keys && <div className="key-strip">{props.keys.map((key) => <span key={key}>{key}</span>)}<small>Target {props.targetWpm} WPM · {props.targetAccuracy}% accuracy</small></div>}
+        {props.keys && <div className="key-strip">{props.keys.map((key) => <span key={key}>{key}</span>)}{props.targetWpm !== undefined && <small>Target {props.targetWpm} WPM · {props.targetAccuracy}% accuracy</small>}</div>}
         {props.options}
         {liveMetrics}
         <div className="typing-surface"><TypingText target={activeTarget} statuses={session.statuses} index={session.typed.length} fontSize={props.progress.settings.fontSize} lineHeight={props.progress.settings.lineHeight} wholeLines={Boolean(props.options)} onFocusInput={focusInput} />
@@ -632,6 +664,8 @@ function Trainer(props: {
           rows={1}
           onKeyDown={onKeyDown}
           onChange={onTextChange}
+          onPaste={props.mode === "test" ? event => event.preventDefault() : undefined}
+          onDrop={props.mode === "test" ? event => event.preventDefault() : undefined}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="none"
@@ -644,10 +678,10 @@ function Trainer(props: {
         </div>
         <p className="start-hint" id="typing-passage-hint">Tap the passage to type. The timer starts with your first keystroke. Accuracy counts correct character inputs, including the cost of corrections.</p>
         {props.options && header}
-        {pausedAt && <p className="pause-notice" role="status">Test paused while this tab was inactive. Return to continue.</p>}
+        {pausedAt !== null && <p className="pause-notice" role="status">Test paused while this tab was inactive. Return to continue.</p>}
         {props.keyboardToggle ? <div id="home-keyboard-guide" className="keyboard-guide" hidden={!showKeyboard}>{keyboard}</div> : keyboard}
         {props.footer}
-        {finished && <ResultScreen personalityTest={props.personalityTest} record={finished} history={props.progress.sessions} reset={reset} onPractice={props.onPractice} />}
+        {finished && <PerformanceReport personalityTest={props.personalityTest} record={finished} history={props.progress.sessions} reset={reset} share={() => void shareResult(finished)} />}
       </section>
     </section>
   );
@@ -732,119 +766,6 @@ function KeyboardView({ current, next, last, incorrect, compact }: { current?: s
   );
 }
 
-function WeakKeyHeatmap({ weakKeys }: { weakKeys: SessionRecord["weakKeys"] }) {
-  const errorRates = new Map(weakKeys.map((item) => [keyboardKey(item.key), item.errorRate]));
-  return (
-    <div className="weak-key-heatmap" aria-label="Weak-key keyboard heatmap">
-      {rows.map((row, rowIndex) => (
-        <div className="weak-key-row" key={rowIndex}>
-          {row.map((key) => {
-            const errorRate = errorRates.get(key) ?? 0;
-            const severity = errorRate >= 40 ? "high" : errorRate >= 20 ? "medium" : errorRate > 0 ? "low" : "none";
-            return (
-              <span className={`weak-key-cell ${severity}${key === "space" ? " space" : ""}`} title={errorRate ? `${key}: ${round(errorRate)}% errors` : key} key={key}>
-                {key === "space" ? "Space" : key}
-              </span>
-            );
-          })}
-        </div>
-      ))}
-      <small>Darker keys had a higher error rate in this session.</small>
-    </div>
-  );
-}
-
-function ResultScreen({ record, history, reset, onPractice, personalityTest = false }: { personalityTest?: boolean; record: SessionRecord; history: SessionRecord[]; reset: () => void; onPractice?: () => void }) {
-  const dimensions = record.comparison;
-  const comparable = dimensions && dimensions.input !== "Unknown" ? history.filter((item) =>
-    item.id !== record.id && item.type === record.type && item.label === record.label &&
-    item.comparison?.duration === dimensions.duration && item.comparison.category === dimensions.category &&
-    item.comparison.language === dimensions.language && item.comparison.input === dimensions.input &&
-    item.comparison.corrections === dimensions.corrections
-  ) : [];
-  const previous = comparable.at(-1);
-  const previousBest = Math.max(0, ...comparable.map((item) => item.metrics.wpm));
-  const newBest = comparable.length > 0 && record.metrics.wpm > previousBest;
-  const previousDelta = previous ? round(record.metrics.wpm - previous.metrics.wpm) : null;
-  const bestDelta = previousBest ? round(record.metrics.wpm - previousBest) : null;
-  const needsRhythm = record.metrics.consistency < 78;
-  const missedKeys = record.weakKeys.slice(0, 3).map(({ key }) => key === " " ? "Space" : key);
-  const recommendation = missedKeys.length
-    ? `Most errors involved ${missedKeys.join(", ")}. Practice those keys before your next test.`
-    : record.metrics.accuracy < 95
-    ? "Accuracy is holding back your score. Slow down until clean keystrokes feel automatic."
-    : needsRhythm
-      ? "Your pace varied during this test. Try a steady rhythm drill."
-      : "Retest with the same settings to see how repeatable your score is.";
-  return (
-    <div className="result" role="dialog" aria-label="Session results">
-      <div className="result-card" data-certificate-result={record.type === "test" && record.certificate ? JSON.stringify(record.certificate) : undefined}>
-        <button className="result-close" type="button" onClick={reset} aria-label="Exit results and return to the typing test">
-          <X size={18} aria-hidden="true" /> Exit results
-        </button>
-        <p className="eyebrow">{newBest ? "New personal best" : "Session complete"}</p>
-        <h2>Your typing results</h2>
-        <div className="metrics big result-primary-metrics">
-          <Metric label="WPM" value={record.metrics.wpm} />
-          <Metric label="Keystroke accuracy" value={`${record.metrics.accuracy}%`} />
-          <Metric label="Consistency" value={`${record.metrics.consistency}%`} />
-          <Metric label="Errors" value={record.metrics.uncorrectedErrors} />
-        </div>
-        <p className="result-recommendation">{recommendation}</p>
-        {personalityTest && <PersonalityCard metrics={record.metrics} weakKeys={record.weakKeys} />}
-        <div className="actions result-actions">
-          <button className="primary" onClick={reset}><RotateCcw size={18} />Retake Test</button>
-          {missedKeys.length > 0
-            ? onPractice
-              ? <button onClick={onPractice}>Practice my missed keys</button>
-              : <InternalAction href="/practice/weak-keys/">Practice my missed keys</InternalAction>
-            : record.metrics.accuracy < 95
-              ? <InternalAction href="/typing-practice/">Practice accuracy</InternalAction>
-              : needsRhythm && <InternalAction href="/rhythm/">Practice a steady rhythm</InternalAction>}
-        </div>
-        {record.type === "test" && <div className="actions">
-          <button onClick={() => shareResult(record)}>Share Result</button>
-          <InternalAction href="/typing-certificate/">Create Certificate</InternalAction>
-        </div>}
-        <details className="result-details">
-          <summary>Detailed breakdown and progress</summary>
-          <div className="metrics">
-            <Metric label="Raw WPM" value={record.metrics.rawWpm} />
-            <Metric label="Net WPM" value={record.metrics.netWpm} />
-            <Metric label="Characters" value={record.metrics.totalKeystrokes} />
-            <Metric label="CPM" value={record.metrics.charactersPerMinute} />
-            <Metric label="Correct Chars" value={record.metrics.correctCharacters} />
-            <Metric label="Incorrect Chars" value={record.metrics.incorrectCharacters} />
-            <Metric label="Personal Best" value={`${previousBest || record.metrics.wpm} WPM`} />
-            <Metric label="Change" value={previousDelta === null ? "First try" : `${previousDelta >= 0 ? "+" : ""}${previousDelta} WPM`} />
-            <Metric label="Duration" value={formatTime(record.metrics.elapsedMs)} />
-            <Metric label="Active Time" value={formatTime(record.metrics.activeMs)} />
-          </div>
-          {(record.label.includes("KPH") || record.label.includes("10 Key") || record.label.includes("Numeric")) && <div className="metrics"><Metric label="KPM" value={calculateKpm(record.metrics.totalKeystrokes, record.metrics.elapsedMs)} /><Metric label="KPH" value={calculateKph(record.metrics.totalKeystrokes, record.metrics.elapsedMs)} /></div>}
-          <Sparkline values={comparable.slice(-12).map((item) => item.metrics.wpm).concat(record.metrics.wpm)} />
-          {bestDelta !== null && bestDelta < 0 && <p className="hint">{Math.abs(bestDelta)} WPM below your personal best for this test.</p>}
-        </details>
-        {record.weakKeys.length > 0 && (
-          <section className="weak-key-summary" aria-labelledby="weak-key-heading">
-            <div>
-              <p className="eyebrow">Target your next practice</p>
-              <h3 id="weak-key-heading">Weak-key snapshot</h3>
-              <p>Your highest-error keys from this session are highlighted below. Practice these before your next timed test.</p>
-            </div>
-            <div className="weak-key-chips" aria-label="Keys to practice">
-              {record.weakKeys.slice(0, 8).map((item) => (
-                <span key={item.key}><kbd>{item.key === " " ? "Space" : item.key}</kbd><small>{round(item.errorRate)}% errors</small></span>
-              ))}
-            </div>
-            <WeakKeyHeatmap weakKeys={record.weakKeys} />
-          </section>
-        )}
-        <nav className="result-next" aria-label="Next steps"><a href="/progress/">View Progress</a><a href="/typing-practice/">Explore practice</a></nav>
-      </div>
-    </div>
-  );
-}
-
 function InternalAction({ href, children }: { href: string; children: React.ReactNode }) {
   return <a className="button" href={href}>{children}</a>;
 }
@@ -853,13 +774,16 @@ async function shareResult(record: SessionRecord) {
   const result = certificateForSession(record) ?? speedCertificateResult(record);
   const challenge = resultChallenge(result);
   try {
-    trackEvent("share_result", { testType: record.type, wpmRange: metricRange(record.metrics.wpm), accuracyRange: metricRange(record.metrics.accuracy) });
-    if (navigator.share) {
-      await navigator.share(challenge);
-      return;
+    if (navigator.share) await navigator.share(challenge);
+    else {
+      await navigator.clipboard.writeText(`${challenge.text}\n${challenge.url}`);
+      alert("Challenge link copied. Share it with a friend!");
     }
-    await navigator.clipboard.writeText(`${challenge.text}\n${challenge.url}`);
-    alert("Challenge link copied. Share it with a friend!");
+    trackEvent("share_result", {
+      testType: record.type,
+      wpmRange: metricRange(record.metrics.wpm),
+      accuracyRange: metricRange(record.metrics.accuracy)
+    });
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") return;
     prompt("Copy your challenge:", `${challenge.text}\n${challenge.url}`);

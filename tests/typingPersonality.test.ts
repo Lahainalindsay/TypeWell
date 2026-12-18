@@ -54,7 +54,7 @@ describe("typing personalities",()=>{
  it("restricts the personality card to the dedicated test",()=>{
  const app=readFileSync("src/App.tsx","utf8");
  expect(app).toContain('path.replace(/\\/$/, "") === "/typing-personality-test"');
- expect(app).toContain('{personalityTest && <PersonalityCard');
+ expect(readFileSync('src/features/results/PerformanceReport.tsx', 'utf8')).toContain('{personalityTest && <PersonalityCard');
  });
  it("keeps the supplied article text unchanged",()=>{
  const original=readFileSync("tests/fixtures/typing-personality-article.txt","utf8").trim();

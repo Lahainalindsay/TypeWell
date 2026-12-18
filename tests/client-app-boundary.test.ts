@@ -50,7 +50,7 @@ describe("client app hydration boundary", () => {
     const layout = readFileSync(resolve("app/layout.tsx"), "utf8");
     const styles = readFileSync(resolve("src/redesign.css"), "utf8");
 
-    expect(app).toContain('aria-label="Exit results and return to the typing test"');
+    expect(readFileSync(resolve("src/features/results/PerformanceReport.tsx"), "utf8")).toContain('aria-label="Exit results and return to the typing test"');
     expect(shell).toContain('className="site-mobile-toggle"');
     expect(navigationGroups.map(group => group.label)).toContain("For Work");
     expect(footerColumns.some(([, ...links]) => links.some(link => link === articlesLink))).toBe(true);

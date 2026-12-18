@@ -31,11 +31,17 @@
   }
   function overlay(inner, cls = "") {
     closeModal();
-    const el = document.createElement("div");
+    const aboveReport = Boolean(document.querySelector("dialog[open] [data-certificate-actions]"));
+    const el = document.createElement(aboveReport ? "dialog" : "div");
     el.id = "tw-cert-modal";
     el.className = `tw-cert-overlay ${cls}`;
     el.innerHTML = `<div class="tw-cert-shell">${inner}</div>`;
     document.body.appendChild(el);
+    if (aboveReport && typeof el.showModal === "function") {
+      el.setAttribute("aria-label", cls === "tw-name-step" ? "Create your certificate" : "Your test certificate");
+      el.showModal();
+      el.addEventListener("cancel", event => { event.preventDefault(); closeModal(); });
+    }
     el.addEventListener("click", e => { if (e.target === el) closeModal(); });
     return el;
   }
@@ -97,6 +103,7 @@
     const blob = new Blob([certificateSvg(state.name, state.record)], { type: "image/svg+xml;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = `WPMTest-Certificate-${state.name.replace(/[^a-z0-9]+/gi, "-")}.svg`; a.click();
+    window.dispatchEvent(new Event("wpmtest:certificate-download"));
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   function certificateSvg(name, r) {
@@ -163,8 +170,8 @@
     }
   }
   function enhance() {
-    document.querySelectorAll(".result-card").forEach(card => {
-      const actions = card.querySelector(".actions");
+    document.querySelectorAll("[data-certificate-result], .result-card").forEach(card => {
+      const actions = card.querySelector("[data-certificate-actions], .actions");
       if (!actions) return;
       const result = parseResult(card);
       const existing = actions.querySelector(".tw-get-cert");

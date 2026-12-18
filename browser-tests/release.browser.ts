@@ -1,0 +1,199 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const capture = (page: Page) => page.getByRole("textbox", { name: "Typing input area", exact: false }).first();
+
+async function typePassage(page: Page, errors = 0) {
+  const field = capture(page);
+  await field.click();
+  await expect(field).toBeFocused();
+  for (let index = 0; index < 22; index += 1) {
+    const expected = await page.locator(".typing-text .current").first().textContent();
+    await field.press(index < errors ? "~" : expected === "\u00a0" || expected === " " ? "Space" : expected!);
+    await page.clock.runFor(130);
+  }
+}
+
+async function lastSession(page: Page) {
+  return page.evaluate(() => JSON.parse(localStorage.getItem("wpmtest.progress.v1")!).sessions.at(-1));
+}
+
+for (const minutes of [1, 3, 5, 10]) {
+  test(`standard ${minutes}-minute timer, scoring and focus`, async ({ page }) => {
+    await page.goto("/");
+    await page.clock.install();
+    await page.getByRole("button", { name: `${minutes} min`, exact: true }).click();
+    await typePassage(page, 2);
+    await page.clock.fastForward(minutes * 60_000);
+    const report = page.getByRole("dialog", { name: "Your typing results" });
+    await expect(report).toBeVisible();
+    const result = await lastSession(page);
+    expect(result.metrics).toMatchObject({
+      elapsedMs: minutes * 60_000,
+      correctCharacters: 20,
+      incorrectCharacters: 2,
+      totalKeystrokes: 22,
+      accuracy: 90.9,
+      wpm: Math.round(40 / minutes) / 10,
+    });
+    expect(result.metrics.consistency).toBeGreaterThan(0);
+    await expect(report.getByText("Correct-input pace during this test")).toBeVisible();
+    await expect(report.getByText("Accuracy during this test")).toBeVisible();
+    expect(await report.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(report).toHaveCount(0);
+    await expect(capture(page)).toBeFocused();
+  });
+}
+
+test("pauses off-tab, compares matched runs and connects to the recorded keys", async ({ page }) => {
+  await page.goto("/");
+  await page.clock.install();
+  await typePassage(page, 2);
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(page.getByRole("status").filter({ hasText: "Test paused" })).toBeVisible();
+  await page.clock.fastForward(90_000);
+  await expect(page.getByRole("dialog", { name: "Your typing results" })).toHaveCount(0);
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: false });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.clock.fastForward(60_000);
+  await page.getByRole("button", { name: "Retake test", exact: true }).click();
+  await typePassage(page, 1);
+  await page.clock.fastForward(60_000);
+  const report = page.getByRole("dialog", { name: "Your typing results" });
+  await expect(report.getByText("Previous comparable test")).toBeVisible();
+  await expect(report.getByText("Accuracy progression", { exact: true })).toBeVisible();
+  await report.getByRole("link", { name: "Practice my missed keys" }).click();
+  await expect(page).toHaveURL(/\/practice\/weak-keys\/#keys=/);
+  const keys = await page.evaluate(() => JSON.parse(new URLSearchParams(location.hash.slice(1)).get("keys")!));
+  await expect(page.locator(".typing-text").first()).toContainText(keys[0].repeat(3));
+});
+
+test("opens and downloads a certificate from the actual completed result", async ({ page }) => {
+  await page.goto("/");
+  await page.clock.install();
+  await typePassage(page);
+  await page.clock.fastForward(60_000);
+  await page.getByRole("button", { name: /Get Your Test Certificate/ }).click();
+  await page.getByRole("textbox", { name: "Your Name" }).fill("Browser Test");
+  await page.getByRole("button", { name: /Generate My Certificate/ }).click();
+  await expect(page.locator("#tw-certificate")).toContainText("100%");
+  await expect(page.getByRole("button", { name: "Download", exact: true })).toBeVisible();
+  const file = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download", exact: true }).click();
+  expect((await file).suggestedFilename()).toBe("WPMTest-Certificate-Browser-Test.svg");
+});
+
+test("Journal preserves the approved story link and accessible filters", async ({ page }) => {
+  await page.goto("/blog/");
+  await expect(page.getByText("Stay curious. Keep growing.")).toBeVisible();
+  await expect(page.getByText(/Discover the inspiration behind our Language Revival Series/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Read the story behind our series" })).toHaveAttribute("href",
+    "https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site/");
+  await page.getByText("Keyboard Technology", { exact: true }).last().click();
+  await expect(page.getByRole("status").filter({ hasText: /^4 articles$/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});
+
+test("starts both games, pauses Word Tide and completes a Word Rush sprint", async ({ page }) => {
+  await page.goto("/typing-games/");
+  await page.clock.install();
+  await page.getByRole("button", { name: "Start game", exact: true }).click();
+  const tideInput = page.getByRole("textbox", { name: "Type a Word Tide word" });
+  await expect(tideInput).toBeFocused();
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Resume run", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /Word Rush/ }).click();
+  await page.getByRole("button", { name: "Start sprint", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Type the Word Rush word" })).toBeFocused();
+  await page.clock.runFor(21_000);
+  await expect(page.getByRole("button", { name: "Race again", exact: true })).toBeVisible();
+});
+
+test("loads a real recording and scores a transcription", async ({ page }) => {
+  await page.goto("/transcription-typing-practice/");
+  await expect.poll(() => page.locator("audio").evaluate((audio: HTMLAudioElement) => audio.readyState)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Replay from start" }).click();
+  await expect(page.getByText(/Play starts: 1/)).toBeVisible();
+  await page.getByRole("textbox", { name: "Type what you hear" }).fill("A sample transcription.");
+  await page.getByRole("button", { name: "Submit transcript" }).click();
+  await expect(page.getByRole("heading", { name: "Transcript result" })).toBeVisible();
+});
+
+test("checks visible navigation, theme persistence, rhythm and progress", async ({ page }) => {
+  await page.goto("/settings/");
+  const theme = page.getByRole("combobox", { name: "Color theme" });
+  await theme.selectOption("dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.goto("/rhythm/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Start Timing", exact: true }).first().click();
+  const rhythm = page.getByRole("textbox", { name: /Rhythm typing input/ });
+  await expect(rhythm).toBeFocused();
+  await rhythm.press("f");
+  await expect(page.getByText("Rhythm Accuracy", { exact: true })).toBeVisible();
+  await page.goto("/progress/");
+  await expect(page.getByRole("heading", { name: "Compare similar tests" })).toBeVisible();
+  await page.goto("/language-revival/");
+  await expect(page.getByRole("main").locator("a[href*='/typing-test/']").first()).toBeAttached();
+  await page.goto("/privacy/");
+  await page.getByRole("button", { name: /Cookie Settings/ }).click();
+  await expect(page.getByText(/Optional advertising is not enabled/)).toBeVisible();
+});
+
+test("scores browser text input, punctuation and numbers", async ({ page }) => {
+  await page.goto("/typing-test-with-punctuation/");
+  await page.clock.install();
+  const field = capture(page);
+  await field.click();
+  for (const value of ["é", "ʻ", "!", "श", "3"]) {
+    await page.keyboard.insertText(value);
+    await page.clock.runFor(130);
+  }
+  await page.clock.fastForward(60_500);
+  await expect(page.getByRole("dialog", { name: "Your typing results" })).toBeVisible();
+  const result = await lastSession(page);
+  expect(result.metrics.totalKeystrokes).toBe(5);
+  expect(result.comparison.input).toBe("On-screen / text input");
+  await page.goto("/typing-test-with-numbers/");
+  await page.clock.install();
+  await typePassage(page);
+  await page.clock.fastForward(60_500);
+  await expect(page.getByRole("dialog", { name: "Your typing results" })).toBeVisible();
+  const numbers = await lastSession(page);
+  expect(numbers.metrics.correctCharacters).toBe(22);
+  expect(numbers.metrics.accuracy).toBe(100);
+});
+
+test("completes a structured assessment and a numeric keypad test", async ({ page }) => {
+  await page.goto("/data-entry-typing-test/");
+  const field = page.getByRole("textbox", { name: "Type the highlighted value" });
+  for (let index = 0; index < 24; index += 1) {
+    const expected = await page.locator(".data-field.active strong").textContent();
+    await field.fill(index === 0 ? "example error" : expected!);
+    await field.press("Enter");
+  }
+  await expect(page.getByRole("heading", { name: "Data entry test result" })).toBeVisible();
+  await expect(page.locator(".data-entry-report")).toContainText("23/24");
+
+  await page.goto("/10-key-typing-test/");
+  await page.clock.install();
+  const numeric = page.getByRole("textbox", { name: "Numeric keypad typing input" });
+  await numeric.click();
+  await numeric.pressSequentially("12345");
+  await page.clock.fastForward(61_000);
+  await expect(page.locator(".inline-result")).toContainText("KPH");
+});
+
+test("preselected practice accepts accented and non-Latin target characters", async ({ page }) => {
+  const encoded = encodeURIComponent(JSON.stringify(["é", "ش"]));
+  await page.goto(`/practice/weak-keys/#keys=${encoded}`);
+  await expect(page.locator(".typing-text").first()).toContainText("ééé ششش");
+  await capture(page).click();
+  for (const character of ["e\u0301", "é", "é", " ", "ش", "ش", "ش"]) await page.keyboard.insertText(character);
+  await expect(page.locator(".typing-text .correct")).toHaveCount(7);
+});

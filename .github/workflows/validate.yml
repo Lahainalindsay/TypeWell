@@ -37,3 +37,8 @@ jobs:
 
       - name: Validate repository, run tests and build static site
         run: npm run build
+      - name: Install Chromium for browser regression tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Test desktop and mobile Chromium against the static export
+        run: npm run test:browser

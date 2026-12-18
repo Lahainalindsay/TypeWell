@@ -135,8 +135,8 @@ export default function BlogPage() {
             <div className={styles.featureCopy}>
               <h3>Living Languages</h3>
               <p className={styles.dek}>Preserving ancestral voices in the digital age.</p>
-              <p>Discover the inspiration behind your Language Revival Series, a project exploring the histories of languages that have endured suppression, celebrating the communities working to revive them, and creating opportunities for these languages to thrive in an increasingly digital world.</p>
-              <a className={styles.primaryLink} href={languageSeriesUrl}>Explore the Language Revival Series <span aria-hidden="true">↗</span></a>
+              <p>Discover the inspiration behind our Language Revival Series, a project exploring the histories of languages that have endured suppression, celebrating the communities working to revive them, and creating opportunities for these languages to thrive in an increasingly digital world.</p>
+              <a className={styles.primaryLink} href={languageSeriesUrl}>Read the story behind our series <span aria-hidden="true">↗</span></a>
             </div>
           </article>
         </section>
