@@ -48,7 +48,6 @@ function ThemeToggle() {
 
 export function SiteHeader() {
   const path = usePathname();
-  const isHome = path === "/";
   const isCurrent = (href: string) => path === href || path === href.slice(0, -1);
   const header = useRef<HTMLElement>(null);
   const mobileToggle = useRef<HTMLButtonElement>(null);
@@ -78,7 +77,7 @@ export function SiteHeader() {
       <a className="site-brand" href="/" aria-label="WPMTest home">WPMTEST<span>.</span></a>
       <button type="button" className="site-mobile-toggle" ref={mobileToggle} aria-controls="site-navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen((open) => !open)}>Menu <span aria-hidden="true">☰</span></button>
         <nav id="site-navigation" className="site-navigation" data-open={mobileOpen} aria-label="Primary navigation">
-          {!isHome && <a className="site-start-test site-start-test-mobile" href={startTestLink}>Start Test</a>}
+          <a className="site-start-test site-start-test-mobile" href={startTestLink}>Start Test</a>
           {navigationGroups.map((group) => <details className="site-menu" key={group.label} onToggle={(event) => {
             if (!event.currentTarget.open) return;
             header.current?.querySelectorAll(".site-menu[open]").forEach((item) => { if (item !== event.currentTarget) item.removeAttribute("open"); });
@@ -97,7 +96,7 @@ export function SiteHeader() {
           )}
         </nav>
         <div className="site-header-actions">
-          {!isHome && <a className="site-start-test site-start-test-desktop" href={startTestLink}>Start Test</a>}
+          <a className="site-start-test site-start-test-desktop" href={startTestLink}>Start Test</a>
           <ThemeToggle />
         </div>
     </div>

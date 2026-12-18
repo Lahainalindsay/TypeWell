@@ -77,7 +77,7 @@ it.each(["/", "/mobile-typing-test/", "/typing-personality-test/"])(
       expect(options.tagName).toBe("DIV");
       expect(options.querySelectorAll("button")).toHaveLength(4);
       expect(options.querySelector("select")).not.toBeNull();
-      expect(passage.compareDocumentPosition(options) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(options.compareDocumentPosition(passage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(host.querySelectorAll("#living-languages li a")).toHaveLength(10);
     }
   },

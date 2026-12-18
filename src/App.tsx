@@ -132,7 +132,7 @@ function HomeTest({ progress, setProgress, record, setFocus, path, go }: SharedP
   useEffect(() => setDuration(challengeDurationFromPath(path)), [path]);
   const [passageType, setPassageType] = useState<"Sentences" | "Fun Facts" | "Tiny Dramas">("Sentences");
   const passage = useMemo(() => buildInitialPracticeText(passageType, Math.max(120, Math.round(duration * 1.8))), [duration, passageType]);
-  const durationLabels: Record<number, string> = { 60: "1 Minute", 180: "3 Minutes", 300: "5 Minutes", 600: "10 Minutes" };
+  const durationLabels: Record<number, string> = { 60: "1 min", 180: "3 min", 300: "5 min", 600: "10 min" };
   function chooseDuration(seconds: number) {
     setDuration(seconds);
     trackEvent("test_duration_selected", { testType: "home", duration: seconds });
@@ -154,7 +154,7 @@ function HomeTest({ progress, setProgress, record, setFocus, path, go }: SharedP
     </label>
   </div>;
 
-  return <section className="home-test" id="start-typing-test" tabIndex={-1}>
+  return <section className="home-test" id="start-typing-test" tabIndex={-1} aria-label="Typing test">
     <Trainer title={`${duration / 60} Minute Typing Test`} heading="h2"
       subtitle="Standard 5-character word scoring with local results and no signup."
       comparisonCategory={passageType} target={passage} keyboardToggle options={options}
@@ -595,7 +595,17 @@ function Trainer(props: {
   const header = (
     <div className="trainer-head">
       <div>{props.heading === "h2" ? <h2>{props.title}</h2> : <h1>{props.title}</h1>}<p>{props.subtitle}</p></div>
-      <div className="actions"><button onClick={reset}><RotateCcw size={18} />Restart</button><button onClick={() => props.setFocus(true)}><Zap size={18} />Focus Mode</button></div>
+      <div className="actions">
+        <button onClick={reset}><RotateCcw size={18} />Restart</button>
+        <button className={props.options ? "enter-home-focus" : undefined} onClick={() => {
+          props.setFocus(true);
+          if (props.options) focusInput();
+        }}><Zap size={18} />Focus Mode</button>
+        {props.options && <button className="exit-home-focus" onClick={() => {
+          props.setFocus(false);
+          focusInput();
+        }}>Exit Focus Mode</button>}
+      </div>
     </div>
   );
   const liveMetrics = props.progress.settings.showLiveMetrics && (
@@ -609,7 +619,8 @@ function Trainer(props: {
         {!props.options && header}
         {props.seoCopy}
         {props.keys && <div className="key-strip">{props.keys.map((key) => <span key={key}>{key}</span>)}<small>Target {props.targetWpm} WPM · {props.targetAccuracy}% accuracy</small></div>}
-        {!props.options && liveMetrics}
+        {props.options}
+        {liveMetrics}
         <div className="typing-surface"><TypingText target={activeTarget} statuses={session.statuses} index={session.typed.length} fontSize={props.progress.settings.fontSize} lineHeight={props.progress.settings.lineHeight} onFocusInput={focusInput} />
         <textarea
           ref={inputRef}
@@ -629,7 +640,7 @@ function Trainer(props: {
         />
         </div>
         <p className="start-hint" id="typing-passage-hint">Tap the passage to type. The timer starts with your first keystroke. Accuracy counts correct character inputs, including the cost of corrections.</p>
-        {props.options && <>{liveMetrics}{props.options}{header}</>}
+        {props.options && header}
         {pausedAt && <p className="pause-notice" role="status">Test paused while this tab was inactive. Return to continue.</p>}
         {props.keyboardToggle && <button type="button" className="keyboard-toggle" aria-expanded={showKeyboard} aria-controls="home-keyboard-guide" onClick={() => props.setProgress(old => ({
           ...old, settings: { ...old.settings, homeShowKeyboard: !showKeyboard }

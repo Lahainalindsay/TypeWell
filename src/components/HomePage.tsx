@@ -7,6 +7,12 @@ import { TypingPreviews } from "./TypingPreviews";
 import { typingStudies } from "./TypingBenchmarks";
 
 
+const pathways = [
+  { href: "/typing-practice/", title: "Practice", action: "Start practicing", image: "/images/typing-editorial-desk-600.webp" },
+  { href: "/professionals/", title: "For Work", action: "View all professional tests", image: "/images/journal/career-development.webp" },
+  { href: "/typing-games/", title: "Typing Games", action: "Play typing games", image: "/images/word-tide-cover.webp" },
+];
+
 export function HomePage({ test }: { test: React.ReactNode }) {
   const popular = [
     ["/1-minute-typing-test/", "1 Minute Test"], ["/3-minute-typing-test/", "3 Minute Test"],
@@ -14,35 +20,53 @@ export function HomePage({ test }: { test: React.ReactNode }) {
     ["/10-key-typing-test/", "10-Key Test"], ["/typing-test-with-numbers/", "Numbers Test"]
   ];
   return <div className="home tw-wpm-test-home">
-    <section className="hero"><div className="hero-copy">
-      <h1>Free Typing Test</h1>
-    </div></section>
-    {test}
+    <div className="home-masthead">
+      <header className="hero"><div className="hero-copy">
+        <h1>Free Typing Test</h1>
+        <p>Measure your speed and accuracy in minutes.</p>
+      </div></header>
+      {test}
+    </div>
     <section className="home-living-languages" id="living-languages" aria-labelledby="living-languages-heading">
-      <h2 id="living-languages-heading">{languageRevivalTitle}</h2>
-      <p className="living-languages-tagline">Every language has a story worth telling and a future worth protecting.</p>
-      <p>Exploring the stories of languages that survived suppression, the communities bringing them back, and the next generation carrying them forward.</p>
-      <div className="living-languages-actions">
-        <a className="button pathway-primary" href="/language-revival/#language-heading">Explore Languages <span aria-hidden="true">→</span></a>
-        <a href={`${revivalStoriesOrigin}/#why`}>How this started</a>
+      <div className="living-languages-feature">
+        <picture>
+          <source media="(max-width: 600px)" srcSet="/images/journal/living-languages-640.webp" />
+          <img src="/images/journal/living-languages-1200.webp" alt="A Hawaiian elder shares a story with three girls beneath a banyan tree" width="1200" height="675" loading="lazy" decoding="async" />
+        </picture>
+        <div className="living-languages-copy">
+          <p className="living-languages-kicker">Preserving language in the digital age</p>
+          <h2 id="living-languages-heading">{languageRevivalTitle}</h2>
+          <p className="living-languages-tagline">Every language has a story worth telling and a future worth protecting.</p>
+          <p>Exploring the stories of languages that survived suppression, the communities bringing them back, and the next generation carrying them forward.</p>
+          <div className="living-languages-actions">
+            <a className="button pathway-primary" href="/language-revival/#language-heading">Explore Languages <span aria-hidden="true">→</span></a>
+            <a href={`${revivalStoriesOrigin}/#why`}>How this started</a>
+          </div>
+        </div>
       </div>
-      <p>Explore ten languages, read their histories, learn how to set up your keyboard, and practice typing.</p>
-      <ul aria-label="Language Revival Series guides">
-        {languagePathways.map(({ id, name }) => <li key={id}><a href={`/language-revival/${id}/`}>{name}<span aria-hidden="true">→</span></a></li>)}
-      </ul>
+      <details className="home-revival-guides">
+        <summary>Browse all ten language guides</summary>
+        <p>Explore ten languages, read their histories, learn how to set up your keyboard, and practice typing.</p>
+        <ul aria-label="Language Revival Series guides">
+          {languagePathways.map(({ id, name }) => <li key={id}><a href={`/language-revival/${id}/`}>{name}<span aria-hidden="true">→</span></a></li>)}
+        </ul>
+      </details>
+    </section>
+    <section className="home-pathways" aria-labelledby="pathways-heading">
+      <h2 id="pathways-heading">What would you like to do next?</h2>
+      <div className="home-pathway-grid home-featured-pathways">
+        {pathways.map(({ href, title, action, image }) => (
+          <a href={href} key={href}>
+            <img src={image} alt="" width="600" height="338" loading="lazy" decoding="async" />
+            <div><h3>{title}</h3><strong>{action} <span aria-hidden="true">→</span></strong></div>
+          </a>
+        ))}
+      </div>
     </section>
     <BrowserLanguageSuggestion />
     <section className="home-language-tests" aria-labelledby="language-tests-heading">
       <h2 id="language-tests-heading">Typing tests by language</h2>
       <ul>{typingLanguageLinks.map(([href, label]) => <li key={href}><a href={href}>{label}</a></li>)}</ul>
-    </section>
-    <section className="home-pathways" aria-labelledby="pathways-heading">
-      <h2 id="pathways-heading">Choose your path</h2>
-      <div className="home-pathway-grid">
-        <a href="#popular-heading"><h3>Test Your Speed</h3><p>Explore timed tests and specialized formats.</p><strong>View popular tests →</strong></a>
-        <a href="/professionals/"><h3>Professional Skills</h3><p>Practice workplace typing, data entry, numbers, 10-key and employment assessments.</p><strong>View all professional tests</strong></a>
-        <a href="/typing-practice/"><h3>Improve Your Typing</h3><p>Build accuracy, rhythm, technique and weak-key control.</p><strong>Start Practicing →</strong></a>
-      </div>
     </section>
     <section className="home-popular" aria-labelledby="popular-heading"><div className="home-section-heading"><h2 id="popular-heading">Popular tests</h2><a href="/10-minute-typing-test/">10-minute test →</a></div><div className="home-popular-grid">{popular.map(([href, label]) => <a href={href} key={href}>{label}<span aria-hidden="true">→</span></a>)}</div></section>
     <section className="home-guide" aria-labelledby="guide-heading"><h2 id="guide-heading">Understanding your typing speed</h2>
@@ -75,12 +99,6 @@ export function HomePage({ test }: { test: React.ReactNode }) {
         <a href="/blog/"><h3>Read the latest articles</h3><p>Find typing guides, comparisons, and workplace practice tips.</p></a>
       </div>
     </section>
-    <section className="home-professional" aria-labelledby="professional-heading"><div>
-      <p className="eyebrow">For work and job preparation</p><h2 id="professional-heading">Typing skills that translate to the workplace.</h2>
-      <p>Practice alphanumeric records, names and addresses, invoices and orders, currency and dates, and numeric keypad entry. Measure WPM for prose and KPM or KPH for numeric work.</p>
-      <a className="button" href="/professionals/">View all professional tests</a>
-    </div></section>
-    <section className="home-learning" aria-labelledby="learning-heading"><div><p className="eyebrow">Build the habit</p><h2 id="learning-heading">Improve one skill at a time.</h2><p>Use guided lessons, focused practice, weak-key drills and rhythm training to build accuracy before speed.</p></div><a className="button" href="/typing-practice/">Start Practicing →</a></section>
   </div>;
 }
 
