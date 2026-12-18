@@ -43,8 +43,9 @@ describe("game controls", () => {
     expect(host.querySelector("input")!.readOnly).toBe(true);
     click("Start sprint");
     expect(document.activeElement).toBe(host.querySelector("input"));
-    input("light ");
-    expect(host.textContent).toContain("50");
+    const word = host.querySelector("[class*=rushWord]")!.getAttribute("aria-label")!;
+    input(word + " ");
+    expect(host.textContent).toContain(String(word.length * 10));
     act(() => root.render(<WordRush onRecord={record} active={false} />));
     act(() => vi.advanceTimersByTime(30000));
     expect(record).not.toHaveBeenCalled();
@@ -54,7 +55,7 @@ describe("game controls", () => {
     expect(record).toHaveBeenCalledTimes(1);
     expect(record.mock.calls[0][0].metrics.elapsedMs).toBe(20000);
     expect(record.mock.calls[0][0].label).toBe("Word Rush");
-    expect(localStorage.getItem("wpmtest:word-rush-best")).toBe("50");
+    expect(localStorage.getItem("wpmtest:word-rush-best")).toBe(String(word.length * 10));
     expect(host.textContent).toContain("Your best sprint");
     click("Race again");
     expect(host.querySelector("input")!.value).toBe("");

@@ -5,11 +5,12 @@ import { analyzeWeakCombinations, analyzeWeakKeys } from "../../engine/weakKeys"
 import type { SessionRecord } from "../../storage/progress";
 import { flushSync } from "react-dom";
 import { safeGet, safeSet } from "../../storage/safeStorage";
-import { initialRush, rushDeck, rushDuration, rushInput, wordRushReducer } from "./wordRushGame";
+import { initialRush, rushCollections, type RushCollection, rushDeck, rushDuration, rushInput, wordRushReducer } from "./wordRushGame";
 import styles from "./WordTide.module.css";
 
 export function WordRush({ onRecord, active = true }: { onRecord: (record: SessionRecord) => void; active?: boolean }) {
   const [game, dispatch] = useReducer(wordRushReducer, initialRush);
+  const [collection, setCollection] = useState<RushCollection>("everyday");
   const [best, setBest] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const recorded = useRef(false);
@@ -25,9 +26,9 @@ export function WordRush({ onRecord, active = true }: { onRecord: (record: Sessi
   const metrics = calculateMetrics(game.session, game.elapsed);
 
   useEffect(() => {
-    const saved = Number(safeGet("wpmtest:word-rush-best"));
-    if (Number.isSafeInteger(saved) && saved > 0) setBest(saved);
-  }, []);
+    const saved = Number(safeGet(collection === "everyday" ? "wpmtest:word-rush-best" : "wpmtest:word-rush-best:" + collection));
+    setBest(Number.isSafeInteger(saved) && saved > 0 ? saved : 0);
+  }, [collection]);
 
   useEffect(() => {
     if (!playing) return;
@@ -46,9 +47,9 @@ export function WordRush({ onRecord, active = true }: { onRecord: (record: Sessi
     if (game.status !== "over" || recorded.current) return;
     recorded.current = true;
     trackEvent("game_completed", { game: "Word Rush", duration: 20 });
-    const stored = Number(safeGet("wpmtest:word-rush-best")) || 0;
+    const stored = Number(safeGet(collection === "everyday" ? "wpmtest:word-rush-best" : "wpmtest:word-rush-best:" + collection)) || 0;
     const high = Math.max(stored, game.score);
-    safeSet("wpmtest:word-rush-best", String(high));
+    safeSet(collection === "everyday" ? "wpmtest:word-rush-best" : "wpmtest:word-rush-best:" + collection, String(high));
     setBest(high);
     callback.current({
       id: crypto.randomUUID(), date: new Date().toISOString(), type: "practice", label: "Word Rush",
@@ -56,7 +57,7 @@ export function WordRush({ onRecord, active = true }: { onRecord: (record: Sessi
       weakKeys: analyzeWeakKeys(game.session.keystrokes),
       weakCombinations: analyzeWeakCombinations(game.session.target, game.session.keystrokes),
       strokes: game.session.keystrokes,
-      comparison: { duration: "20", category: "Word Rush", language: "English", input: "Unknown", corrections: "Allowed" },
+      comparison: { duration: "20", category: "Word Rush · " + rushCollections[collection].label, language: "English", input: "Unknown", corrections: "Allowed" },
     });
   }, [game]);
 
@@ -70,7 +71,7 @@ export function WordRush({ onRecord, active = true }: { onRecord: (record: Sessi
       else {
         recorded.current = false;
         trackEvent("game_started", { game: "Word Rush" });
-        dispatch({ type: "start", target: rushDeck() });
+        dispatch({ type: "start", target: rushDeck(collection) });
       }
     });
     clock.current = performance.now();
@@ -82,6 +83,9 @@ export function WordRush({ onRecord, active = true }: { onRecord: (record: Sessi
       <div><p className={styles.kicker}>THE 20-SECOND SPRINT</p><h2 id="word-rush-title">Word Rush</h2></div>
       <p id="rush-rules">Type the highlighted word, then Space. Every five clean words raises your multiplier, up to ×4. Fix errors before moving on.</p>
     </header>
+    <div className={styles.difficulties} role="group" aria-label="Word Rush collection">
+      {(Object.keys(rushCollections) as RushCollection[]).map(key => <button type="button" key={key} disabled={game.status === "playing" || game.status === "paused"} aria-pressed={collection === key} onClick={() => setCollection(key)}>{rushCollections[key].label}</button>)}
+    </div>
     <dl className={styles.stats}>
       <div><dt>Score</dt><dd>{game.score.toLocaleString()}</dd></div>
       <div><dt>Best</dt><dd>{best.toLocaleString()}</dd></div>
@@ -91,6 +95,10 @@ export function WordRush({ onRecord, active = true }: { onRecord: (record: Sessi
     </dl>
     <div className={styles.timeTrack} role="progressbar" aria-label="Sprint time remaining" aria-valuemin={0} aria-valuemax={20} aria-valuenow={Math.ceil((rushDuration - game.elapsed) / 1000)}>
       <div style={{ width: ((rushDuration - game.elapsed) / rushDuration * 100) + "%" }}/>
+    </div>
+    <div className={styles.comboTrack} aria-label="Combo progress">
+      <span>{game.streak >= 15 ? "Maximum multiplier · keep your streak" : String(5 - game.streak % 5) + " clean words to your next multiplier"}</span>
+      <progress max={5} value={game.streak >= 15 ? 5 : game.streak % 5} />
     </div>
     <div className={styles.rushStage} onClick={() => playing && input.current?.focus({ preventScroll: true })}>
       <p className={styles.kicker}>{game.status === "ready" ? "FIND YOUR FLOW" : game.status === "over" ? "SPRINT COMPLETE" : game.status === "paused" ? "TAKE A BREATH" : "TYPE THIS WORD"}</p>
@@ -122,6 +130,7 @@ export function WordRush({ onRecord, active = true }: { onRecord: (record: Sessi
         }}
       />
     </div>
+    {game.status === "over" && <nav className={styles.resultLinks} aria-label="Continue after Word Rush"><a href="/practice/weak-keys/">Practice missed keys →</a><a href="/progress/">View practice history →</a></nav>}
     <details className={styles.howTo}><summary>How scoring works</summary>
       <p>Each correct word earns ten points per letter, multiplied by your current combo. The fifth, tenth, and fifteenth consecutive clean word raise the multiplier. A submitted word with errors scores zero and resets the streak. Backspace lets you repair a word before Space, while mistakes stay in your keystroke accuracy.</p>
       <p>The clock starts when you select Start sprint. Pausing freezes time. WPM uses correct characters, including spaces, divided by five and the elapsed minutes. Compare sprint results with other sprints.</p>

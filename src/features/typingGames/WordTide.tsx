@@ -58,6 +58,7 @@ export function WordTide({ active = true }: { active?: boolean }) {
   useEffect(() => { if (status === "over") trackEvent("game_completed", { game: "Word Tide" }); }, [status]);
 
   const hasMatch = !game.input || game.active.some(word => word.text.startsWith(game.input));
+  const priority = [...game.active].sort((a, b) => distanceToShore(b, elapsed) - distanceToShore(a, elapsed))[0];
   const canChoose = status === "ready" || status === "over";
 
   return <section className={styles.game} aria-labelledby="word-tide-title">
@@ -76,6 +77,10 @@ export function WordTide({ active = true }: { active?: boolean }) {
       <div><dt>Streak</dt><dd>{streak}</dd></div>
       <div><dt>Lives</dt><dd aria-label={lives + " lives remaining"}><span aria-hidden="true">{"●".repeat(lives)}<span className={styles.lostLives}>{"○".repeat(3 - lives)}</span></span></dd></div>
     </dl>
+    <div className={styles.comboTrack}>
+      <span>Wave {waveAt(elapsed)} · {Math.ceil((18_000 - elapsed % 18_000) / 1000)}s to the next wave</span>
+      <progress max={18_000} value={elapsed % 18_000} aria-label="Wave progress" />
+    </div>
     <div className={styles.board} data-hit={game.feedback.startsWith("+")} onClick={() => playing && input.current?.focus({ preventScroll: true })}>
       <div className={styles.waterTexture} aria-hidden="true"/>
       <div className={styles.shore} aria-hidden="true">SHORE</div>
@@ -101,6 +106,7 @@ export function WordTide({ active = true }: { active?: boolean }) {
         <span>{status === "ready" ? "Choose a pace, then start your run." : status === "paused" ? "Resume when you’re ready. Escape pauses the game." : score.toLocaleString() + " points · " + game.cleared + " words · Best streak " + game.bestStreak}</span>
       </div>}
     </div>
+    {playing && priority && <div className={styles.targetGuide}>Type next <strong>{priority.text}</strong><span>{game.cleared} words cleared · {game.streak} in a row</span></div>}
     <div className={styles.controls}>
       <button type="button" onClick={handlePlayButton}>{playing ? "Pause" : status === "paused" ? "Resume run" : status === "over" ? "Try another tide" : "Start game"}</button>
       <input ref={input} type="text" aria-label="Type a Word Tide word" aria-describedby="word-tide-rules tide-feedback" aria-invalid={!hasMatch}
@@ -115,6 +121,13 @@ export function WordTide({ active = true }: { active?: boolean }) {
     <p className={styles.feedback} id="tide-feedback" role="status" key={game.feedbackId}>
       {!hasMatch ? "No word matches. Backspace to correct your aim." : game.feedback || "Tip: clear the word closest to shore first."}
     </p>
+    {(status === "paused" || status === "over") && <div className={styles.resultLinks}>
+      {status === "paused" && <button type="button" onClick={() => {
+        flushSync(() => dispatch({ type: "start", deck: shuffledWords(), difficulty }));
+        input.current?.focus({ preventScroll: true });
+      }}>Restart run</button>}
+      {status === "over" && <><span>Wave {waveAt(elapsed)} · {Math.floor(elapsed / 1000)} seconds survived</span><a href="/typing-practice/">Build accuracy →</a></>}
+    </div>}
     <details className={styles.howTo}><summary>How to play and improve your score</summary>
       <p>Watch all three lanes. A full matching word clears automatically, so you can immediately start another. The highlighted prefix shows which words your letters match. Correct an unmatched letter with Backspace.</p>
       <p>A clear starts at ten points. Every three words in your current streak adds five bonus points per clear, up to thirty points per word. Every eighteen seconds brings a faster wave. Missing a word costs one life and resets the streak. Best scores are stored separately for each difficulty on this device.</p>
