@@ -8,9 +8,9 @@ import { typingStudies } from "./TypingBenchmarks";
 
 
 const pathways = [
-  { href: "/typing-practice/", title: "Practice", action: "Start practicing", image: "/images/typing-editorial-desk-600.webp" },
+  { href: "/typing-practice/", title: "Practice", action: "Start practicing", image: "/images/home-practice.webp" },
   { href: "/professionals/", title: "For Work", action: "View all professional tests", image: "/images/journal/career-development.webp" },
-  { href: "/typing-games/", title: "Typing Games", action: "Play typing games", image: "/images/word-tide-cover.webp" },
+  { href: "/typing-games/", title: "Typing Games", action: "Play typing games", image: "/images/home-games.webp" },
 ];
 
 export function HomePage({ test }: { test: React.ReactNode }) {
