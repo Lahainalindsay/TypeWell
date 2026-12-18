@@ -595,6 +595,9 @@ function Trainer(props: {
   const header = (
     <div className="trainer-head">
       <div>{props.heading === "h2" ? <h2>{props.title}</h2> : <h1>{props.title}</h1>}<p>{props.subtitle}</p></div>
+      {props.keyboardToggle && <button type="button" className="keyboard-toggle" aria-expanded={showKeyboard} aria-controls="home-keyboard-guide" onClick={() => props.setProgress(old => ({
+          ...old, settings: { ...old.settings, homeShowKeyboard: !showKeyboard }
+        }))}>{showKeyboard ? "Hide keyboard guide" : "Show keyboard guide"}</button>}
       <div className="actions">
         <button onClick={reset}><RotateCcw size={18} />Restart</button>
         <button className={props.options ? "enter-home-focus" : undefined} onClick={() => {
@@ -621,7 +624,7 @@ function Trainer(props: {
         {props.keys && <div className="key-strip">{props.keys.map((key) => <span key={key}>{key}</span>)}<small>Target {props.targetWpm} WPM · {props.targetAccuracy}% accuracy</small></div>}
         {props.options}
         {liveMetrics}
-        <div className="typing-surface"><TypingText target={activeTarget} statuses={session.statuses} index={session.typed.length} fontSize={props.progress.settings.fontSize} lineHeight={props.progress.settings.lineHeight} onFocusInput={focusInput} />
+        <div className="typing-surface"><TypingText target={activeTarget} statuses={session.statuses} index={session.typed.length} fontSize={props.progress.settings.fontSize} lineHeight={props.progress.settings.lineHeight} wholeLines={Boolean(props.options)} onFocusInput={focusInput} />
         <textarea
           ref={inputRef}
           className="typing-capture-input"
@@ -642,9 +645,6 @@ function Trainer(props: {
         <p className="start-hint" id="typing-passage-hint">Tap the passage to type. The timer starts with your first keystroke. Accuracy counts correct character inputs, including the cost of corrections.</p>
         {props.options && header}
         {pausedAt && <p className="pause-notice" role="status">Test paused while this tab was inactive. Return to continue.</p>}
-        {props.keyboardToggle && <button type="button" className="keyboard-toggle" aria-expanded={showKeyboard} aria-controls="home-keyboard-guide" onClick={() => props.setProgress(old => ({
-          ...old, settings: { ...old.settings, homeShowKeyboard: !showKeyboard }
-        }))}>{showKeyboard ? "Hide keyboard guide" : "Show keyboard guide"}</button>}
         {props.keyboardToggle ? <div id="home-keyboard-guide" className="keyboard-guide" hidden={!showKeyboard}>{keyboard}</div> : keyboard}
         {props.footer}
         {finished && <ResultScreen personalityTest={props.personalityTest} record={finished} history={props.progress.sessions} reset={reset} onPractice={props.onPractice} />}
@@ -653,7 +653,7 @@ function Trainer(props: {
   );
 }
 
-const TypingText = React.memo(function TypingText({ target, statuses, index, fontSize, lineHeight, onFocusInput, onClickInput }: { target: string; statuses: string[]; index: number; fontSize: number; lineHeight: number; onFocusInput?: () => void; onClickInput?: () => void }) {
+const TypingText = React.memo(function TypingText({ target, statuses, index, fontSize, lineHeight, wholeLines = false, onFocusInput, onClickInput }: { target: string; statuses: string[]; index: number; fontSize: number; lineHeight: number; wholeLines?: boolean; onFocusInput?: () => void; onClickInput?: () => void }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const targetCharacters = useMemo(() => splitGraphemes(target), [target]);
   useEffect(() => {
@@ -667,6 +667,19 @@ const TypingText = React.memo(function TypingText({ target, statuses, index, fon
       // offset parent may be a different ancestor on mobile browsers).
       const viewportRect = viewport.getBoundingClientRect();
       const currentRect = current.getBoundingClientRect();
+
+      if (wholeLines) {
+        const rowHeight = parseFloat(getComputedStyle(viewport).lineHeight);
+        const first = viewport.firstElementChild;
+        if (!first || !rowHeight || !viewport.clientHeight) return;
+        const currentLine = Math.round((currentRect.top - first.getBoundingClientRect().top) / rowHeight);
+        const topLine = Math.round(viewport.scrollTop / rowHeight);
+        const visibleLines = Math.max(1, Math.round(viewport.clientHeight / rowHeight));
+        const nextTopLine = Math.max(currentLine - visibleLines + 1, Math.min(topLine, currentLine));
+        viewport.scrollTop = nextTopLine * rowHeight;
+        return;
+      }
+
       const paddingTop = parseFloat(getComputedStyle(viewport).paddingTop) || 0;
       const paddingBottom = parseFloat(getComputedStyle(viewport).paddingBottom) || 0;
       const visibleTop = viewportRect.top + paddingTop;
@@ -681,12 +694,16 @@ const TypingText = React.memo(function TypingText({ target, statuses, index, fon
       }
     }
     keepCurrentLineVisible();
-    // Do not re-scroll on mobile keyboard viewport resize: it can move the whole page.
-  }, [target, index, fontSize, lineHeight]);
+    // The homepage also snaps the passage to whole lines when the keyboard resizes it.
+    if (!wholeLines || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(keepCurrentLineVisible);
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, [target, index, fontSize, lineHeight, wholeLines]);
   return (
     <>
       <p className="accessible-passage">{target}</p>
-      <div ref={viewportRef} data-typing-prompt className="typing-text typing-viewport" style={{ fontSize, lineHeight }} aria-hidden="true" onMouseDown={(event) => { event.preventDefault(); onFocusInput?.(); }} onClick={onClickInput ?? onFocusInput}>
+      <div ref={viewportRef} data-typing-prompt className="typing-text typing-viewport" data-whole-lines={wholeLines || undefined} style={{ fontSize, lineHeight }} aria-hidden="true" onMouseDown={(event) => { event.preventDefault(); onFocusInput?.(); }} onClick={onClickInput ?? onFocusInput}>
         {targetCharacters.map((char, targetIndex) => (
           <TypingCharacter key={targetIndex} char={char} status={statuses[targetIndex] ?? "pending"} current={targetIndex === index} />
         ))}
