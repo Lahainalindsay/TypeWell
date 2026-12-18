@@ -31,7 +31,7 @@ export function useTypingViewport(ref: RefObject<HTMLTextAreaElement | HTMLInput
       } else {
         prompt.style.removeProperty("--typing-visible-height");
       }
-      followCharacter();
+      if (!prompt.hasAttribute("data-whole-lines")) followCharacter();
     }
     function schedule() { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); }
     function blur() {
