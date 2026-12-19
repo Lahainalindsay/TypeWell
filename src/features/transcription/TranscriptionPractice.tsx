@@ -1,4 +1,6 @@
 "use client";
+
+import premium from "../results/specialty.module.css";
 import { trackEvent, metricRange } from "../../analytics";
 import { useEffect, useRef, useState } from "react";
 import { clips, clipDurations } from "./clips";
@@ -56,8 +58,12 @@ export default function TranscriptionPractice() {
       <div className="actions"><button type="button" onClick={submit} disabled={!!result || !text.trim()}>Submit transcript</button><button type="button" onClick={() => reset()}>Retry this clip</button><button type="button" onClick={() => reset((index + 1) % clips.length)}>Next clip</button></div>
       <p role="status">{message}</p>
     </section>
-    {result && attempt && <section className="panel" aria-labelledby="transcription-result"><h2 id="transcription-result">Transcript result</h2>
-      <p>Word accuracy <strong>{result.wordAccuracy}%</strong> · Exact text <strong>{result.exactAccuracy}%</strong> · Total attempt {attempt.seconds}s</p>
+    {result && attempt && <section className={premium.panel} aria-labelledby="transcription-result"><h2 id="transcription-result">Transcript result</h2>
+      <div className={premium.stats}>
+        <div><span>Word accuracy</span>{" "}<strong>{result.wordAccuracy}%</strong></div>
+        <div><span>Exact text</span>{" "}<strong>{result.exactAccuracy}%</strong></div>
+        <div><span>Total attempt</span>{" "}<strong>{attempt.seconds}s</strong></div>
+      </div>
       <p>{result.substitutions} substitutions · {result.deletions} missing words · {result.insertions} extra words · Word error rate {result.wordErrorRate}%</p>
       <p>Playback: {rates.length ? rates.map(r => `${r}×`).join(", ") : "not played"} · Play starts: {plays} · Reference used: {assisted ? "yes" : "no"} · Pasted/dropped text: {pasted ? "yes" : "no"}</p>
       <h3>Script reference</h3><p>{clip.transcript}</p><h3>Word comparison</h3><p>Case and punctuation are omitted in this comparison; exact-text accuracy includes them.</p>

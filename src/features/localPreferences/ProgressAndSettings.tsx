@@ -1,5 +1,6 @@
 "use client";
 
+import DailyPractice from "../training/DailyPractice";
 import AnalyticsPreferences from "../../components/AnalyticsPreferences";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { Keyboard, Moon } from "lucide-react";
@@ -62,6 +63,7 @@ export function Progress({ progress, setProgress }: PreferencesProps) {
   return (
     <section className="dashboard">
       <h1>Progress</h1><p>Your progress is stored on this device. Export a JSON backup any time; imported data is validated and never executed.</p>
+      <DailyPractice progress={progress} setProgress={setProgress} />
       <section className="panel" aria-label="Recommended practice">
         <h2>What to practice next</h2>
         {weakKeys.length ? <a href="/practice/weak-keys/">Practice your most missed keys</a>

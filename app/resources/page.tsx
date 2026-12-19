@@ -79,38 +79,49 @@ const typingGear = [
 
 export default function ResourcesPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="resource-hub">
-      <Breadcrumbs items={[{ name: title, url: "/resources/" }]} />
-      <header className="resource-intro">
+    <main id="main-content" tabIndex={-1} className={styles.page}>
+      <header className={styles.header}>
+        <Breadcrumbs items={[{ name: title, url: "/resources/" }]} />
         <h1>{title}</h1>
         <p>{description}</p>
+        <nav aria-label="Resources sections">
+          <a href="#resource-guides">Tools &amp; guides</a>
+          <a href="#typing-gear-heading">Typing gear</a>
+          <a href="#language-software">Language learning</a>
+        </nav>
       </header>
-      <section className="home-pathways" aria-labelledby="typing-gear-heading">
-        <h2 id="typing-gear-heading">Gear for typing practice and desk setup</h2>
-        <p>{amazonDisclosure}</p>
-        <div className="home-pathway-grid">
-          {typingGear.map(({ name, asin, imageId, description: copy }) => {
-            const image = productImages.find(item => item.id === imageId)!;
-            return (
-            <article className={styles.product} key={name}><a href={amazonAffiliateUrl(name, asin)} rel="sponsored">
-              <div className={styles.imageFrame}><img src={image.image} alt={imageId === "ax-waber-keyboard-tray" ? "AX WABER keyboard tray clamp and desk-fit diagram" : name} width={image.width} height={image.height} loading="lazy" decoding="async" /></div>
-              <h3>{name}</h3>
-              <p>{copy}</p>
-              <strong>{asin ? "View on Amazon (paid link)" : "Find on Amazon (paid link)"}</strong>
-            </a><small className={styles.credit}>Product image: <a href={image.sourceUrl} target="_blank" rel="noopener noreferrer">source</a>. Check the linked listing for the exact variant.</small></article>
-          ); })}
-        </div>
-      </section>
-      {collections.map(({ title: heading, links }) => (
-        <section className="home-pathways" key={heading}>
-          <h2>{heading}</h2>
-          <div className="home-pathway-grid">
-            {links.map(([href, label, copy]) => (
-              <a href={href} key={href}><h3>{label}</h3><p>{copy}</p></a>
-            ))}
+      <div className={styles.content}>
+        {collections.map(({ title: heading, links }, index) => (
+          <section className={styles.section} key={heading} id={index === 0 ? "resource-guides" : index === 2 ? "language-software" : undefined}>
+            <h2>{heading}</h2>
+            <div className={styles.guideGrid}>
+              {links.map(([href, label, copy]) => (
+                <a className={styles.guide} href={href} key={href}>
+                  <h3>{label}</h3>
+                  <p>{copy}</p>
+                  <span aria-hidden="true">Read more →</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+        <section className={styles.section} aria-labelledby="typing-gear-heading">
+          <h2 id="typing-gear-heading">Gear for typing practice and desk setup</h2>
+          <p className={styles.disclosure}>{amazonDisclosure}</p>
+          <div className={styles.products}>
+            {typingGear.map(({ name, asin, imageId, description: copy }) => {
+              const image = productImages.find(item => item.id === imageId)!;
+              return (
+              <article className={styles.product} key={name}><a href={amazonAffiliateUrl(name, asin)} rel="sponsored">
+                <div className={styles.imageFrame}><img src={image.image} alt={imageId === "ax-waber-keyboard-tray" ? "AX WABER keyboard tray clamp and desk-fit diagram" : name} width={image.width} height={image.height} loading="lazy" decoding="async" /></div>
+                <h3>{name}</h3>
+                <p>{copy}</p>
+                <strong>{asin ? "View on Amazon (paid link)" : "Find on Amazon (paid link)"}</strong>
+              </a><small className={styles.credit}>Product image: <a href={image.sourceUrl} target="_blank" rel="noopener noreferrer">source</a>. Check the linked listing for the exact variant.</small></article>
+            ); })}
           </div>
         </section>
-      ))}
+      </div>
     </main>
   );
 }

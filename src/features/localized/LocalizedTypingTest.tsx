@@ -5,13 +5,14 @@ import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useTypingBeforeInput } from "../../hooks/useTypingBeforeInput";
 import { useTypingViewport } from "../../hooks/useTypingViewport";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { applyInput, calculateMetrics, createSession, round } from "../../engine/metrics";
+import { applyInput, calculateMetrics, createSession, hasRhythmSample, round } from "../../engine/metrics";
 import { splitGraphemes } from "../../engine/graphemes";
 import { keysFromTextInput } from "../../engine/textInput";
 import type { Metrics, SessionState } from "../../engine/types";
 import type { LocalizedTypingContent } from "./content";
 import { localizedKeyboardKey } from "./keyboardKey";
 import styles from "./LocalizedTypingPage.module.css";
+import premium from "../results/specialty.module.css";
 
 import { passageCollections } from "../revival/passageCollection";
 import PassageReadingAid from "../revival/PassageReadingAid";
@@ -63,7 +64,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
   const composing = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   useTypingViewport(inputRef);
-  const metrics = calculateMetrics(session, now || performance.now());
+  const metrics = result ?? calculateMetrics(session, now || performance.now());
   const targetCharacters = useMemo(() => splitGraphemes(target), [target]);
   const remainingMs = session.startedAt !== null ? Math.max(0, duration * 1000 - ((now || performance.now()) - session.startedAt)) : duration * 1000;
 
@@ -236,12 +237,14 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
       {!passages && <p lang="en" className={styles.keyboardNote}>Accuracy counts correct character inputs. Erasing a mistake does not erase its cost in this score. <a href="/blog/wpm-vs-kph/">Scoring details</a>.</p>}
       <div className={styles.resultAnnouncement} role="status">{result && `${content.ui.complete}. ${resultTitle}`}</div>
       {result ? (
-        <div className={styles.result}>
+        <section className={`${styles.result} ${premium.panel}`} aria-label={content.ui.resultHeading}>
           <p className={styles.eyebrow}>{content.ui.complete}</p>
           <h2>{resultTitle}</h2>
-          <div className={styles.metrics}>
+          <div className={premium.stats}>
+            <Metric label={content.ui.wpm} value={result.wpm} />
+            <Metric label={content.ui.accuracy} value={`${result.accuracy}%`} />
             <Metric label={content.ui.rawWpm} value={result.rawWpm} />
-            <Metric label={content.ui.consistency} value={`${result.consistency}%`} />
+            <Metric label={content.ui.consistency} value={hasRhythmSample(session.keystrokes) ? `${result.consistency}%` : "—"} />
             <Metric label={content.ui.errors} value={result.uncorrectedErrors} />
             <Metric label={content.ui.characters} value={result.totalKeystrokes} />
           </div>
@@ -249,7 +252,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
             <button type="button" onClick={reset}>{content.ui.tryAgain}</button>
             <button type="button" className={styles.primaryButton} onClick={() => setCertificateOpen(true)}>{content.ui.certificateButton}</button>
           </div>
-        </div>
+        </section>
       ) : null}
 
       {result && certificateOpen ? (

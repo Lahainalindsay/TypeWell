@@ -4,6 +4,7 @@ import { trackEvent } from "../../analytics";
 import { formatTime, Metric, Sparkline } from "../../components/TypingMetrics";
 import { hasRhythmSample, round } from "../../engine/metrics";
 import type { SessionRecord } from "../../storage/progress";
+import { routineLink, routineStage, type PracticeRoutine } from "../training/routine";
 import { PersonalityCard } from "../PersonalityCard";
 import { comparableResults, drillLink, keyReport, nextPractice, sessionTrend } from "./report";
 import styles from "./report.module.css";
@@ -11,12 +12,13 @@ import styles from "./report.module.css";
 const showCharacter = (key: string) => key === " " ? "Space" : key;
 const deltaLabel = (delta: number) => `${delta > 0 ? "+" : ""}${round(delta)} WPM`;
 
-export default function PerformanceReport({ record, history, reset, share, personalityTest }: {
+export default function PerformanceReport({ record, history, reset, share, personalityTest, routine }: {
   record: SessionRecord;
   history: SessionRecord[];
   reset: () => void;
   share: () => void;
   personalityTest?: boolean;
+  routine?: PracticeRoutine;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -60,6 +62,11 @@ export default function PerformanceReport({ record, history, reset, share, perso
           {isTest && <button type="button" onClick={share}>Share Result</button>}
         </div>
 
+        {record.routine && routine && record.routine.id === routine.id && <section className={styles.practice}>
+          <h3>Your five-minute routine</h3>
+          <p>{routineStage(routine) === "complete" ? "All three steps are complete. View your baseline and retest together." : routineStage(routine) === record.routine.stage ? "This attempt did not complete the step. Use the full timer and the same input method for the baseline and retest." : "Step saved. Continue when you are ready."}</p>
+          <a className="button" href={routineLink(routine)}>{routineStage(routine) === "complete" ? "View routine results" : "Continue my routine"}</a>
+        </section>}
         <section className={styles.practice} aria-labelledby="next-practice-title">
           <h3 id="next-practice-title">Your next practice</h3>
           <p>{recommendation.reason}</p>
