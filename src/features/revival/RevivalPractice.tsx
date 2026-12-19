@@ -12,6 +12,7 @@ import { useRotatingPassage } from './useRotatingPassage';
 import PassageReadingAid from './PassageReadingAid';
 import RevivalCertificate, { type RevivalResult } from './RevivalCertificate';
 import styles from '../localized/LocalizedTypingPage.module.css';
+import premium from '../results/specialty.module.css';
 
 export const drillCharacters: Record<string, string> = {
   ...Object.fromEntries(Object.entries(revivalTestContent).map(([id, content]) => [id, content.characters])),
@@ -109,9 +110,18 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
       onCompositionEnd={event => { composing.current = false; update(event.currentTarget.value); }}
       onChange={event => { setCapture(event.target.value); if (!composing.current) update(event.target.value); }} />
     </div>
-    <div role="status">{result && <><h3>Test complete</h3><p>{result.wpm} WPM · {result.accuracy}% copy accuracy · {result.correct}/{result.total} matching characters.</p></>}</div>
-    {result && <RevivalCertificate id={id} native={native} result={result} />}
-    <button type="button" onClick={reset}>{mode === 'passage' ? 'New test' : 'Restart test'}</button>
+    {result && <section className={premium.panel} aria-labelledby="revival-result-title">
+      <p className="eyebrow">Test complete</p><h2 id="revival-result-title">Your copying result</h2>
+      <div className={premium.stats}>
+        <div><span>Words per minute</span><strong>{result.wpm} WPM</strong></div>
+        <div><span>Copy accuracy</span><strong>{result.accuracy}%</strong></div>
+        <div><span>Matching characters</span><strong>{result.correct}/{result.total}</strong></div>
+        <div><span>Time taken</span><strong>{Math.round(result.elapsed / 1000)} s</strong></div>
+      </div>
+      <p>WPM counts matching grapheme clusters at finish. Corrections replace earlier mistakes in this copying score.</p>
+      <div className="actions"><RevivalCertificate id={id} native={native} result={result} /><button type="button" onClick={reset}>{mode === 'passage' ? 'New test' : 'Restart test'}</button></div>
+    </section>}
+    {!result && <button type="button" onClick={reset}>{mode === 'passage' ? 'New test' : 'Restart test'}</button>}
     <p><a href={`/contact/?topic=language-correction&language=${id}`}>Offer language review or report a passage correction</a>.</p>
     <p>Scoring compares the final copied text with the target after NFC normalization. Corrections replace earlier mistakes. WPM means matching grapheme clusters ÷ 5 ÷ elapsed minutes. Compare the same material, keyboard and duration. The certificate records this copying result and does not certify language fluency.</p>
   </section>{content && (mode === 'passage' && passage ? <PassageReadingAid passage={passage} lang={content.lang} direction={direction} language={id} /> : <PassageTranslation id={id} mode={mode} key={mode} />)}</>;

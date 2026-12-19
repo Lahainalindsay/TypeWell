@@ -27,6 +27,8 @@ import { keysFromTextInput } from "./engine/textInput";
 import dynamic from "next/dynamic";
 import { formatTime, Metric } from "./components/TypingMetrics";
 import { drillCharacters } from "./features/results/report";
+import { advanceRoutine, readRoutineStep, type RoutineStep } from "./features/training/routine";
+import specialtyStyles from "./features/results/specialty.module.css";
 import type { Metrics } from "./engine/types";
 
 import { speedCertificateResult, dataEntryCertificateResult, certificateForSession } from "./features/certificate/result";
@@ -47,6 +49,14 @@ export default function WPMTestApp({ initialPath = "/", embedded = false, within
   const [progress, setProgress] = useState<ProgressData>(defaultProgress);
   const [storageReady, setStorageReady] = useState(false);
   const [focus, setFocus] = useState(false);
+  const [routineHash, setRoutineHash] = useState("");
+  useEffect(() => {
+    const sync = () => setRoutineHash(window.location.hash);
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, [path]);
+  const routine = readRoutineStep(progress.routine, path, routineHash);
 
   useEffect(() => {
     setProgress(loadProgress());
@@ -92,6 +102,7 @@ export default function WPMTestApp({ initialPath = "/", embedded = false, within
     const { strokes, ...summary } = record;
     setProgress((old) => ({
       ...old,
+      routine: advanceRoutine(old.routine, summary),
       completedLessons: completedLesson && !old.completedLessons.includes(completedLesson) ? [...old.completedLessons, completedLesson] : old.completedLessons,
       currentLesson: completedLesson ? nextLessonId(lessons, [...old.completedLessons, completedLesson]) : old.currentLesson,
       sessions: [...old.sessions, summary].slice(-300),
@@ -99,7 +110,7 @@ export default function WPMTestApp({ initialPath = "/", embedded = false, within
     }));
   }
 
-  const props = { progress, setProgress, record, go, setFocus, path, embedded };
+  const props = { progress, setProgress, record, go, setFocus, path, embedded, routine };
   const ContentLandmark = embedded || withinMain ? "div" : "main";
 
   return (
@@ -209,7 +220,7 @@ function Learn({ progress, setProgress, record, setFocus, path, go }: SharedProp
   );
 }
 
-function Practice({ progress, setProgress, record, setFocus, path, embedded, storageReady }: SharedProps & { storageReady: boolean }) {
+function Practice({ progress, setProgress, record, setFocus, path, embedded, storageReady, routine }: SharedProps & { storageReady: boolean }) {
   const [mode, setMode] = useState<PracticeMode>(() => practiceModeFromPath(path));
   const [duration, setDuration] = useState(60);
   const [count, setCount] = useState(50);
@@ -229,30 +240,34 @@ function Practice({ progress, setProgress, record, setFocus, path, embedded, sto
     loadedInitialKeys.current = true;
     setWeak(analyzeWeakKeys(progress.strokes).map(item => item.key));
   }, [storageReady, progress.strokes]);
-  const initialKeys = selectedKeys.length ? selectedKeys : weak;
-  const target = useMemo(() => mode === "Weak Keys" ? generateWeakKeyExercise(initialKeys, undefined, undefined, selectedKeys.length > 0) : buildInitialPracticeText(mode, count, custom), [mode, count, custom, initialKeys]);
+  const initialKeys = routine?.routine.keys ?? (selectedKeys.length ? selectedKeys : weak);
+  const practiceMode = routine ? routine.routine.focus === "keys" ? "Weak Keys" : routine.routine.focus === "speed" ? "Speed Burst" : "Accuracy" : mode;
+  const trainingLength = routine ? 10000 : 120;
+  const trainingCount = routine ? 1800 : count;
+  const target = useMemo(() => practiceMode === "Weak Keys" ? generateWeakKeyExercise(initialKeys, undefined, trainingLength, Boolean(routine) || selectedKeys.length > 0) : buildInitialPracticeText(practiceMode, trainingCount, custom), [practiceMode, trainingCount, trainingLength, custom, initialKeys, Boolean(routine)]);
   return (
     <Trainer
       title={path.replace(/\/$/, "") === "/touch-typing-practice" ? "Touch Typing Practice" : path.replace(/\/$/, "") === "/practice/weak-keys" ? "Weak-Key Typing Practice" : "Typing Practice — Targeted Drills to Fix Your Weak Keys"}
       heading={embedded ? "h2" : undefined}
       subtitle="Choose a focused mode, duration, or word-count target. Everything runs locally in your browser."
-      comparisonCategory={mode}
-      keys={mode === "Weak Keys" && selectedKeys.length ? selectedKeys : undefined}
+      comparisonCategory={practiceMode}
+      keys={practiceMode === "Weak Keys" && selectedKeys.length ? selectedKeys : undefined}
       target={target}
-      regenerate={mode === "Custom Text" ? undefined : () => mode === "Weak Keys" ? generateWeakKeyExercise(initialKeys, undefined, undefined, selectedKeys.length > 0) : buildPracticeText(mode, count, custom)}
+      regenerate={mode === "Custom Text" ? undefined : () => practiceMode === "Weak Keys" ? generateWeakKeyExercise(initialKeys, undefined, trainingLength, Boolean(routine) || selectedKeys.length > 0) : buildPracticeText(practiceMode, trainingCount, custom)}
       mode="practice"
-      duration={duration}
+      duration={routine?.duration ?? duration}
+      routine={routine}
       progress={progress}
       setProgress={setProgress}
       onRecord={(session) => record(session)}
       setFocus={setFocus}
       seoCopy={<p className="tool-copy">Use this free typing practice tool to improve WPM, typing speed, keyboard accuracy, punctuation control, numbers, custom text, and code-style typing without an account.</p>}
-      side={<Controls mode={mode} setMode={setMode} duration={duration} setDuration={setDuration} count={count} setCount={setCount} custom={custom} setCustom={setCustom} />}
+      side={routine ? <p className="panel">Three minutes of {routine.routine.focus === "speed" ? "speed" : routine.routine.focus === "keys" ? "targeted key" : "accuracy"} practice. <a href="/progress/">Return to your routine</a></p> : <Controls mode={mode} setMode={setMode} duration={duration} setDuration={setDuration} count={count} setCount={setCount} custom={custom} setCustom={setCustom} />}
     />
   );
 }
 
-function Test({ progress, setProgress, record, setFocus, path, go, embedded }: SharedProps) {
+function Test({ progress, setProgress, record, setFocus, path, go, embedded, routine }: SharedProps) {
   const [duration, setDuration] = useState(() => testDurationFromPath(path));
   const [count, setCount] = useState(() => Math.max(50, Math.round(testDurationFromPath(path) * 1.8)));
   const pageCount = pageCountFromPath(path);
@@ -267,7 +282,7 @@ function Test({ progress, setProgress, record, setFocus, path, go, embedded }: S
     : testMode === "Punctuation" ? "Typing Test with Punctuation"
     : path.replace(/\/$/, "") === "/mobile-typing-test" ? "Mobile Typing Test — Test Your Speed on a Phone or Tablet"
     : path.replace(/\/$/, "") === "/customer-service-typing-test" ? "Customer Service Typing Test" : timedTestTitle(path);
-  const passage = useMemo(() => pageCount ? buildPageTestText(pageCount) : buildInitialPracticeText(testMode === "Sentences" ? passageType : testMode, count), [pageCount, testMode, passageType, count, path]);
+  const passage = useMemo(() => pageCount ? buildPageTestText(pageCount) : buildInitialPracticeText(testMode === "Sentences" ? passageType : testMode, routine ? 1800 : count), [pageCount, testMode, passageType, count, path, routine?.id]);
   const testDescription = pageCount
     ? `Complete approximately ${pageCount * 250} words at your own pace. The test ends when you finish the passage, and your WPM is calculated from your actual time.`
     : testMode === "Data Entry"
@@ -302,15 +317,16 @@ function Test({ progress, setProgress, record, setFocus, path, go, embedded }: S
       heading={embedded ? "h2" : undefined}
       subtitle={pageCount ? "Finish the whole passage at your own pace. No countdown or account required." : "Standard 5-character word WPM with raw WPM, accuracy, consistency, and local best comparisons."}
       target={passage}
-      regenerate={() => pageCount ? buildPageTestText(pageCount) : buildPracticeText(testMode === "Sentences" ? passageType : testMode, count)}
+      regenerate={() => pageCount ? buildPageTestText(pageCount) : buildPracticeText(testMode === "Sentences" ? passageType : testMode, routine ? 1800 : count)}
       mode="test"
-      duration={pageCount ? undefined : duration}
+      duration={routine?.duration ?? (pageCount ? undefined : duration)}
+      routine={routine}
       progress={progress}
       setProgress={setProgress}
       onRecord={(session) => record(session)}
       setFocus={setFocus}
       seoCopy={<p className="tool-copy">{testDescription} No signup is required, and your result stays in this browser.</p>}
-      side={pageCount
+      side={routine ? <p className="panel">One-minute {routine.stage === "baseline" ? "baseline" : "retest"}. Use the same device and keyboard for both tests. <a href="/progress/">Return to your routine</a></p> : pageCount
         ? <div className="panel"><h2>Page Tests</h2><p>One page is approximately 250 words. Complete the passage to see your result.</p><div className="inline-links">{([1, 2, 3] as const).map((pages) => <a key={pages} href={`/${pages}-page-typing-test/`}>{pages} Page{pages > 1 ? "s" : ""}</a>)}</div></div>
         : <div className="panel"><h2>Test Setup</h2>{testMode === "Sentences" && <><label htmlFor="test-passage-type">Choose your typing passage</label><select id="test-passage-type" aria-label="Choose typing passage" value={passageType} onChange={e => setPassageType(e.target.value as typeof passageType)}><option value="Sentences">Everyday stories</option><option value="Fun Facts">Fun Facts — surprising and sarcastic</option><option value="Tiny Dramas">Tiny Dramas — funny mini stories</option></select></>}<Segment values={testDurations} value={duration} setValue={setDuration} suffix="s" /><Segment values={wordCounts} value={count} setValue={setCount} suffix=" words" /><p className="hint">Restart shortcut: press Tab, then Enter on Restart.</p></div>}
     />
@@ -391,7 +407,7 @@ function DataEntryTrainer({ path, progress, setProgress, onRecord, setFocus, go,
   function reset() { setRecordIndex(0); setFieldIndex(0); setActual([]); setValue(""); setStartedAt(null); setFinished(null); setReport(null); requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true })); }
   return <section className="dashboard utility-test">
     <div className="trainer-head"><div>{embedded ? <h2>{profile.title}</h2> : <h1>{profile.title}</h1>}<p>{profile.description}</p></div><button onClick={reset}><RotateCcw size={18} />Restart</button></div>
-    {!finished ? <><div className="data-entry-record panel"><p className="eyebrow">Record {recordIndex + 1} of {fictionalDataEntryRecords.length} · Field {fieldIndex + 1} of {fields.length}</p>{fields.map((field, index) => <div className={index === fieldIndex ? "data-field active" : "data-field"} key={`${field}-${index}`}><span>{profile.labels[index]}</span><strong>{field}</strong></div>)}</div><div className="panel data-entry-input"><label htmlFor="data-entry-field">Type the highlighted value</label><input id="data-entry-field" ref={inputRef} value={value} onChange={(event) => { if (!startedAt) { setStartedAt(performance.now()); trackEvent("data_entry_started", { testType: "data-entry" }); } setValue(event.target.value); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); submitField(); } }} autoComplete="off" autoCapitalize="off" spellCheck={false} /><button className="primary data-entry-next" type="button" onClick={submitField}>{fieldIndex === fields.length - 1 && recordIndex === fictionalDataEntryRecords.length - 1 ? "See results" : "Next field"}</button><p className="hint">Type the value exactly, then press Enter or tap Next field. An empty field counts as an error.</p></div></> : report && <div className="result-card inline-result data-entry-report" data-certificate-result={finished.certificate ? JSON.stringify(finished.certificate) : undefined}><p className="eyebrow">Session complete · {new Date(finished.date).toLocaleDateString()}</p><h2>{isTest ? "Data entry test result" : "Data entry practice result"}</h2><p>Four fictional records · {report.fieldsAttempted} fields · exact matches, including punctuation and leading zeroes.</p><div className="metrics"><Metric label="Field accuracy" value={`${report.accuracy}%`} /><Metric label="Correct fields" value={`${report.correctFields}/${report.fieldsAttempted}`} /><Metric label="Complete records" value={`${report.correctRecords}/${report.recordsAttempted}`} /><Metric label="Fields/min" value={report.fieldsPerMinute} /><Metric label="Time" value={formatTime(finished.metrics.elapsedMs)} /></div><MissedFieldRetry report={report} /><h3>Where to practice next</h3><div className="data-entry-breakdown">{report.byType.map((group) => <div key={group.label}><span>{group.label}</span><strong>{group.correct}/{group.total}</strong>{group.correct < group.total && <a href={group.practice}>Practice this skill →</a>}</div>)}</div>{report.mistakes.length > 0 ? <details><summary>Review {report.mistakes.length} incorrect {report.mistakes.length === 1 ? "field" : "fields"}</summary><ul>{report.mistakes.map((mistake, index) => <li key={index}>Record {mistake.record}, {mistake.label}: entered <code>{mistake.entered || "(blank)"}</code>; expected <code>{mistake.expected}</code></li>)}</ul></details> : <p>All fields matched. Try the 10-key test or retake this assessment for consistency.</p>}<p className="hint">This is a self-administered practice result. It is not proctored or an employer-approved certification. Check each employer’s requirements.</p><div className="actions"><button className="primary" onClick={reset}><RotateCcw size={18} />Retake Test</button>{isTest && <button onClick={() => shareResult(finished)}>Share Result</button>}<button type="button" onClick={() => window.print()}>Print or save result</button><a href="/data-entry-practice/">All practice drills</a></div></div>}
+    {!finished ? <><div className="data-entry-record panel"><p className="eyebrow">Record {recordIndex + 1} of {fictionalDataEntryRecords.length} · Field {fieldIndex + 1} of {fields.length}</p>{fields.map((field, index) => <div className={index === fieldIndex ? "data-field active" : "data-field"} key={`${field}-${index}`}><span>{profile.labels[index]}</span><strong>{field}</strong></div>)}</div><div className="panel data-entry-input"><label htmlFor="data-entry-field">Type the highlighted value</label><input id="data-entry-field" ref={inputRef} value={value} onChange={(event) => { if (!startedAt) { setStartedAt(performance.now()); trackEvent("data_entry_started", { testType: "data-entry" }); } setValue(event.target.value); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); submitField(); } }} autoComplete="off" autoCapitalize="off" spellCheck={false} /><button className="primary data-entry-next" type="button" onClick={submitField}>{fieldIndex === fields.length - 1 && recordIndex === fictionalDataEntryRecords.length - 1 ? "See results" : "Next field"}</button><p className="hint">Type the value exactly, then press Enter or tap Next field. An empty field counts as an error.</p></div></> : report && <div className={`result-card inline-result data-entry-report ${specialtyStyles.panel}`} data-certificate-result={finished.certificate ? JSON.stringify(finished.certificate) : undefined}><p className="eyebrow">Session complete · {new Date(finished.date).toLocaleDateString()}</p><h2>{isTest ? "Data entry test result" : "Data entry practice result"}</h2><p>Four fictional records · {report.fieldsAttempted} fields · exact matches, including punctuation and leading zeroes.</p><div className="metrics"><Metric label="Field accuracy" value={`${report.accuracy}%`} /><Metric label="Correct fields" value={`${report.correctFields}/${report.fieldsAttempted}`} /><Metric label="Complete records" value={`${report.correctRecords}/${report.recordsAttempted}`} /><Metric label="Fields/min" value={report.fieldsPerMinute} /><Metric label="Time" value={formatTime(finished.metrics.elapsedMs)} /></div><MissedFieldRetry report={report} /><h3>Where to practice next</h3><div className="data-entry-breakdown">{report.byType.map((group) => <div key={group.label}><span>{group.label}</span><strong>{group.correct}/{group.total}</strong>{group.correct < group.total && <a href={group.practice}>Practice this skill →</a>}</div>)}</div>{report.mistakes.length > 0 ? <details><summary>Review {report.mistakes.length} incorrect {report.mistakes.length === 1 ? "field" : "fields"}</summary><ul>{report.mistakes.map((mistake, index) => <li key={index}>Record {mistake.record}, {mistake.label}: entered <code>{mistake.entered || "(blank)"}</code>; expected <code>{mistake.expected}</code></li>)}</ul></details> : <p>All fields matched. Try the 10-key test or retake this assessment for consistency.</p>}<p className="hint">This is a self-administered practice result. It is not proctored or an employer-approved certification. Check each employer’s requirements.</p><div className="actions"><button className="primary" onClick={reset}><RotateCcw size={18} />Retake Test</button>{isTest && <button onClick={() => shareResult(finished)}>Share Result</button>}<button type="button" onClick={() => window.print()}>Print or save result</button><a href="/data-entry-practice/">All practice drills</a></div></div>}
     <p className="tool-copy">This test uses fictional records and measures field-level accuracy separately from paragraph typing. Progress is stored locally on this device.</p>
     <div className="inline-links"><InternalLink href="/data-entry-practice/" go={go}>All Data Entry Practice</InternalLink><InternalLink href="/10-key-typing-test/" go={go}>10-Key Test</InternalLink><InternalLink href="/kph-typing-test/" go={go}>KPH Test</InternalLink><InternalLink href="/typing-test/" go={go}>Prose Typing Test</InternalLink></div>
   </section>;
@@ -427,7 +443,7 @@ function NumericKeypadTrainer({ title, duration, progress, setProgress, onRecord
   const windowStart = Math.floor(typed.length / 80) * 80;
   const windowEnd = Math.min(target.length, windowStart + 160);
   useTypingBeforeInput(inputRef, applyNumericKeys, !finished);
-  return <section className="dashboard utility-test"><div className="trainer-head"><div><h1>{title}</h1><p>{profile === "basics" ? "Practice keypad reaches with short whole-number groups for one minute." : profile === "sustained" ? "Measure sustained numeric entry over three minutes, including decimals and leading zeroes." : "Take a one-minute mixed-number test with decimals and longer identifiers."}</p></div><button onClick={reset}><RotateCcw size={18} />Restart</button></div>{!finished ? <><div className="metrics"><Metric label="KPM" value={numeric.kpm} /><Metric label="KPH" value={numeric.kph} /><Metric label="Accuracy" value={`${numeric.accuracy}%`} /><Metric label="Time" value={formatTime(Math.max(0, duration * 1000 - elapsedMs))} /></div><div className="typing-surface"><div data-typing-prompt className="typing-text numeric-prompt" onClick={() => inputRef.current?.focus({ preventScroll: true })}>{Array.from(target.slice(windowStart, windowEnd)).map((char, offset) => { const index = windowStart + offset; return <span className={index < typed.length ? typed[index] === char ? "correct" : "incorrect" : index === typed.length ? "current" : "pending"} key={`${index}-${char}`}>{char === " " ? "·" : char}</span>; })}</div><textarea ref={inputRef} className="typing-capture-input" value="" rows={1} onKeyDown={(event) => { if (event.key.length !== 1 && event.key !== "Backspace") return; event.preventDefault(); applyNumericKeys([event.key]); }} onChange={(event) => applyNumericKeys(keysFromTextInput("insertText", event.currentTarget.value))} autoComplete="off" autoCorrect="off" spellCheck={false} inputMode="decimal" enterKeyHint="done" aria-label="Numeric keypad typing input" /></div><p className="start-hint">Tap the number sequence to begin. Spaces between number groups advance automatically on mobile.</p><p className="mobile-typing-note">An on-screen number pad measures touchscreen entry. Use a physical 10-key keypad when preparing for a hardware-keyboard employment assessment.</p></> : <div className="result-card inline-result" data-certificate-result={JSON.stringify(finished.certificate)}><p className="eyebrow">Session complete</p><h2>{calculateKph(finished.metrics.totalKeystrokes, finished.metrics.elapsedMs)} KPH · {finished.metrics.accuracy}% accuracy</h2><div className="metrics"><Metric label="KPM" value={calculateKpm(finished.metrics.totalKeystrokes, finished.metrics.elapsedMs)} /><Metric label="KPH" value={calculateKph(finished.metrics.totalKeystrokes, finished.metrics.elapsedMs)} /><Metric label="Correct Keystrokes" value={finished.metrics.correctCharacters} /><Metric label="Incorrect Keystrokes" value={finished.metrics.incorrectCharacters} /></div><p>{finished.metrics.accuracy < 98 ? "Review errors, slow down and repeat. Practice amounts and formatting before increasing pace." : "Retake with the same device to check repeatability, then try structured records."}</p><p><a href="/data-entry-practice/currency-dates/">Practice amounts and dates</a> · <a href="/blog/wpm-vs-kph/">Understand this score</a></p><div className="actions"><button className="primary" onClick={reset}><RotateCcw size={18} />Retake Test</button><button onClick={() => shareResult(finished)}>Share Result</button><InternalAction href="/data-entry-typing-test/">Data Entry Test</InternalAction><InternalAction href="/kph-typing-test/">KPH Test</InternalAction></div></div>}<p className="tool-copy">KPM divides entered characters by elapsed minutes; KPH multiplies KPM by 60. Automatically inserted group separators count as characters. Backspace removes entries before scoring, so accuracy describes remaining text rather than every correction. Compare tools with the same rules.</p><div className="inline-links"><InternalLink href="/data-entry-typing-test/" go={go}>Data Entry Test</InternalLink><InternalLink href="/kph-typing-test/" go={go}>KPH Typing Test</InternalLink><InternalLink href="/typing-test-with-numbers/" go={go}>Typing Test With Numbers</InternalLink></div></section>;
+  return <section className="dashboard utility-test"><div className="trainer-head"><div><h1>{title}</h1><p>{profile === "basics" ? "Practice keypad reaches with short whole-number groups for one minute." : profile === "sustained" ? "Measure sustained numeric entry over three minutes, including decimals and leading zeroes." : "Take a one-minute mixed-number test with decimals and longer identifiers."}</p></div><button onClick={reset}><RotateCcw size={18} />Restart</button></div>{!finished ? <><div className="metrics"><Metric label="KPM" value={numeric.kpm} /><Metric label="KPH" value={numeric.kph} /><Metric label="Accuracy" value={`${numeric.accuracy}%`} /><Metric label="Time" value={formatTime(Math.max(0, duration * 1000 - elapsedMs))} /></div><div className="typing-surface"><div data-typing-prompt className="typing-text numeric-prompt" onClick={() => inputRef.current?.focus({ preventScroll: true })}>{Array.from(target.slice(windowStart, windowEnd)).map((char, offset) => { const index = windowStart + offset; return <span className={index < typed.length ? typed[index] === char ? "correct" : "incorrect" : index === typed.length ? "current" : "pending"} key={`${index}-${char}`}>{char === " " ? "·" : char}</span>; })}</div><textarea ref={inputRef} className="typing-capture-input" value="" rows={1} onKeyDown={(event) => { if (event.key.length !== 1 && event.key !== "Backspace") return; event.preventDefault(); applyNumericKeys([event.key]); }} onChange={(event) => applyNumericKeys(keysFromTextInput("insertText", event.currentTarget.value))} autoComplete="off" autoCorrect="off" spellCheck={false} inputMode="decimal" enterKeyHint="done" aria-label="Numeric keypad typing input" /></div><p className="start-hint">Tap the number sequence to begin. Spaces between number groups advance automatically on mobile.</p><p className="mobile-typing-note">An on-screen number pad measures touchscreen entry. Use a physical 10-key keypad when preparing for a hardware-keyboard employment assessment.</p></> : <div className={`result-card inline-result ${specialtyStyles.panel}`} data-certificate-result={JSON.stringify(finished.certificate)}><p className="eyebrow">Session complete</p><h2>{calculateKph(finished.metrics.totalKeystrokes, finished.metrics.elapsedMs)} KPH · {finished.metrics.accuracy}% accuracy</h2><div className="metrics"><Metric label="KPM" value={calculateKpm(finished.metrics.totalKeystrokes, finished.metrics.elapsedMs)} /><Metric label="KPH" value={calculateKph(finished.metrics.totalKeystrokes, finished.metrics.elapsedMs)} /><Metric label="Correct Keystrokes" value={finished.metrics.correctCharacters} /><Metric label="Incorrect Keystrokes" value={finished.metrics.incorrectCharacters} /></div><p>{finished.metrics.accuracy < 98 ? "Review errors, slow down and repeat. Practice amounts and formatting before increasing pace." : "Retake with the same device to check repeatability, then try structured records."}</p><p><a href="/data-entry-practice/currency-dates/">Practice amounts and dates</a> · <a href="/blog/wpm-vs-kph/">Understand this score</a></p><div className="actions"><button className="primary" onClick={reset}><RotateCcw size={18} />Retake Test</button><button onClick={() => shareResult(finished)}>Share Result</button><InternalAction href="/data-entry-typing-test/">Data Entry Test</InternalAction><InternalAction href="/kph-typing-test/">KPH Test</InternalAction></div></div>}<p className="tool-copy">KPM divides entered characters by elapsed minutes; KPH multiplies KPM by 60. Automatically inserted group separators count as characters. Backspace removes entries before scoring, so accuracy describes remaining text rather than every correction. Compare tools with the same rules.</p><div className="inline-links"><InternalLink href="/data-entry-typing-test/" go={go}>Data Entry Test</InternalLink><InternalLink href="/kph-typing-test/" go={go}>KPH Typing Test</InternalLink><InternalLink href="/typing-test-with-numbers/" go={go}>Typing Test With Numbers</InternalLink></div></section>;
 }
 
 interface SharedProps {
@@ -438,9 +454,11 @@ interface SharedProps {
   setFocus: (focus: boolean) => void;
   path: string;
   embedded: boolean;
+  routine?: RoutineStep;
 }
 
 function Trainer(props: {
+  routine?: RoutineStep;
   options?: React.ReactNode;
   keyboardToggle?: boolean;
   comparisonCategory?: string;
@@ -463,6 +481,7 @@ function Trainer(props: {
   setFocus: (focus: boolean) => void;
   side?: React.ReactNode;
 }) {
+  const scoringSettings = props.routine?.routine.settings ?? props.progress.settings;
   const inputMethod = useRef("Unknown");
   const completed = useRef(false);
   const sessionStarted = useRef(false);
@@ -560,13 +579,14 @@ function Trainer(props: {
       weakCombinations,
       strokes: session.keystrokes,
       rhythmMeasured: hasRhythmSample(session.keystrokes),
+      routine: props.routine ? { id: props.routine.id, stage: props.routine.stage } : undefined,
       comparison: {
         duration: props.duration ? String(props.duration) : "Untimed",
         category: props.comparisonCategory ?? props.title,
         language: document.documentElement.lang || "Unknown",
         input: inputMethod.current,
-        corrections: props.progress.settings.allowCorrections ? "Allowed" : "Disabled",
-        stopOnError: props.progress.settings.stopOnError
+        corrections: scoringSettings.allowCorrections ? "Allowed" : "Disabled",
+        stopOnError: scoringSettings.stopOnError
       }
     };
     if (props.mode === "test") record.certificate = speedCertificateResult(record, props.duration);
@@ -598,9 +618,9 @@ function Trainer(props: {
     }
     setNow(timestamp);
     setSession(old => keys.reduce((state, key) =>
-      key === "Backspace" && !props.progress.settings.allowCorrections
+      key === "Backspace" && !scoringSettings.allowCorrections
         ? state
-        : applyInput(state, key, timestamp, props.progress.settings.stopOnError), old));
+        : applyInput(state, key, timestamp, scoringSettings.stopOnError), old));
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -654,6 +674,7 @@ function Trainer(props: {
         {!props.options && header}
         {props.seoCopy}
         {props.keys && <div className="key-strip">{props.keys.map((key) => <span key={key}>{key}</span>)}{props.targetWpm !== undefined && <small>Target {props.targetWpm} WPM · {props.targetAccuracy}% accuracy</small>}</div>}
+        {props.routine && <p className="panel" role="status">Your five-minute routine · {props.routine.stage === "practice" ? "Focused practice" : props.routine.stage === "baseline" ? "Baseline test" : "Retest"}. Complete the timer to save this step.</p>}
         {props.options}
         {liveMetrics}
         <div className="typing-surface"><TypingText target={activeTarget} statuses={session.statuses} index={session.typed.length} fontSize={props.progress.settings.fontSize} lineHeight={props.progress.settings.lineHeight} wholeLines={Boolean(props.options)} onFocusInput={focusInput} />
@@ -681,7 +702,7 @@ function Trainer(props: {
         {pausedAt !== null && <p className="pause-notice" role="status">Test paused while this tab was inactive. Return to continue.</p>}
         {props.keyboardToggle ? <div id="home-keyboard-guide" className="keyboard-guide" hidden={!showKeyboard}>{keyboard}</div> : keyboard}
         {props.footer}
-        {finished && <PerformanceReport personalityTest={props.personalityTest} record={finished} history={props.progress.sessions} reset={reset} share={() => void shareResult(finished)} />}
+        {finished && <PerformanceReport personalityTest={props.personalityTest} record={finished} history={props.progress.sessions} reset={reset} share={() => void shareResult(finished)} routine={props.progress.routine} />}
       </section>
     </section>
   );
