@@ -3,6 +3,12 @@ import { splitGraphemes } from "./graphemes";
 
 const MINUTE = 60000;
 const IDLE_THRESHOLD_MS = 3000;
+const CONSISTENCY_WINDOW = 8;
+
+export function hasRhythmSample(strokes: Keystroke[]) {
+  return strokes.length >= 2 * CONSISTENCY_WINDOW + 1 &&
+    !strokes.some((stroke, index) => index > 0 && stroke.timestamp <= strokes[index - 1].timestamp);
+}
 
 export function createSession(target: string): SessionState {
   const targetCharacters = splitGraphemes(target);
@@ -19,24 +25,26 @@ export function createSession(target: string): SessionState {
   };
 }
 
-export function applyInput(state: SessionState, key: string, now = performance.now()): SessionState {
+export function applyInput(state: SessionState, key: string, now = performance.now(), stopOnError = false): SessionState {
   if (key === "Backspace") return applyBackspace(state, now);
   const input = splitGraphemes(key);
   const target = splitGraphemes(state.target);
   if (input.length !== 1 || state.typed.length >= target.length) return state;
 
   const startedAt = state.startedAt ?? now;
-  const idleMs = state.lastInputAt && now - state.lastInputAt > IDLE_THRESHOLD_MS
+  const idleMs = state.lastInputAt !== null && now - state.lastInputAt > IDLE_THRESHOLD_MS
     ? state.idleMs + (now - state.lastInputAt)
     : state.idleMs;
   const index = state.typed.length;
   const expected = target[index];
   const actual = input[0];
   const correct = actual === expected;
+  const blocked = stopOnError && !correct;
+  const keystrokes: Keystroke[] = [...state.keystrokes, { expected, actual, correct, timestamp: now, position: index, ...(blocked ? { blocked } : {}) }];
+  if (blocked) return { ...state, startedAt, idleMs, lastInputAt: now, keystrokes };
   const typed = [...state.typed, actual];
   const statuses = [...state.statuses];
   statuses[index] = correct ? "correct" : "incorrect";
-  const keystrokes: Keystroke[] = [...state.keystrokes, { expected, actual, correct, timestamp: now }];
   return {
     ...state,
     typed,
@@ -55,10 +63,16 @@ export function applyBackspace(state: SessionState, now = performance.now()): Se
   const removedIndex = state.typed.length - 1;
   const wasIncorrect = statuses[removedIndex] === "incorrect";
   statuses[removedIndex] = "pending";
-  const keystrokes = state.keystrokes.map((stroke, index) => {
-    if (wasIncorrect && index === state.keystrokes.length - 1) return { ...stroke, corrected: true };
-    return stroke;
-  });
+  const keystrokes = [...state.keystrokes];
+  if (wasIncorrect) {
+    for (let index = keystrokes.length - 1; index >= 0; index -= 1) {
+      const stroke = keystrokes[index];
+      if (stroke.position === removedIndex && !stroke.blocked && !stroke.corrected) {
+        keystrokes[index] = { ...stroke, corrected: true };
+        break;
+      }
+    }
+  }
   return {
     ...state,
     typed: state.typed.slice(0, -1),
@@ -82,8 +96,7 @@ export function calculateMetrics(state: SessionState, now = performance.now()): 
   const rawWpm = elapsedMinutes <= 0 ? 0 : (totalKeystrokes / 5) / elapsedMinutes;
   const grossWpm = rawWpm;
   // Net WPM uses a conservative character-error adjustment:
-  // ((total typed characters - incorrect current characters) / 5) / elapsed minutes.
-  // Corrected errors remain visible separately but do not keep reducing net WPM after correction.
+  // ((attempted characters - incorrect current characters) / 5) / elapsed minutes.
   const netWpm = elapsedMinutes <= 0 ? 0 : (Math.max(0, totalKeystrokes - incorrectCharacters) / 5) / elapsedMinutes;
   const charactersPerMinute = elapsedMinutes <= 0 ? 0 : totalKeystrokes / elapsedMinutes;
   const accuracy = totalKeystrokes === 0 ? 100 : (state.keystrokes.filter((stroke) => stroke.correct).length / totalKeystrokes) * 100;
@@ -131,7 +144,7 @@ export function calculateWordStats(state: SessionState): { correctWords: number;
   return { correctWords, mistypedWords };
 }
 
-export function calculateConsistency(keystrokes: Keystroke[], windowSize = 8): number {
+export function calculateConsistency(keystrokes: Keystroke[], windowSize = CONSISTENCY_WINDOW): number {
   if (keystrokes.length < windowSize + 1) return 100;
   const wpms: number[] = [];
   for (let i = windowSize; i < keystrokes.length; i += windowSize) {

@@ -104,7 +104,7 @@ describe("certificates use completed test results", () => {
     expect(host.textContent).toContain("Field accuracy"); expect(host.textContent).toContain(expected.type);
     expect(host.textContent).toContain("23/24"); expect(host.textContent).not.toContain("Net WPM");
   });
-  it.each(["/1-minute-typing-test/", "/5-minute-typing-test/"])("uses the selected length on %s", path => {
+  it.each(["/1-minute-typing-test/", "/5-minute-typing-test/"])("uses the selected length on %s", async path => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance", "requestAnimationFrame"] });
     act(() => root.render(<App initialPath={path} />));
     // Selecting another length must be reflected even when the URL stays put.
@@ -113,6 +113,7 @@ describe("certificates use completed test results", () => {
     const input = host.querySelector("textarea")!;
     act(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true })));
     act(() => vi.advanceTimersByTime(300500));
+    await act(async () => { await vi.dynamicImportSettled(); });
     const session = loadProgress().sessions.at(-1)!;
     expect(session.certificate?.type).toBe("5 Minute Typing Test");
     const share = vi.fn().mockResolvedValue(undefined);
@@ -142,12 +143,13 @@ describe("certificates use completed test results", () => {
     const text = document.querySelector("#tw-certificate")!.textContent!;
     expect(text).toContain("KPH"); expect(text).toContain("KPM"); expect(text).not.toContain("WORDS PER MINUTE");
   });
-  it("removes certificate offers from completed prose practice", () => {
+  it("removes certificate offers from completed prose practice", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance", "requestAnimationFrame"] });
     act(() => root.render(<App initialPath="/typing-practice/" />));
     act(() => vi.advanceTimersByTime(10));
     act(() => host.querySelector("textarea")!.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true })));
     act(() => vi.advanceTimersByTime(300500));
+    await act(async () => { await vi.dynamicImportSettled(); });
     expect(loadProgress().sessions.at(-1)?.type).toBe("practice");
     enhanceCertificates();
     expect(host.querySelector(".tw-get-cert")).toBeNull();

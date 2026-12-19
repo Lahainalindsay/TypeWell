@@ -6,6 +6,8 @@ export interface Keystroke {
   correct: boolean;
   timestamp: number;
   corrected?: boolean;
+  position?: number;
+  blocked?: boolean;
 }
 
 export interface SessionState {

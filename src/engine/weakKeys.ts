@@ -1,3 +1,4 @@
+import { splitGraphemes } from "./graphemes";
 import type { Keystroke } from "./types";
 
 export interface WeakKey {
@@ -14,7 +15,7 @@ export interface WeakCombination {
   errorRate: number;
 }
 
-export function analyzeWeakKeys(strokes: Keystroke[]): WeakKey[] {
+export function summarizeKeys(strokes: Keystroke[]): WeakKey[] {
   const map = new Map<string, { attempts: number; errors: number }>();
   for (const stroke of strokes) {
     const key = stroke.expected;
@@ -24,18 +25,21 @@ export function analyzeWeakKeys(strokes: Keystroke[]): WeakKey[] {
     map.set(key, record);
   }
   return [...map.entries()]
-    .map(([key, record]) => ({ key, ...record, errorRate: record.attempts ? (record.errors / record.attempts) * 100 : 0 }))
+    .map(([key, record]) => ({ key, ...record, errorRate: (record.errors / record.attempts) * 100 }));
+}
+
+export function analyzeWeakKeys(strokes: Keystroke[]): WeakKey[] {
+  return summarizeKeys(strokes)
     .filter((item) => item.attempts >= 2 && item.errors > 0)
     .sort((a, b) => b.errorRate - a.errorRate || b.errors - a.errors)
     .slice(0, 10);
 }
 
-export function analyzeWeakCombinations(target: string, strokes: Keystroke[]): WeakCombination[] {
+export function analyzeWeakCombinations(_target: string, strokes: Keystroke[]): WeakCombination[] {
   const map = new Map<string, { attempts: number; errors: number }>();
   for (let i = 1; i < strokes.length; i += 1) {
-    const expectedIndex = Math.min(i, target.length - 1);
-    const bigram = target.slice(expectedIndex - 1, expectedIndex + 1);
-    if (bigram.length < 2 || /\s/.test(bigram)) continue;
+    const bigram = strokes[i - 1].expected + strokes[i].expected;
+    if (/\s/.test(bigram)) continue;
     const record = map.get(bigram) ?? { attempts: 0, errors: 0 };
     record.attempts += 1;
     if (!strokes[i].correct || !strokes[i - 1].correct) record.errors += 1;
@@ -48,15 +52,16 @@ export function analyzeWeakCombinations(target: string, strokes: Keystroke[]): W
     .slice(0, 10);
 }
 
-export function generateWeakKeyExercise(weakKeys: string[], comfortable = "asdfjkl; eiruthon", length = 120): string {
-  const keys = weakKeys.length ? weakKeys.join("") : "erthasdfjkl;";
+export function generateWeakKeyExercise(weakKeys: string[], comfortable = "asdfjkl; eiruthon", length = 120, targeted = false): string {
+  const keys = weakKeys.length ? weakKeys : splitGraphemes("erthasdfjkl;");
+  const comfortKeys = splitGraphemes(comfortable);
   const words = ["steady", "clean", "focus", "reach", "return", "index", "home", "flow", "accurate"];
   let output = "";
   for (let i = 0; output.length < length; i += 1) {
     const weak = keys[i % keys.length];
     const base = words[i % words.length];
-    const comfort = comfortable[(i * 3) % comfortable.length] ?? "e";
-    output += `${base}${weak}${comfort} `;
+    const comfort = comfortKeys[(i * 3) % comfortKeys.length] ?? "e";
+    output += targeted ? weak.repeat(3) + " " : base + weak + comfort + " ";
   }
-  return output.trim().slice(0, length);
+  return splitGraphemes(output).slice(0, length).join("").trim();
 }

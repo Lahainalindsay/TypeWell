@@ -23,7 +23,7 @@ export function HomePage({ test }: { test: React.ReactNode }) {
     <div className="home-masthead">
       <header className="hero"><div className="hero-copy">
         <h1>Free Typing Test</h1>
-        <p>Measure your typing speed and accuracy. No sign-up required.</p>
+        <p>Get instant WPM and accuracy results on a 1-, 3-, 5-, or 10-minute test. No sign-up required.</p>
       </div></header>
       {test}
     </div>
