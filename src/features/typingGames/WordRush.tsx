@@ -116,10 +116,13 @@ export function WordRush({ onRecord, active = true }: { onRecord: (record: Sessi
     <div className={styles.controls}>
       <button type="button" onClick={start}>{playing ? "Pause" : game.status === "paused" ? "Resume sprint" : game.status === "over" ? "Race again" : "Start sprint"}</button>
       <input ref={input} type="text" aria-label="Type the Word Rush word" aria-describedby="rush-rules" value={text}
-        readOnly={!playing} maxLength={64} placeholder={playing ? "Type here, then Space" : "Start the sprint to type"}
+        disabled={!active} inputMode="text" enterKeyHint="next" maxLength={64}
+        placeholder={playing ? "Type here, then Space" : game.status === "paused" ? "Tap here to resume" : "Tap here to start typing"}
+        onClick={() => { if (!playing) start(); }}
         autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false}
         onPaste={event => event.preventDefault()} onDrop={event => event.preventDefault()}
         onChange={event => {
+          if (!playing) return;
           const now = performance.now();
           dispatch({ type: "tick", milliseconds: now - clock.current });
           clock.current = now;

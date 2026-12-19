@@ -40,7 +40,7 @@ describe("game controls", () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     const record = vi.fn();
     act(() => root.render(<WordRush onRecord={record} />));
-    expect(host.querySelector("input")!.readOnly).toBe(true);
+    expect(host.querySelector("input")!.readOnly).toBe(false);
     click("Start sprint");
     expect(document.activeElement).toBe(host.querySelector("input"));
     const word = host.querySelector("[class*=rushWord]")!.getAttribute("aria-label")!;
@@ -61,6 +61,38 @@ describe("game controls", () => {
     expect(host.querySelector("input")!.value).toBe("");
     act(() => vi.advanceTimersByTime(20000));
     expect(record).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps Rush editable before focus and lets a tap start or resume mobile typing", () => {
+    const record = vi.fn();
+    const editableAtFocus: boolean[] = [];
+    const nativeFocus = HTMLInputElement.prototype.focus;
+    vi.spyOn(HTMLInputElement.prototype, "focus").mockImplementation(function (this: HTMLInputElement, options) {
+      editableAtFocus.push(!this.readOnly && !this.disabled);
+      nativeFocus.call(this, options);
+    });
+    act(() => root.render(<WordRush onRecord={record} />));
+    const field = host.querySelector("input")!;
+    expect(field.readOnly).toBe(false);
+    act(() => field.click());
+    expect(host.textContent).toContain("Pause");
+    expect(document.activeElement).toBe(field);
+    const word = host.querySelector("[class*=rushWord]")!.getAttribute("aria-label")!;
+    input(word + " ");
+    expect(field.value).toBe("");
+    click("Pause");
+    const pausedScore = host.textContent;
+    input("ignored");
+    expect(host.textContent).toBe(pausedScore);
+    act(() => field.click());
+    expect(host.textContent).toContain("Pause");
+    expect(editableAtFocus).toEqual([true, true]);
+    act(() => root.render(<WordRush onRecord={record} active={false} />));
+    expect(field.disabled).toBe(true);
+    act(() => root.render(<WordRush onRecord={record} active />));
+    expect(field.disabled).toBe(false);
+    click("Resume sprint");
+    expect(editableAtFocus.at(-1)).toBe(true);
   });
 
   it("starts Tide, clears a displayed word, and freezes when focus leaves the game", () => {
