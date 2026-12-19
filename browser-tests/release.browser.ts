@@ -197,3 +197,21 @@ test("preselected practice accepts accented and non-Latin target characters", as
   for (const character of ["e\u0301", "é", "é", " ", "ش", "ش", "ش"]) await page.keyboard.insertText(character);
   await expect(page.locator(".typing-text .correct")).toHaveCount(7);
 });
+
+test("Word Rush accepts a direct tap before starting and after pausing", async ({ page }) => {
+  await page.goto("/typing-games/");
+  await page.getByRole("button", { name: /Word Rush/ }).click();
+  const input = page.getByRole("textbox", { name: "Type the Word Rush word" });
+  await expect(input).toBeEditable();
+  await input.click();
+  await expect(input).toBeFocused();
+  await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+  const word = await page.locator("[data-game='rush'] [class*='rushWord']").getAttribute("aria-label");
+  await page.keyboard.insertText(word + " ");
+  await expect(input).toHaveValue("");
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(input).toBeEditable();
+  await input.click();
+  await expect(input).toBeFocused();
+  await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+});
