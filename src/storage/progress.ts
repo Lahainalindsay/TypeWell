@@ -1,3 +1,4 @@
+import { validateRoutine, type PracticeRoutine, type RoutineStage } from "../features/training/routine";
 import type { CertificateResult } from "../features/certificate/result";
 import type { Keystroke, Metrics } from "../engine/types";
 import type { WeakCombination, WeakKey } from "../engine/weakKeys";
@@ -15,6 +16,7 @@ export interface SessionRecord {
   strokes?: Keystroke[];
   rhythmMeasured?: boolean;
   certificate?: CertificateResult;
+  routine?: { id: string; stage: RoutineStage };
 }
 
 export interface ProgressData {
@@ -24,6 +26,7 @@ export interface ProgressData {
   sessions: SessionRecord[];
   strokes: Keystroke[];
   rhythmBest: number;
+  routine?: PracticeRoutine;
   settings: {
     theme: "dark" | "light" | "system";
     showLiveMetrics: boolean;
@@ -101,6 +104,7 @@ export function validateProgress(value: unknown): ProgressData {
   return {
     ...defaultProgress,
     ...candidate,
+    routine: validateRoutine(candidate.routine),
     settings: { ...defaultProgress.settings, ...(candidate.settings ?? {}) },
     completedLessons: candidate.completedLessons.filter((id): id is string => typeof id === "string"),
     sessions: candidate.sessions

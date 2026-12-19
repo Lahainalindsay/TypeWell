@@ -215,3 +215,72 @@ test("Word Rush accepts a direct tap before starting and after pausing", async (
   await expect(input).toBeFocused();
   await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
 });
+
+test("completes and resumes a five-minute routine using actual sessions", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/progress/");
+  await page.getByRole("button", { name: "Start my routine", exact: true }).click();
+  await page.reload();
+  await page.getByRole("link", { name: "Continue baseline test", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: /five-minute routine/ })).toBeVisible();
+  await page.clock.install();
+  await typePassage(page, 3);
+  await page.clock.fastForward(61_000);
+  let report = page.getByRole("dialog", { name: "Your typing results" });
+  await report.getByRole("link", { name: "Continue my routine" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /Focused practice/ })).toBeVisible();
+  await page.clock.install();
+  await typePassage(page);
+  await page.clock.fastForward(181_000);
+  report = page.getByRole("dialog", { name: "Your typing results" });
+  await expect(report.getByText("Step saved.", { exact: false })).toBeVisible();
+  await report.getByRole("link", { name: "Continue my routine" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /Retest/ })).toBeVisible();
+  await page.clock.install();
+  await typePassage(page);
+  await page.clock.fastForward(61_000);
+  await page.getByRole("link", { name: "View routine results" }).click();
+  await expect(page.getByRole("heading", { name: "Routine complete" })).toBeVisible();
+  const routine = await page.evaluate(() => JSON.parse(localStorage.getItem("wpmtest.progress.v1")!).routine);
+  expect(routine.baseline.metrics.elapsedMs).toBe(60_000);
+  expect(routine.retest.metrics.elapsedMs).toBe(60_000);
+  expect(routine.baseline.metrics.correctCharacters).toBe(19);
+  expect(routine.retest.metrics.correctCharacters).toBe(22);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Routine complete" })).toBeVisible();
+});
+
+test("Resources sections and sponsored gear remain accessible", async ({ page }) => {
+  await page.goto("/resources/");
+  await page.getByRole("link", { name: "Typing gear", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Gear for typing practice and desk setup" })).toBeInViewport();
+  await expect(page.locator('main a[rel="sponsored"]')).toHaveCount(6);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  await page.getByRole("link", { name: "Tools & guides", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Understand your score" })).toBeInViewport();
+});
+
+test("localized and revival reports retain measured scores and certificates", async ({ page }) => {
+  await page.goto("/fr/test-de-vitesse-de-frappe/");
+  await page.clock.install();
+  const field = page.locator("textarea.typing-capture-input");
+  await field.click();
+  await page.keyboard.insertText("école ");
+  await page.clock.fastForward(61_000);
+  const localized = page.locator('section[aria-label]').filter({ has: page.locator('button').filter({ hasText: /certificat/i }) }).last();
+  await expect(localized).toBeVisible();
+  expect(await localized.evaluate(element => getComputedStyle(element).backgroundColor)).toBe("rgb(255, 250, 240)");
+  expect(await localized.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+  await localized.getByRole("button", { name: /certificat/i }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+
+  await page.goto("/language-revival/cherokee/typing-test/");
+  await page.clock.install();
+  await page.getByRole("textbox", { name: "Type the displayed text", exact: true }).fill("ᎣᏏᏲ");
+  await page.clock.fastForward(61_000);
+  const revival = page.getByRole("region", { name: "Your copying result" });
+  await expect(revival).toBeVisible();
+  await expect(revival).toContainText("Copy accuracy");
+  await revival.getByRole("button", { name: "Create certificate", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Typing certificate" })).toBeVisible();
+});
