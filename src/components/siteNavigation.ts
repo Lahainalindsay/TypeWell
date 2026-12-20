@@ -70,9 +70,10 @@ export const navigationGroups = [
     { title: "Build your skills", links: [linkTypingPractice, linkTouchTypingLessons, linkWeakKeyPractice, linkTypingGames, linkRhythmTrainer, linkProgress] }
   ] },
   { label: "For Work", sections: [
+    { title: "Professional training", links: [["/professionals/#career-pathways", "Career pathways"], ["/professionals/#personalized-training", "Personalized weak-key training"]] },
     { title: "Professional tests", links: [linkEmploymentTypingTest, linkDataEntryTypingTest, linkCustomerServiceTypingTest, linkKeyTypingTest, linkKphTypingTest, ["/transcription-typing-practice/", "Transcription Practice"]] },
     { title: "Data entry practice", links: [linkAlphanumeric, linkNamesAddresses, linkCurrencyDates, linkInvoicesOrders] }
-  ], hub: ["/professionals/", "View all professional tests"] },
+  ], hub: ["/professionals/", "Professional Typing & Career Skills"] },
   { label: "Languages", sections: [
     { title: "Typing tests by language", links: typingLanguageLinks },
   ] },
