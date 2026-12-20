@@ -14,6 +14,7 @@ import {
 
 export default function ProfessionalTrainer() {
   const input = useRef<HTMLTextAreaElement>(null);
+  const [assessmentKeys,setAssessmentKeys]=useState<string[]>([]);
   const [strokes, setStrokes] = useState<Keystroke[]>([]);
   const [mode, setMode] = useState<DrillMode>("office");
   const [variation, setVariation] = useState(0);
@@ -33,11 +34,13 @@ export default function ProfessionalTrainer() {
   },[deadline]);
 
   useEffect(() => {
-    setStrokes(loadProgress().strokes);
+    const progress=loadProgress();
+    setStrokes(progress.strokes);
+    setAssessmentKeys([...new Set(progress.sessions.filter(s=>s.professionalFields||s.comparison?.category==="Numeric keypad").slice(-10).reverse().flatMap(s=>(s.weakKeys??[]).map(k=>k.key)))].filter(k=>/^[!-~]$/.test(k)));
   }, []);
 
   const diagnostics=professionalDiagnostics(strokes);
-  const keys = retryKeys.length ? retryKeys : [...new Set([...professionalWeakKeys(strokes, mode).map(item => item.key),...diagnostics.slow.map(x=>x.key),...diagnostics.combinations.flatMap(x=>Array.from(x.key))])].filter(key=>mode!=="numeric"||/^[0-9.]$/.test(key)).slice(0,5);
+  const keys = retryKeys.length ? retryKeys : [...new Set([...assessmentKeys,...professionalWeakKeys(strokes, mode).map(item => item.key),...diagnostics.slow.map(x=>x.key),...diagnostics.combinations.flatMap(x=>Array.from(x.key))])].filter(key=>mode!=="numeric"||/^[0-9.]$/.test(key)).slice(0,5);
   // A late history load should never change an exercise after typing has begun.
   const [activeTarget, setActiveTarget] = useState<string | null>(null);
   const target = activeTarget ?? buildProfessionalDrill(mode, keys, variation);
