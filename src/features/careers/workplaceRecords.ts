@@ -38,13 +38,26 @@ export function scoreRecord(fields: readonly (readonly [string,string])[], entri
  return {correct,total:fields.length,accuracy:fields.length?100*correct/fields.length:0,missed:fields.filter(([key,value])=>entries[key]!==value).map(([key])=>key)};
 }
 
-/** Deterministic fictional variations; preserve financial arithmetic and leading zeros. */
+export const recordCounts: Record<WorkplaceMode,number>={administration:30,inventory:50,appointments:30,legal:30,support:40,invoices:40,virtual:30,transcription:30};
+const names=["Morgan Ellis","Jamie Rivera","Casey Brooks","Jordan Chen","Avery Patel","Robin Hayes","Taylor Reed","Cameron Park"];
+const topics=["Budget review","Vendor onboarding","Staff orientation","Quarterly planning","Equipment audit","Client briefing","Project handoff","Training session"];
+const pad=(n:number,width=4)=>String(n).padStart(width,"0");
+const money=(cents:number)=>"$"+(cents/100).toFixed(2);
 export function getWorkplaceRecord(mode: WorkplaceMode,index:number): [string,string][] {
- const bank=workplaceRecords[mode];
- const cycle=Math.floor(index/bank.length);
- const record=bank[index%bank.length];
- return Object.entries(record).map(([key,value])=>{
-   if(!cycle || !/^(Reference|Customer ID|Patient ID|Invoice number|Order reference|Ticket|Order|Matter|Product code)$/.test(key)) return [key,value];
-   return [key,value.replace(/\d+$/,digits=>String((Number(digits)+cycle*17)%10**digits.length).padStart(digits.length,"0"))];
- });
+ const i=((Math.floor(index)%recordCounts[mode])+recordCounts[mode])%recordCounts[mode];
+ const n=i+1, name=names[i%names.length], topic=topics[i%topics.length];
+ const date=pad(1+Math.floor(i/28),2)+"/"+pad(1+i%28,2)+"/2027";
+ const time=pad(8+i%4,2)+":"+pad((i*15)%60,2)+" AM";
+ const id=pad(81+n*17,5), amount=1200+n*137, tax=Math.round(amount*.05);
+ const records:Record<WorkplaceMode,Record<string,string>>={
+ invoices:{"Invoice number":"INV-"+id,"Customer ID":"AC-"+pad(n*13,5),"Subtotal":money(amount),"Tax":money(tax),"Total":money(amount+tax)},
+ appointments:{"Patient name":name,"Patient ID":"PT-"+id,"Appointment":date,"Time":time,"Reference":"MED-"+pad(n*19)},
+ inventory:{"Product code":"SKU-"+["A","B","O","I"][i%4]+id,"Warehouse":"WH-"+pad(1+i%9,2),"Quantity":pad(n*3),"Unit price":money(amount),"Order reference":"PO-"+id},
+ support:{"Ticket":"CS-"+id,"Customer":name,"Email":"customer"+n+"@example.com","Order":"ORD-"+pad(n*23,5),"Status":["Awaiting response","Resolved","Pending review","Escalated"][i%4]},
+ administration:{"Meeting":topic,"Date":date,"Time":time,"Room":["A","B","C"][i%3]+"-"+pad(100+n,3),"Reference":"ADM-"+id},
+ legal:{"Matter":"CIV-2027-"+id,"Document":["Notice of hearing","Request for records","Document index","Correspondence log"][i%4],"Filed":date,"Exhibit":"Exhibit "+["A","B","C"][i%3]+"-"+pad(n,2),"Reference":"DOC-"+id},
+ virtual:{"Project":topic,"Due":date,"Contact":"team"+n+"@example.com","Task":["Proofread draft","Confirm meeting","Update calendar","Prepare summary"][i%4],"Reference":"VA-"+id},
+ transcription:{"Speaker":"Speaker "+(1+i%3),"Timestamp":"00:"+pad(i%60,2)+":"+pad(n*7%60,2),"Transcript":"Please confirm the "+topic.toLowerCase()+" scheduled for "+date+" at "+time+".","Reference":"TR-"+id}
+ };
+ return Object.entries(records[mode]);
 }
