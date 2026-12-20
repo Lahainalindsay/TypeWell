@@ -1,3 +1,4 @@
+import {careerPaths} from "../../src/features/careers/careerPaths";
 import { Breadcrumbs } from "../../src/components/Breadcrumbs";
 import WorkplaceLab from "../../src/features/careers/WorkplaceLab";
 import "./professional-center.css";
@@ -87,7 +88,7 @@ export default function ProfessionalsPage() {
       <div className="professional-links">{category.links.map(([href, title, description]) => <a href={href} key={href}><strong>{title}</strong><span>{description}</span><span aria-hidden="true">↗</span></a>)}</div>
     </section>)}</div>
     </section>
-    <section id="career-pathways" className="professional-careers" aria-labelledby="career-heading"><p className="pc-eyebrow">Career development</p><h2 id="career-heading">Prepare for your profession</h2><p>Choose a training sequence that matches the work you want to do. Each pathway uses existing assessments and practice exercises to build transferable skills.</p><div className="professional-career-grid">{careers.map(([title, description, links]) => <article key={title}><h3>{title}</h3><p>{description}</p><ol>{links.map(([href,label]) => <li key={href}><a href={href}>{label}</a></li>)}</ol></article>)}</div></section>
+    <section id="career-pathways" className="professional-careers" aria-labelledby="career-heading"><p className="pc-eyebrow">Career development</p><h2 id="career-heading">Prepare for your profession</h2><p>Choose a training sequence that matches the work you want to do. Each pathway uses existing assessments and practice exercises to build transferable skills.</p><div className="professional-career-grid">{careers.map(([title, description, links], index) => <article key={title}><h3>{title}</h3><p>{description}</p><a href={`/professionals/careers/${careerPaths[index][0]}/`}>Start career training →</a><ol>{links.map(([href,label]) => <li key={href}><a href={href}>{label}</a></li>)}</ol></article>)}</div></section>
     <section id="personalized-training" className="professional-training" aria-labelledby="training-heading"><p className="pc-eyebrow">Your personal development</p><h2 id="training-heading">Stop practicing what you already know.</h2><h3>Personalized professional weak-key practice</h3><p>Turn recent typing mistakes into focused workplace exercises. Your practice history stays in your browser.</p><ProfessionalTrainer /></section>
     <nav className="professional-other" aria-label="More workplace typing skills"><span>More workplace skills</span><a href="/typing-test/code/">Coding symbols</a><a href="/typing-test-with-punctuation/">Punctuation</a><a href="/transcription-typing-practice/">Audio transcription practice</a></nav>
     <section className="professional-explainer" aria-labelledby="practice-sequence">
