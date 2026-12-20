@@ -20,7 +20,7 @@ export default function WorkplaceLab({initialMode="invoices"}:{initialMode?:Work
  const last=attempts.at(-1);
  const weak=Object.entries(attempts.reduce<Record<string,number>>((acc,a)=>{for(const key of a.missed)acc[key]=(acc[key]??0)+1;return acc},{})).sort((a,b)=>b[1]-a[1]).slice(0,3);
  function reset(){setEntries({});setStart(null);setElapsed(null);setRetry(null)}
- function submit(){if(start===null||elapsed!==null)return;const seconds=Math.max(1,Math.round((Date.now()-start)/1000));setElapsed(seconds);if(!retry){const next=[...history,{mode,correct:score.correct,total:score.total,seconds,missed:score.missed}].slice(-100);setHistory(next);try{localStorage.setItem(storageKey,JSON.stringify(next))}catch{}}}
+ function submit(){if(start===null||elapsed!==null)return;const seconds=Math.max(1,Math.round((Date.now()-start)/1000));setElapsed(seconds);if(!retry){const next=[...history,{mode,correct:score.correct,total:score.total,seconds,missed:score.missed}].slice(-100);setHistory(next);try{localStorage.setItem(storageKey,JSON.stringify(next));window.dispatchEvent(new Event("professional-record-saved"))}catch{}}}
  return <div className="pc-lab-shell">
  <label htmlFor="pc-mode">Choose a workplace task</label>
  <select id="pc-mode" value={mode} onChange={e=>{setMode(e.target.value as WorkplaceMode);setIndex(0);reset()}}>{Object.entries(labels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select>
