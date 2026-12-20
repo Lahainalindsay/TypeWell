@@ -641,7 +641,7 @@ a.pathway-primary {
 }
 
 /* Flagship links directly below the home typing test. */
-.home-flagship-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin:2rem 0;align-items:start}
+.home-flagship-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin:2rem 0}
 .home-flagship-grid .home-living-languages{margin:0;min-width:0}
 .home-flagship-grid .living-languages-feature{grid-template-columns:minmax(0,1fr)}
 .home-flagship-grid .living-languages-feature img{position:static;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
@@ -649,6 +649,7 @@ a.pathway-primary {
 .home-work-feature>img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 .home-work-copy{padding:clamp(1rem,3vw,2rem);display:grid;gap:.8rem;justify-items:start}
 .home-work-copy h2,.home-work-copy p{margin:0}
+.home-work-copy h2{font-size:clamp(1.65rem,3.5vw,2.75rem);line-height:1.1}
 .home-work-copy p{color:var(--muted);line-height:1.6}
 .home-work-copy nav{display:flex;flex-wrap:wrap;gap:.5rem 1rem}
 .home-work-copy nav a{color:var(--accent)}

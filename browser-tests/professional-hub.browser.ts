@@ -11,11 +11,14 @@ test("keeps the typing test first and links to professional tools and approved L
   await expect(revival.getByRole("link", { name: "How this started" })).toHaveAttribute("href", /wpmtest-language-revival\.lahainalindsay9111\.chatgpt\.site/);
   await expect(revival.getByRole("img")).toHaveAttribute("src", /living-languages-1200\.webp/);
   const locations = await page.locator(".home-flagship-grid > section").evaluateAll(nodes =>
-    nodes.map(node => ({ id: node.getAttribute("aria-labelledby"), top: node.getBoundingClientRect().top })),
+    nodes.map(node => ({ id: node.getAttribute("aria-labelledby"), top: node.getBoundingClientRect().top, height: node.getBoundingClientRect().height })),
   );
   expect(locations.map(item => item.id)).toEqual(["home-work-heading", "living-languages-heading"]);
   if (page.viewportSize()!.width <= 720) expect(locations[0].top).toBeLessThan(locations[1].top);
-  else expect(locations[0].top).toBe(locations[1].top);
+  else {
+    expect(locations[0].top).toBe(locations[1].top);
+    expect(locations[0].height).toBeCloseTo(locations[1].height);
+  }
 
   const toggle = page.getByRole("button", { name: "Menu", exact: true });
   if (await toggle.isVisible()) await toggle.click();

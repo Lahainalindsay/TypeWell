@@ -29,7 +29,7 @@ export function HomePage({ test }: { test: React.ReactNode }) {
     <div className="home-flagship-grid">
     <section className="home-work-feature" aria-labelledby="home-work-heading">
       <img src="/images/journal/career-development.webp" alt="" width="600" height="338" loading="lazy" decoding="async" />
-      <div className="home-work-copy"><p className="living-languages-kicker">Build skills. Build your career.</p><h2 id="home-work-heading">Professional Typing &amp; Career Skills</h2><p>Prepare for employment assessments, practice realistic workplace data entry and train your weakest keys.</p><a className="button pathway-primary" href="/professionals/">Explore professional typing <span aria-hidden="true">→</span></a><nav aria-label="Popular professional tools"><a href="/data-entry-typing-test/">Data entry</a><a href="/data-entry-practice/alphanumeric/">Alphanumeric</a><a href="/transcription-typing-practice/">Transcription</a></nav></div>
+      <div className="home-work-copy"><h2 id="home-work-heading">Professional Typing &amp; Career Skills</h2><p>Prepare for employment assessments, practice realistic workplace data entry and train your weakest keys.</p><a className="button pathway-primary" href="/professionals/">Explore professional typing <span aria-hidden="true">→</span></a><nav aria-label="Popular professional tools"><a href="/data-entry-typing-test/">Data entry</a><a href="/data-entry-practice/alphanumeric/">Alphanumeric</a><a href="/transcription-typing-practice/">Transcription</a></nav></div>
     </section>
     <section className="home-living-languages" id="living-languages" aria-labelledby="living-languages-heading">
       <div className="living-languages-feature">
