@@ -1,10 +1,11 @@
 import { Breadcrumbs } from "../../src/components/Breadcrumbs";
+import ProfessionalTrainer from "../../src/features/careers/ProfessionalTrainer";
 import type { Metadata } from "next";
 import { absoluteUrl } from "../../src/lib/seo/site";
 
 export const metadata: Metadata = {
-  title: "Professional Typing Tests & Job Skills | WPMTest",
-  description: "Practice job-specific typing skills with free professional typing tests for data entry, 10-key, numeric keypad, numbers, punctuation, office work and more.",
+  title: "Professional Typing Tests & Business Typing Practice | WPMTest",
+  description: "Free employment typing tests, business typing practice, data entry, alphanumeric and 10-key assessments, transcription and personalized weak-key training.",
   alternates: { canonical: "/professionals/" },
   openGraph: {
     title: "Professional Typing Tests | WPMTest",
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Professional Typing Tests & Job Skills | WPMTest",
+    title: "Professional Typing Tests & Business Typing Practice | WPMTest",
     description: "Free job-specific typing tests and practice for data entry, 10-key, numeric work and professional keyboard skills.",
     images: [absoluteUrl("/og-default.png")]
   }
@@ -46,6 +47,17 @@ const categories = [
   ] }
 ] as const;
 
+const careers = [
+ ["Administrative assistant","Practice business correspondence, contact records and punctuation.",[["/typing-test-for-employment/","Baseline employment test"],["/data-entry-practice/names-addresses/","Contact records"],["/typing-test-with-punctuation/","Business punctuation"]]],
+ ["Data entry specialist","Train exact identifiers, dates and full record entry.",[["/data-entry-practice/alphanumeric/","Alphanumeric drills"],["/data-entry-practice/currency-dates/","Currency and dates"],["/data-entry-typing-test/","Full record assessment"]]],
+ ["Medical receptionist","Practice fictional contact records, dates and appointment-style audio.",[["/data-entry-practice/names-addresses/","Contact records"],["/data-entry-practice/currency-dates/","Dates and amounts"],["/transcription-typing-practice/","Audio practice"]]],
+ ["Legal assistant","Build accurate prose copying, punctuation and listening skills.",[["/typing-test-for-employment/","Prose assessment"],["/typing-test-with-punctuation/","Punctuation"],["/transcription-typing-practice/","Audio practice"]]],
+ ["Customer service representative","Prepare for support messages and accurate customer records.",[["/customer-service-typing-test/","Support typing test"],["/data-entry-practice/names-addresses/","Customer records"],["/transcription-typing-practice/","Listening practice"]]],
+ ["Accounting and bookkeeping","Focus on keypad speed, exact currency and invoice details.",[["/10-key-typing-test/","10-key test"],["/data-entry-practice/currency-dates/","Currency practice"],["/data-entry-practice/invoices-orders/","Invoices and orders"]]],
+ ["Virtual assistant","Practice general office typing and mixed administrative records.",[["/typing-test-for-employment/","Employment test"],["/data-entry-practice/","Record practice"],["/customer-service-typing-test/","Business messages"]]],
+ ["Transcriptionist","Build listening accuracy, punctuation and sustained typing.",[["/transcription-typing-practice/","Audio transcription"],["/typing-test-with-punctuation/","Punctuation"],["/5-minute-typing-test/","Sustained typing"]]]
+] as const;
+
 export default function ProfessionalsPage() {
   const jsonLd = {
     "@context": "https://schema.org",
@@ -59,12 +71,16 @@ export default function ProfessionalsPage() {
   return <main id="main-content" tabIndex={-1} className="tw-standalone">
       <Breadcrumbs items={[{ name: "Professional Typing Tests", url: "/professionals/" }]} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-    <h1>Professional Typing Tests</h1>
-    <p className="lead">Prepare for workplace typing and data-entry assessments. Choose prose typing, structured records, or numeric keypad work based on the job you want.</p>
+    <header className="professional-hero"><div><p className="living-languages-kicker">Build skills. Build confidence. Build your career.</p><h1>Professional Typing Tests &amp; Workplace Skills</h1><p className="lead">Prepare for employment assessments with business typing practice, realistic data entry and personalized training. Free, no sign-up required.</p><div className="professional-hero-actions"><a className="button pathway-primary" href="#professional-tests">Explore assessments</a><a href="#career-pathways">Choose your profession</a><a href="#personalized-training">Train weak keys</a></div></div><img src="/images/journal/career-development.webp" width="600" height="338" alt="" decoding="async" /></header>
+    <nav className="professional-jump" aria-label="Professional training options"><a href="#professional-tests">By test</a><a href="#career-pathways">By profession</a><a href="#personalized-training">By skill</a></nav>
+    <section id="professional-tests" aria-labelledby="professional-tests-heading"><h2 id="professional-tests-heading">Professional assessments and practice</h2>
     <div className="professional-categories">{categories.map((category) => <section className="professional-category" key={category.heading}>
       <div><h2>{category.heading}</h2><p>{category.description}</p></div>
       <div className="professional-links">{category.links.map(([href, title, description]) => <a href={href} key={href}><strong>{title}</strong><span>{description}</span><span aria-hidden="true">↗</span></a>)}</div>
     </section>)}</div>
+    </section>
+    <section id="career-pathways" className="professional-careers" aria-labelledby="career-heading"><h2 id="career-heading">Prepare for your profession</h2><p>Choose a training sequence that matches the work you want to do. These are practice pathways, not employer certification requirements.</p><div className="professional-career-grid">{careers.map(([title, description, links]) => <article key={title}><h3>{title}</h3><p>{description}</p><ol>{links.map(([href,label]) => <li key={href}><a href={href}>{label}</a></li>)}</ol></article>)}</div></section>
+    <section id="personalized-training" className="professional-training" aria-labelledby="training-heading"><h2 id="training-heading">Personalized professional weak-key practice</h2><p>Turn recent typing mistakes into focused workplace exercises. Your practice history stays in your browser.</p><ProfessionalTrainer /></section>
     <nav className="professional-other" aria-label="More workplace typing skills"><span>More workplace skills</span><a href="/typing-test/code/">Coding symbols</a><a href="/typing-test-with-punctuation/">Punctuation</a><a href="/transcription-typing-practice/">Audio transcription practice</a></nav>
     <section className="professional-explainer" aria-labelledby="practice-sequence">
       <h2 id="practice-sequence">Practice one workplace task at a time</h2>
