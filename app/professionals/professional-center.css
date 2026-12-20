@@ -26,3 +26,6 @@
 .pc-lab-shell .pc-field-feedback{font-size:.85rem;overflow-wrap:anywhere}
 .professional-center .professional-training{padding:clamp(1rem,3vw,2rem);border:1px solid var(--tw-line);border-radius:18px}
 @media(max-width:700px){.pc-feature-grid,.pc-lab-grid{grid-template-columns:1fr}}
+
+.pc-dashboard table{width:100%;border-collapse:collapse}.pc-dashboard th,.pc-dashboard td{text-align:left;padding:.6rem;border-bottom:1px solid #aaa}.pc-dashboard meter{max-width:100%}.pc-dashboard .pc-feature-grid>div{padding:1rem;border:1px solid #aaa;border-radius:12px}.professional-center textarea{width:100%;box-sizing:border-box;font-size:1rem}
+@media print{body.pc-print-report *{visibility:hidden}body.pc-print-report #my-performance,body.pc-print-report #my-performance *{visibility:visible;color:#111!important;background:white!important}body.pc-print-report #my-performance{position:absolute;left:0;top:0;width:100%;margin:0;padding:1rem;box-sizing:border-box}body.pc-print-report #my-performance button,body.pc-print-report #my-performance select,body.pc-print-report #my-performance label,body.pc-print-report #my-performance a{display:none}body.pc-print-report #my-performance tr{break-inside:avoid}}
