@@ -400,6 +400,7 @@ function DataEntryTrainer({ path, progress, setProgress, onRecord, setFocus, go,
       id: crypto.randomUUID(), date: new Date().toISOString(), type: isTest ? "test" : "practice", label: profile.title,
       metrics: utilityMetrics(correctCharacters, Math.max(0, total - correctCharacters), Math.max(1, total), elapsedMs), weakKeys: [], weakCombinations: []
     };
+    session.professionalFields = { accuracy: result.accuracy, correct: result.correctFields, total: result.fieldsAttempted, fieldsPerMinute: result.fieldsPerMinute, practice: result.byType.filter(group => group.correct < group.total).map(group => group.practice) };
     if (isTest) session.certificate = dataEntryCertificateResult(session, result);
     setReport(result); setFinished(session); onRecord(session); trackEvent("data_entry_completed", { testType: "data-entry", accuracyRange: metricRange(result.accuracy) });
   }
