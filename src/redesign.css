@@ -273,7 +273,7 @@ body:has(.focus-active) > .site-header, body:has(.focus-active) > .site-footer {
 /* Professional category page: retain all existing destinations in a clearer hierarchy. */
 .professional-categories { display: grid; gap: 3rem; margin-top: 3rem; }
 .professional-category > div:first-child { max-width: 680px; }
-.professional-category h2 { font-size: clamp(1.5rem,3vw,2.2rem); margin: 0 .0rem .4rem; }
+.professional-category :is(h2, h3) { font-size: clamp(1.5rem,3vw,2.2rem); margin: 0 .0rem .4rem; }
 .professional-category p, .professional-explainer p { color: var(--muted); line-height: 1.65; }
 .professional-links { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; margin-top: 1rem; }
 .professional-links a { display: grid; grid-template-columns: 1fr auto; gap: .5rem; min-height: 115px; padding: 1.15rem; color: var(--text); background: var(--tw-surface); border: 1px solid var(--tw-line); border-radius: 12px; text-decoration: none; }

@@ -1,3 +1,4 @@
+import { align } from "../transcription/scoring";
 import { analyzeWeakKeys } from "../../engine/weakKeys";
 import type { Keystroke } from "../../engine/types";
 
@@ -8,28 +9,60 @@ export const drillBanks = {
 } as const;
 export type DrillMode = keyof typeof drillBanks;
 
+const isPracticeKey = (key: string, mode: DrillMode) =>
+  mode === "numeric" ? /^[0-9.]$/.test(key) : /^[!-~]$/.test(key);
+
+export const professionalDrillInputLimit = 1000;
+
 export function professionalWeakKeys(strokes: Keystroke[], mode: DrillMode) {
-  const eligible = strokes.filter(s => mode === "numeric" ? /^[0-9.]$/.test(s.expected) : /^[A-Za-z0-9.,;:!?$/'|@()-]$/.test(s.expected));
-  return analyzeWeakKeys(eligible).slice(0, 5);
+  return analyzeWeakKeys(strokes.filter(stroke => isPracticeKey(stroke.expected, mode))).slice(0, 5);
 }
 
 export function buildProfessionalDrill(mode: DrillMode, keys: string[], variation = 0) {
-  const bank = drillBanks[mode];
-  const ranked = bank.map((text, i) => ({ text, i, score: keys.reduce((sum, key) => sum + text.split(key).length - 1, 0) }))
-    .sort((a,b) => b.score-a.score || ((a.i+variation)%bank.length)-((b.i+variation)%bank.length));
-  const selected = ranked.slice(0,3).map(x=>x.text);
-  const missing = keys.filter(k=>!selected.some(line=>line.includes(k)));
-  if (missing.length) selected.push(missing.map(k=>k.repeat(3)).join(" "));
+  const targets = [...new Set(keys.filter(key => isPracticeKey(key, mode)))];
+  const ranked = drillBanks[mode].map(text => ({
+    text,
+    score: targets.reduce((sum, key) => sum + text.split(key).length - 1, 0),
+  })).sort((a, b) => b.score - a.score);
+
+  const alternatives = ranked.slice(2);
+  const selected: string[] = [ranked[0].text, ranked[1].text, alternatives[variation % alternatives.length].text];
+  const missing = targets.filter(key => !selected.some(line => line.includes(key)));
+  if (missing.length) selected.push(missing.map(key => key.repeat(3)).join(" "));
   return selected.join("\n");
 }
 
-export function scoreProfessionalDrill(target: string, entered: string) {
-  const expected = Array.from(target), actual = Array.from(entered);
+export function scoreProfessionalDrill(target: string, entered: string, mode: DrillMode = "office") {
+  const expected = Array.from(target);
+  const edits = align(expected, Array.from(entered));
   let correct = 0;
-  const misses = new Map<string,number>();
-  for(let i=0;i<expected.length;i++){
-    if(expected[i]===actual[i]) correct++;
-    else if(i<actual.length && expected[i] !== "\n") misses.set(expected[i],(misses.get(expected[i])??0)+1);
+  let extra = 0;
+  let omitted = 0;
+  let incorrect = 0;
+  const misses = new Map<string, number>();
+
+  // Unfinished text affects the overall score but doesn't identify weak keys.
+  let lastTypedEdit = edits.length - 1;
+  while (lastTypedEdit >= 0 && edits[lastTypedEdit].kind === "deletion") lastTypedEdit -= 1;
+  for (const [index, edit] of edits.entries()) {
+    switch (edit.kind) {
+      case "match": correct += 1; break;
+      case "insertion": extra += 1; break;
+      case "deletion": omitted += 1; break;
+      case "substitution": incorrect += 1; break;
+    }
+    if (index <= lastTypedEdit && (edit.kind === "deletion" || edit.kind === "substitution") && isPracticeKey(edit.expected, mode)) {
+      misses.set(edit.expected, (misses.get(edit.expected) ?? 0) + 1);
+    }
   }
-  return {correct, total: expected.length, accuracy: Math.round(100*correct/Math.max(expected.length,actual.length,1)*10)/10, complete: actual.length>=expected.length, misses:[...misses].sort((a,b)=>b[1]-a[1]).map(([key,errors])=>({key,errors}))};
+
+  return {
+    correct,
+    total: expected.length,
+    extra,
+    omitted,
+    incorrect,
+    accuracy: Math.round(1000 * correct / Math.max(expected.length + extra, 1)) / 10,
+    misses: [...misses].sort((a, b) => b[1] - a[1]).map(([key, errors]) => ({ key, errors })),
+  };
 }

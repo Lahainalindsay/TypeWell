@@ -1,33 +1,98 @@
 "use client";
-import { useEffect, useState } from "react";
-import { loadProgress } from "../../storage/progress";
+
+import { useEffect, useRef, useState } from "react";
 import type { Keystroke } from "../../engine/types";
-import { buildProfessionalDrill, professionalWeakKeys, scoreProfessionalDrill, type DrillMode } from "./professionalDrills";
+import { loadProgress } from "../../storage/progress";
+import {
+  buildProfessionalDrill,
+  professionalDrillInputLimit,
+  professionalWeakKeys,
+  scoreProfessionalDrill,
+  type DrillMode,
+} from "./professionalDrills";
 
 export default function ProfessionalTrainer() {
-  const [strokes,setStrokes]=useState<Keystroke[]>([]);
-  const [mode,setMode]=useState<DrillMode>("office");
-  const [variation,setVariation]=useState(0);
-  const [entered,setEntered]=useState("");
-  const [checked,setChecked]=useState(false);
-  const [focus,setFocus]=useState<string[]>([]);
-  useEffect(()=>{setStrokes(loadProgress().strokes)},[]);
-  const weak=professionalWeakKeys(strokes,mode);
-  const keys=focus.length?focus:weak.map(k=>k.key);
-  const target=buildProfessionalDrill(mode,keys,variation);
-  const result=scoreProfessionalDrill(target,entered);
-  function reset(){setEntered("");setChecked(false);}
-  return <div className="professional-trainer">
-    <label htmlFor="professional-mode">Practice focus</label>
-    <select id="professional-mode" value={mode} onChange={e=>{setMode(e.target.value as DrillMode);setFocus([]);reset()}}>
-      <option value="office">Business correspondence</option><option value="records">Alphanumeric records</option><option value="numeric">Numeric and 10-key patterns</option>
-    </select>
-    <p>{keys.length ? "Target characters: "+keys.join(" · ") : "No repeated weak keys detected in your saved history yet. Start with this baseline drill, or take an employment typing test first."}</p>
-    <p className="professional-drill-source" aria-label="Text to copy">{target}</p>
-    <label htmlFor="professional-drill">Copy the text exactly, including line breaks</label>
-    <textarea id="professional-drill" rows={5} value={entered} onChange={e=>{setEntered(e.target.value);setChecked(false)}} spellCheck={false} autoCapitalize="off" autoCorrect="off" />
-    <div className="professional-hero-actions"><button type="button" disabled={!entered.length} onClick={()=>setChecked(true)}>Check accuracy</button><button type="button" onClick={()=>{setVariation(v=>v+1);reset()}}>New exercise</button></div>
-    {checked && <div role="status"><h3>{result.accuracy}% exact-position accuracy</h3><p>{result.correct} of {result.total} expected characters matched. {result.complete?"":"Finish the exercise for a complete score."}</p>{result.misses.length>0&&<><p>Missed positions: {result.misses.map(m=>m.key===" "?"space":m.key).join(", ")}</p><button type="button" onClick={()=>{setFocus(result.misses.map(m=>m.key).filter(k=>mode==="numeric"?/^[0-9.]$/.test(k):/^\S$/.test(k)).slice(0,5));setVariation(v=>v+1);reset()}}>Practice these mistakes</button></>}</div>}
-    <p><a href="/typing-test-for-employment/">Take a timed employment assessment</a> · <a href="/practice/weak-keys/">Open the existing weak-key trainer</a></p>
-  </div>;
+  const input = useRef<HTMLTextAreaElement>(null);
+  const [strokes, setStrokes] = useState<Keystroke[]>([]);
+  const [mode, setMode] = useState<DrillMode>("office");
+  const [variation, setVariation] = useState(0);
+  const [entered, setEntered] = useState("");
+  const [result, setResult] = useState<ReturnType<typeof scoreProfessionalDrill> | null>(null);
+  const [retryKeys, setRetryKeys] = useState<string[]>([]);
+
+  useEffect(() => {
+    setStrokes(loadProgress().strokes);
+  }, []);
+
+  const keys = retryKeys.length ? retryKeys : professionalWeakKeys(strokes, mode).map(item => item.key);
+  // A late history load should never change an exercise after typing has begun.
+  const [activeTarget, setActiveTarget] = useState<string | null>(null);
+  const target = activeTarget ?? buildProfessionalDrill(mode, keys, variation);
+
+  function reset() {
+    setEntered("");
+    setActiveTarget(null);
+    setResult(null);
+  }
+
+  function nextExercise(keys: string[]) {
+    setRetryKeys(keys);
+    setVariation(value => value + 1);
+    reset();
+    input.current?.focus();
+  }
+
+  return (
+    <div className="professional-trainer">
+      <label htmlFor="professional-mode">Practice focus</label>
+      <select id="professional-mode" value={mode} onChange={event => {
+        setMode(event.target.value as DrillMode);
+        setRetryKeys([]);
+        setVariation(0);
+        reset();
+      }}>
+        <option value="office">Business correspondence</option>
+        <option value="records">Alphanumeric records</option>
+        <option value="numeric">Numeric and 10-key patterns</option>
+      </select>
+      <p>{keys.length
+        ? <>{retryKeys.length ? "Target characters from this exercise" : "Target characters from saved typing history"}{" "}<strong>{keys.join(" · ")}</strong></>
+        : "Start with a baseline drill. Saved typing history and mistakes from this exercise can help personalize the next one."}</p>
+      <p id="professional-drill-source" className="professional-drill-source">{target}</p>
+      <label htmlFor="professional-drill">Copy the text exactly, including line breaks</label>
+      <textarea
+        ref={input}
+        id="professional-drill"
+        aria-describedby="professional-drill-source"
+        rows={5}
+        maxLength={professionalDrillInputLimit}
+        value={entered}
+        onChange={event => {
+          setActiveTarget(target);
+          setEntered(event.target.value);
+          setResult(null);
+        }}
+        spellCheck={false}
+        autoCapitalize="off"
+        autoComplete="off"
+        autoCorrect="off"
+      />
+      <div className="professional-hero-actions">
+        <button type="button" disabled={!entered.length} onClick={() => setResult(scoreProfessionalDrill(target, entered, mode))}>Check accuracy</button>
+        <button type="button" onClick={() => nextExercise(retryKeys)}>New exercise</button>
+      </div>
+      <div role="status" aria-atomic="true">
+        {result && <>
+          <h3>{result.accuracy}% copy accuracy</h3>
+          <p>{result.correct} correct out of {result.total + result.extra} characters, counting the full source and any extra characters typed.</p>
+          <p>{result.omitted} missing · {result.incorrect} incorrect · {result.extra} extra</p>
+          {result.misses.length > 0 && <p>Characters to practice {result.misses.map(({ key, errors }) => `${key} (${errors})`).join(", ")}</p>}
+        </>}
+      </div>
+      {result && result.misses.length > 0 && <div>
+        <button type="button" onClick={() => nextExercise(result.misses.slice(0, 5).map(item => item.key))}>Practice these mistakes</button>
+      </div>}
+      <p><a href="/typing-test-for-employment/">Take a timed employment assessment</a> · <a href="/practice/weak-keys/">Open the general weak-key trainer</a></p>
+    </div>
+  );
 }
