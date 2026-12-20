@@ -653,3 +653,24 @@ a.pathway-primary {
 .home-work-copy nav{display:flex;flex-wrap:wrap;gap:.5rem 1rem}
 .home-work-copy nav a{color:var(--accent)}
 @media(max-width:720px){.home-flagship-grid{grid-template-columns:1fr}}
+
+/* Professional hub: scoped editorial design, compatible with both themes. */
+.professional-hero{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(1rem,4vw,3rem);align-items:center;padding:clamp(1rem,3vw,2rem);border:1px solid var(--tw-line);border-radius:18px;background:var(--tw-surface);margin:1rem 0}
+.professional-hero img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+.professional-hero h1{font-size:clamp(1.8rem,4vw,3rem);line-height:1.1;margin:.7rem 0}
+.professional-hero-actions,.professional-jump{display:flex;gap:.75rem 1.25rem;flex-wrap:wrap;align-items:center}
+.professional-hero-actions a:not(.button),.professional-jump a,.professional-career-grid a,.professional-trainer a{color:var(--accent)}
+.professional-jump{padding:1rem 0;border-bottom:1px solid var(--tw-line);margin-bottom:2rem}
+.professional-careers,.professional-training{margin-top:3rem;scroll-margin-top:90px}
+#professional-tests{scroll-margin-top:90px}
+.professional-career-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.professional-career-grid article,.professional-trainer{border:1px solid var(--tw-line);border-radius:14px;background:var(--tw-surface);padding:clamp(1rem,2.5vw,1.6rem)}
+.professional-career-grid h3{margin-top:0}
+.professional-career-grid p,.professional-trainer p{color:var(--muted);line-height:1.6}
+.professional-career-grid li{padding:.3rem 0}
+.professional-trainer{display:grid;gap:.75rem;max-width:900px}
+.professional-trainer label{font-weight:700}
+.professional-trainer select,.professional-trainer textarea{width:100%;box-sizing:border-box;background:var(--bg-2);color:var(--text);border:1px solid var(--tw-line);border-radius:8px;padding:.8rem;font-size:1rem}
+.professional-trainer .professional-drill-source{white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace;font-size:1rem;color:var(--text);padding:1rem;border:1px solid var(--tw-line);border-radius:8px}
+.professional-trainer button{min-height:44px}
+@media(max-width:700px){.professional-hero,.professional-career-grid{grid-template-columns:1fr}}
