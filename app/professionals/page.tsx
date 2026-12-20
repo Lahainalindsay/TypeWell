@@ -1,3 +1,4 @@
+import ProfessionalDashboard from "../../src/features/careers/ProfessionalDashboard";
 import {careerPaths} from "../../src/features/careers/careerPaths";
 import { Breadcrumbs } from "../../src/components/Breadcrumbs";
 import WorkplaceLab from "../../src/features/careers/WorkplaceLab";
@@ -80,7 +81,8 @@ export default function ProfessionalsPage() {
 ["#workplace-simulations","Workplace simulations","Practice realistic tasks and exact field entry.","/images/guides/data-entry-accuracy.jpg"],
 ["#career-pathways","Career pathways","Prepare for the work you want to do.","/images/guides/data-entry-typing-test-for-employment.jpg"],
 ["#personalized-training","Personalized training","Turn your typing mistakes into targeted drills.","/images/journal/keyboard-technology-600.webp"]
-].map(([href,title,description,image])=><a key={href} href={href}><img src={image} alt="" width="600" height="338" loading="lazy"/><div><h3>{title}</h3><p>{description}</p><span>Explore →</span></div></a>)}</div><a className="pc-progress-link" href="/progress/">My performance · View existing typing progress →</a></section>
+].map(([href,title,description,image])=><a key={href} href={href}><img src={image} alt="" width="600" height="338" loading="lazy"/><div><h3>{title}</h3><p>{description}</p><span>Explore →</span></div></a>)}</div><a className="pc-progress-link" href="#my-performance">My performance · View workplace progress →</a></section>
+    <ProfessionalDashboard />
     <section id="workplace-simulations" className="pc-lab"><p className="pc-eyebrow">Hands-on workplace practice</p><h2>Workplace simulation center</h2><p>Copy fictional source records into realistic fields. Measure exact field accuracy and completion speed, then retry missed fields.</p><WorkplaceLab /></section>
     <section id="professional-tests" aria-labelledby="professional-tests-heading"><p className="pc-eyebrow">Measure your skills</p><h2 id="professional-tests-heading">Professional typing tests &amp; assessments</h2>
     <div className="professional-categories">{categories.map((category) => <section className="professional-category" key={category.heading}>
