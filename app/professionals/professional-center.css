@@ -1,0 +1,28 @@
+.professional-center{--pc-gold:#98712c;--pc-cream:#fbf3df}
+.professional-center .professional-hero{padding:clamp(1.5rem,4vw,3rem);gap:2rem;border-radius:20px}
+.professional-center .professional-hero h1{font-size:clamp(2rem,4.5vw,3.6rem);letter-spacing:-.045em;max-width:16ch}
+.pc-eyebrow{font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}
+.pc-discovery,.pc-lab{margin:3rem 0;scroll-margin-top:90px}
+.pc-discovery h2,.pc-lab h2{font-size:clamp(1.6rem,3vw,2.5rem);margin:.4rem 0 1rem}
+.pc-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.pc-feature-grid>a{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--tw-line);border-radius:16px;background:var(--tw-surface);color:var(--text);text-decoration:none}
+.pc-feature-grid>a:hover,.pc-feature-grid>a:focus-visible{border-color:var(--accent)}
+.pc-feature-grid img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.pc-feature-grid>a>div{padding:1.25rem}
+.pc-feature-grid h3{margin:0;font-size:1.3rem}
+.pc-feature-grid p{color:var(--muted);line-height:1.6}
+.pc-feature-grid span,.pc-progress-link{color:var(--accent);font-weight:700}
+.pc-progress-link{display:inline-block;margin-top:1rem}
+.pc-lab-shell{border:1px solid var(--tw-line);border-radius:16px;padding:clamp(1rem,3vw,2rem);background:var(--tw-surface)}
+.pc-lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1rem}
+.pc-source{padding:1rem;border:1px solid var(--tw-line);border-radius:12px;background:var(--bg-2)}
+.pc-source dl{margin:0}
+.pc-source dt{color:var(--muted);font-size:.85rem;margin-top:.75rem}
+.pc-source dd{margin:.25rem 0;overflow-wrap:anywhere;font-family:monospace}
+.pc-lab-shell label{display:block;font-weight:650;margin:.65rem 0 .25rem}
+.pc-lab-shell input,.pc-lab-shell select{width:100%;box-sizing:border-box;padding:.7rem;border:1px solid var(--tw-line);border-radius:8px;background:var(--bg-2);color:var(--text);font-size:1rem}
+.pc-lab-shell button{min-height:44px;margin-top:.8rem}
+.pc-lab-shell .pc-feedback{margin-top:1rem;padding:1rem;border:1px solid var(--tw-line);border-radius:10px}
+.pc-lab-shell .pc-field-feedback{font-size:.85rem;overflow-wrap:anywhere}
+.professional-center .professional-training{padding:clamp(1rem,3vw,2rem);border:1px solid var(--tw-line);border-radius:18px}
+@media(max-width:700px){.pc-feature-grid,.pc-lab-grid{grid-template-columns:1fr}}
