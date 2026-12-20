@@ -9,7 +9,6 @@ import { typingStudies } from "./TypingBenchmarks";
 
 const pathways = [
   { href: "/typing-practice/", title: "Practice", action: "Start practicing", image: "/images/home-practice.webp" },
-  { href: "/professionals/", title: "For Work", action: "View all professional tests", image: "/images/journal/career-development.webp" },
   { href: "/typing-games/", title: "Typing Games", action: "Play typing games", image: "/images/home-games.webp" },
 ];
 
@@ -27,6 +26,11 @@ export function HomePage({ test }: { test: React.ReactNode }) {
       </div></header>
       {test}
     </div>
+    <div className="home-flagship-grid">
+    <section className="home-work-feature" aria-labelledby="home-work-heading">
+      <img src="/images/journal/career-development.webp" alt="" width="600" height="338" loading="lazy" decoding="async" />
+      <div className="home-work-copy"><p className="living-languages-kicker">Build skills. Build your career.</p><h2 id="home-work-heading">Professional Typing &amp; Career Skills</h2><p>Prepare for employment assessments, practice realistic workplace data entry and train your weakest keys.</p><a className="button pathway-primary" href="/professionals/">Explore professional typing <span aria-hidden="true">→</span></a><nav aria-label="Popular professional tools"><a href="/data-entry-typing-test/">Data entry</a><a href="/data-entry-practice/alphanumeric/">Alphanumeric</a><a href="/transcription-typing-practice/">Transcription</a></nav></div>
+    </section>
     <section className="home-living-languages" id="living-languages" aria-labelledby="living-languages-heading">
       <div className="living-languages-feature">
         <picture>
@@ -52,6 +56,7 @@ export function HomePage({ test }: { test: React.ReactNode }) {
         </ul>
       </details>
     </section>
+    </div>
     <section className="home-pathways" aria-labelledby="pathways-heading">
       <h2 id="pathways-heading">What would you like to do next?</h2>
       <div className="home-pathway-grid home-featured-pathways">
