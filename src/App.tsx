@@ -1,4 +1,5 @@
 "use client";
+import {assessmentFocus} from "./features/careers/assessmentFocus";
 import WpmCalculator from "./features/calculator/WpmCalculator";
 import { MissedFieldRetry } from "./features/dataEntry/MissedFieldRetry";
 
@@ -400,6 +401,7 @@ function DataEntryTrainer({ path, progress, setProgress, onRecord, setFocus, go,
       id: crypto.randomUUID(), date: new Date().toISOString(), type: isTest ? "test" : "practice", label: profile.title,
       metrics: utilityMetrics(correctCharacters, Math.max(0, total - correctCharacters), Math.max(1, total), elapsedMs), weakKeys: [], weakCombinations: []
     };
+    session.weakKeys = assessmentFocus(nextActual.flatMap((values, recordNumber) => values.map((item, position) => [dataEntryFields(fictionalDataEntryRecords[recordNumber])[profile.indexes[position]], item] as const)));
     session.professionalFields = { accuracy: result.accuracy, correct: result.correctFields, total: result.fieldsAttempted, fieldsPerMinute: result.fieldsPerMinute, practice: result.byType.filter(group => group.correct < group.total).map(group => group.practice) };
     if (isTest) session.certificate = dataEntryCertificateResult(session, result);
     setReport(result); setFinished(session); onRecord(session); trackEvent("data_entry_completed", { testType: "data-entry", accuracyRange: metricRange(result.accuracy) });
@@ -427,7 +429,7 @@ function NumericKeypadTrainer({ title, duration, progress, setProgress, onRecord
   const elapsedMs = startedAt !== null ? Math.min(duration * 1000, now - startedAt) : 0;
   const numeric = calculateNumericMetrics(target, typed, elapsedMs);
   useEffect(() => { if (startedAt !== null && elapsedMs >= duration * 1000 && !finished) complete(); }, [elapsedMs, startedAt, finished]);
-  function complete() { const finalMs = Math.max(1, Math.min(duration * 1000, performance.now() - (startedAt ?? performance.now()))); const result = calculateNumericMetrics(target, typed, finalMs); const session: SessionRecord = { id: crypto.randomUUID(), date: new Date().toISOString(), type: "test", label: title, metrics: utilityMetrics(result.correctKeystrokes, result.incorrectKeystrokes, result.totalKeystrokes, finalMs), weakKeys: [], weakCombinations: [] }; session.comparison = { duration: String(duration), category: "Numeric keypad", language: "Numeric", input: "Unknown", corrections: "Allowed" }; session.certificate = speedCertificateResult(session, duration, true); setFinished(session); onRecord(session); trackEvent("ten_key_completed", { testType: title, duration, accuracyRange: metricRange(result.accuracy) }); }
+  function complete() { const finalMs = Math.max(1, Math.min(duration * 1000, performance.now() - (startedAt ?? performance.now()))); const result = calculateNumericMetrics(target, typed, finalMs); const session: SessionRecord = { id: crypto.randomUUID(), date: new Date().toISOString(), type: "test", label: title, metrics: utilityMetrics(result.correctKeystrokes, result.incorrectKeystrokes, result.totalKeystrokes, finalMs), weakKeys: [], weakCombinations: [] }; session.weakKeys = assessmentFocus([[target.slice(0,typed.length),typed]]); session.comparison = { duration: String(duration), category: "Numeric keypad", language: "Numeric", input: "Unknown", corrections: "Allowed" }; session.certificate = speedCertificateResult(session, duration, true); setFinished(session); onRecord(session); trackEvent("ten_key_completed", { testType: title, duration, accuracyRange: metricRange(result.accuracy) }); }
   function reset() { setTyped(""); setStartedAt(null); setFinished(null); requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true })); }
   function applyNumericKeys(keys: string[]) {
     if (!keys.length) return;
