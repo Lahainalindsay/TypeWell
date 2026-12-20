@@ -639,3 +639,17 @@ a.pathway-primary {
   .home-test .trainer > .home-test-options label { width: 100%; justify-content: space-between; }
   .home-test-options select { max-width: 61%; }
 }
+
+/* Flagship links directly below the home typing test. */
+.home-flagship-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin:2rem 0;align-items:start}
+.home-flagship-grid .home-living-languages{margin:0;min-width:0}
+.home-flagship-grid .living-languages-feature{grid-template-columns:minmax(0,1fr)}
+.home-flagship-grid .living-languages-feature img{position:static;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.home-work-feature{min-width:0;overflow:hidden;border:1px solid var(--tw-line);border-radius:16px;background:var(--tw-surface)}
+.home-work-feature>img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.home-work-copy{padding:clamp(1rem,3vw,2rem);display:grid;gap:.8rem;justify-items:start}
+.home-work-copy h2,.home-work-copy p{margin:0}
+.home-work-copy p{color:var(--muted);line-height:1.6}
+.home-work-copy nav{display:flex;flex-wrap:wrap;gap:.5rem 1rem}
+.home-work-copy nav a{color:var(--accent)}
+@media(max-width:720px){.home-flagship-grid{grid-template-columns:1fr}}
