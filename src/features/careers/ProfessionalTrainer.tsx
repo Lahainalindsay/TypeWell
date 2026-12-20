@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Keystroke } from "../../engine/types";
+import {professionalDiagnostics} from "./professionalDiagnostics";
 import { loadProgress } from "../../storage/progress";
 import {
   buildProfessionalDrill,
@@ -35,7 +36,8 @@ export default function ProfessionalTrainer() {
     setStrokes(loadProgress().strokes);
   }, []);
 
-  const keys = retryKeys.length ? retryKeys : professionalWeakKeys(strokes, mode).map(item => item.key);
+  const diagnostics=professionalDiagnostics(strokes);
+  const keys = retryKeys.length ? retryKeys : [...new Set([...professionalWeakKeys(strokes, mode).map(item => item.key),...diagnostics.slow.map(x=>x.key),...diagnostics.combinations.flatMap(x=>Array.from(x.key))])].filter(key=>mode!=="numeric"||/^[0-9.]$/.test(key)).slice(0,5);
   // A late history load should never change an exercise after typing has begun.
   const [activeTarget, setActiveTarget] = useState<string | null>(null);
   const target = activeTarget ?? buildProfessionalDrill(mode, keys, variation);
@@ -71,6 +73,7 @@ export default function ProfessionalTrainer() {
       <p>{keys.length
         ? <>{retryKeys.length ? "Target characters from this exercise" : "Target characters from saved typing history"}{" "}<strong>{keys.join(" · ")}</strong></>
         : "Start with a baseline drill. Saved typing history and mistakes from this exercise can help personalize the next one."}</p>
+      <details><summary>Measured typing patterns</summary><p>Slow correct keys (at least five adjacent samples): {diagnostics.slow.map(x=>x.key+" "+x.ms+" ms").join(", ")||"Not enough data"}</p><p>Error-prone combinations (at least three attempts): {diagnostics.combinations.map(x=>x.key+" "+x.errors+"/"+x.attempts).join(", ")||"Not enough data"}</p></details>
       <p id="professional-drill-source" className="professional-drill-source">{target}</p>
       <label htmlFor="professional-drill">Copy the text exactly, including line breaks</label>
       <textarea
