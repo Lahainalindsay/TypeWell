@@ -1,4 +1,6 @@
 import { Breadcrumbs } from "../../src/components/Breadcrumbs";
+import WorkplaceLab from "../../src/features/careers/WorkplaceLab";
+import "./professional-center.css";
 import ProfessionalTrainer from "../../src/features/careers/ProfessionalTrainer";
 import type { Metadata } from "next";
 import { absoluteUrl } from "../../src/lib/seo/site";
@@ -68,19 +70,25 @@ export default function ProfessionalsPage() {
     isAccessibleForFree: true,
     inLanguage: "en-US"
   };
-  return <main id="main-content" tabIndex={-1} className="tw-standalone">
+  return <main id="main-content" tabIndex={-1} className="tw-standalone professional-center">
       <Breadcrumbs items={[{ name: "Professional Typing Tests", url: "/professionals/" }]} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-    <header className="professional-hero"><div><h1>Professional Typing Tests &amp; Workplace Skills</h1><p className="lead">Prepare for employment assessments with business typing practice, realistic data entry and personalized training. Free, no sign-up required.</p><div className="professional-hero-actions"><a className="button pathway-primary" href="#professional-tests">Explore assessments</a><a href="#career-pathways">Choose your profession</a><a href="#personalized-training">Train weak keys</a></div></div><img src="/images/journal/career-development.webp" width="600" height="338" alt="" decoding="async" /></header>
-    <nav className="professional-jump" aria-label="Professional training options"><a href="#professional-tests">By test</a><a href="#career-pathways">By profession</a><a href="#personalized-training">By skill</a></nav>
-    <section id="professional-tests" aria-labelledby="professional-tests-heading"><h2 id="professional-tests-heading">Professional assessments and practice</h2>
+    <header className="professional-hero"><div><p className="pc-eyebrow">WPMTest Professional · Career Skills Center</p><h1>Your skills. Your career. Your next opportunity.</h1><p className="lead">Build workplace speed, accuracy and confidence with free professional typing tests, realistic data entry tasks and personalized practice. No account required.</p><div className="professional-hero-actions"><a className="button pathway-primary" href="#professional-tests">Explore assessments</a><a href="#career-pathways">Choose your profession</a><a href="#personalized-training">Train weak keys</a></div></div><img src="/images/journal/career-development.webp" width="600" height="338" alt="" decoding="async" /></header>
+    <section className="pc-discovery" aria-labelledby="pc-discovery-title"><p className="pc-eyebrow">Choose your next step</p><h2 id="pc-discovery-title">Train with purpose.</h2><div className="pc-feature-grid">{[
+["#professional-tests","Professional assessments","Measure your workplace skills.","/images/journal/career-development.webp"],
+["#workplace-simulations","Workplace simulations","Practice realistic tasks and exact field entry.","/images/guides/data-entry-accuracy.jpg"],
+["#career-pathways","Career pathways","Prepare for the work you want to do.","/images/guides/data-entry-typing-test-for-employment.jpg"],
+["#personalized-training","Personalized training","Turn your typing mistakes into targeted drills.","/images/journal/keyboard-technology-600.webp"]
+].map(([href,title,description,image])=><a key={href} href={href}><img src={image} alt="" width="600" height="338" loading="lazy"/><div><h3>{title}</h3><p>{description}</p><span>Explore →</span></div></a>)}</div><a className="pc-progress-link" href="/progress/">My performance · View existing typing progress →</a></section>
+    <section id="workplace-simulations" className="pc-lab"><p className="pc-eyebrow">Hands-on workplace practice</p><h2>Workplace simulation center</h2><p>Copy fictional source records into realistic fields. Measure exact field accuracy and completion speed, then retry missed fields.</p><WorkplaceLab /></section>
+    <section id="professional-tests" aria-labelledby="professional-tests-heading"><p className="pc-eyebrow">Measure your skills</p><h2 id="professional-tests-heading">Professional typing tests &amp; assessments</h2>
     <div className="professional-categories">{categories.map((category) => <section className="professional-category" key={category.heading}>
       <div><h3>{category.heading}</h3><p>{category.description}</p></div>
       <div className="professional-links">{category.links.map(([href, title, description]) => <a href={href} key={href}><strong>{title}</strong><span>{description}</span><span aria-hidden="true">↗</span></a>)}</div>
     </section>)}</div>
     </section>
-    <section id="career-pathways" className="professional-careers" aria-labelledby="career-heading"><h2 id="career-heading">Prepare for your profession</h2><p>Choose a training sequence that matches the work you want to do. Each pathway uses existing assessments and practice exercises to build transferable skills.</p><div className="professional-career-grid">{careers.map(([title, description, links]) => <article key={title}><h3>{title}</h3><p>{description}</p><ol>{links.map(([href,label]) => <li key={href}><a href={href}>{label}</a></li>)}</ol></article>)}</div></section>
-    <section id="personalized-training" className="professional-training" aria-labelledby="training-heading"><h2 id="training-heading">Personalized professional weak-key practice</h2><p>Turn recent typing mistakes into focused workplace exercises. Your practice history stays in your browser.</p><ProfessionalTrainer /></section>
+    <section id="career-pathways" className="professional-careers" aria-labelledby="career-heading"><p className="pc-eyebrow">Career development</p><h2 id="career-heading">Prepare for your profession</h2><p>Choose a training sequence that matches the work you want to do. Each pathway uses existing assessments and practice exercises to build transferable skills.</p><div className="professional-career-grid">{careers.map(([title, description, links]) => <article key={title}><h3>{title}</h3><p>{description}</p><ol>{links.map(([href,label]) => <li key={href}><a href={href}>{label}</a></li>)}</ol></article>)}</div></section>
+    <section id="personalized-training" className="professional-training" aria-labelledby="training-heading"><p className="pc-eyebrow">Your personal development</p><h2 id="training-heading">Stop practicing what you already know.</h2><h3>Personalized professional weak-key practice</h3><p>Turn recent typing mistakes into focused workplace exercises. Your practice history stays in your browser.</p><ProfessionalTrainer /></section>
     <nav className="professional-other" aria-label="More workplace typing skills"><span>More workplace skills</span><a href="/typing-test/code/">Coding symbols</a><a href="/typing-test-with-punctuation/">Punctuation</a><a href="/transcription-typing-practice/">Audio transcription practice</a></nav>
     <section className="professional-explainer" aria-labelledby="practice-sequence">
       <h2 id="practice-sequence">Practice one workplace task at a time</h2>
