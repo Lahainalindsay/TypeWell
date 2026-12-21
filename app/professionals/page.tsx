@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 const categories = [
   { heading: "Employment and business typing", description: "Build and document reliable speed for common workplace assessments.", links: [
     ["/typing-test-for-employment/", "Employment Typing Test", "Business typing practice and a longer prose assessment for job preparation."],
-    ["/5-minute-typing-test/", "5 Minute Typing Test", "Check sustained WPM, accuracy and consistency."],
+    ["/5-minute-typing-test/?assessment=business", "5 Minute Typing Test", "Check sustained WPM, accuracy and consistency in a business typing assessment."],
     ["/typing-certificate/", "Typing Certificate", "Create a certificate after finishing a test."]
   ] },
   { heading: "Structured data entry and alphanumeric", description: "Train exact field entry across realistic fictional records.", links: [

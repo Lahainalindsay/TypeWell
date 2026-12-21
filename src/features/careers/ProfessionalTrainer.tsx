@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { readWorkout } from "./workoutLink";
 import { flushSync } from "react-dom";
 import type { Keystroke } from "../../engine/types";
 import { printProfessionalReport } from "./printReport";
@@ -23,6 +24,7 @@ export default function ProfessionalTrainer() {
   const [variation, setVariation] = useState(0);
   const [entered, setEntered] = useState("");
   const [result, setResult] = useState<ReturnType<typeof scoreProfessionalDrill> | null>(null);
+  const [linkedKeys, setLinkedKeys] = useState<string[] | null>(null);
   const [retryKeys, setRetryKeys] = useState<string[]>([]);
   const [minutes,setMinutes]=useState(3);
   const [deadline,setDeadline]=useState<number|null>(null);
@@ -37,6 +39,12 @@ export default function ProfessionalTrainer() {
   },[deadline]);
 
   useEffect(() => {
+    const workout = readWorkout(window.location.search);
+    if (workout) {
+      setMode(workout.mode);
+      setLinkedKeys(workout.keys);
+      setMinutes(5);
+    }
     const progress=loadProgress();
     setStrokes(progress.strokes);
     setAssessmentKeys([...new Set([...progress.sessions.slice(-15).reverse().flatMap(session =>
@@ -47,7 +55,7 @@ export default function ProfessionalTrainer() {
   }, []);
 
   const diagnostics=professionalDiagnostics(strokes);
-  const keys = (retryKeys.length ? retryKeys : [...new Set([...assessmentKeys,...professionalWeakKeys(strokes, mode).map(item => item.key),...diagnostics.slow.map(x=>x.key),...diagnostics.combinations.flatMap(x=>Array.from(x.key))])]).filter(key=>mode!=="numeric"||/^[0-9.]$/.test(key)).slice(0,5);
+  const keys = (retryKeys.length ? retryKeys : linkedKeys ?? [...new Set([...assessmentKeys,...professionalWeakKeys(strokes, mode).map(item => item.key),...diagnostics.slow.map(x=>x.key),...diagnostics.combinations.flatMap(x=>Array.from(x.key))])]).filter(key=>mode!=="numeric"||/^[0-9.]$/.test(key)).slice(0,5);
   // A late history load should never change an exercise after typing has begun.
   const [activeTarget, setActiveTarget] = useState<string | null>(null);
   const target = activeTarget ?? buildProfessionalDrill(mode, keys, variation);
@@ -92,6 +100,7 @@ export default function ProfessionalTrainer() {
       <select id="professional-mode" disabled={deadline!==null} value={mode} onChange={event => {
         setMode(event.target.value as DrillMode);
         setRetryKeys([]);
+        setLinkedKeys(null);
         setVariation(0);
         reset();
       }}>
@@ -100,7 +109,7 @@ export default function ProfessionalTrainer() {
         <option value="numeric">Numeric and 10-key patterns</option>
       </select>
       <p className="pc-callout">{keys.length
-        ? <>{retryKeys.length ? "Target characters from this exercise" : "Target characters from saved typing history"}{" "}<strong>{keys.join(" · ")}</strong></>
+        ? <>{retryKeys.length ? "Target characters from this exercise" : linkedKeys ? "Target characters from your assessment" : "Target characters from saved typing history"}{" "}<strong>{keys.join(" · ")}</strong></>
         : "Start with a baseline drill. Saved typing history and mistakes from this exercise can help personalize the next one."}</p>
       <details><summary>Measured typing patterns</summary><p>Slow correct keys (at least five adjacent samples): {diagnostics.slow.map(x=>x.key+" "+x.ms+" ms").join(", ")||"Not enough data"}</p><p>Error-prone combinations (at least three attempts): {diagnostics.combinations.map(x=>x.key+" "+x.errors+"/"+x.attempts).join(", ")||"Not enough data"}</p></details>
       <h3 className="pc-source-label">Copy passage</h3>

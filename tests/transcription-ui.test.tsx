@@ -23,7 +23,7 @@ it("saves assisted settings, preserves input focus, prevents duplicate submissio
   expect(document.activeElement).toBe(field);
   const submit = [...host.querySelectorAll("button")].find(b => b.textContent === "Submit transcript")!;
   act(() => submit.click());
-  expect(host.textContent).toContain("Word accuracy 100%");
+  expect(host.querySelector('[aria-label="Assessment scores"]')?.textContent).toContain("Word accuracy100%");
   const stored = JSON.parse(localStorage.getItem(historyKey)!);
   expect(stored).toHaveLength(1); expect(stored[0]).toMatchObject({ assisted: true, pasted: true, plays: 1, rates: [1], clip: "office-note" });
   act(() => submit.click()); expect(JSON.parse(localStorage.getItem(historyKey)!)).toHaveLength(1);

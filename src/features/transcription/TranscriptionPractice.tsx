@@ -1,10 +1,10 @@
 "use client";
 
-import premium from "../results/specialty.module.css";
+import ProfessionalResult from "../results/ProfessionalResult";
 import { trackEvent, metricRange } from "../../analytics";
 import { useEffect, useRef, useState } from "react";
 import { clips, clipDurations } from "./clips";
-import { assessmentFocus } from "../careers/assessmentFocus";
+import { alignedCharacterCounts, assessmentFocus } from "../careers/assessmentFocus";
 import { scoreTranscript } from "./scoring";
 import { loadHistory, saveHistory, validateHistory, type Attempt } from "./history";
 import styles from "./transcription.module.css";
@@ -60,18 +60,24 @@ export default function TranscriptionPractice() {
       <div className="actions"><button type="button" onClick={submit} disabled={!!result || !text.trim()}>Submit transcript</button><button type="button" onClick={() => reset()}>Retry this clip</button><button type="button" onClick={() => reset((index + 1) % clips.length)}>Next clip</button></div>
       <p role="status">{message}</p>
     </section>
-    {result && attempt && <section className={premium.panel} aria-labelledby="transcription-result"><h2 id="transcription-result">Transcript result</h2>
-      <div className={premium.stats}>
-        <div><span>Word accuracy</span>{" "}<strong>{result.wordAccuracy}%</strong></div>
-        <div><span>Exact text</span>{" "}<strong>{result.exactAccuracy}%</strong></div>
-        <div><span>Total attempt</span>{" "}<strong>{attempt.seconds}s</strong></div>
-      </div>
-      <p>{result.substitutions} substitutions · {result.deletions} missing words · {result.insertions} extra words · Word error rate {result.wordErrorRate}%</p>
-      <p>Playback: {rates.length ? rates.map(r => `${r}×`).join(", ") : "not played"} · Play starts: {plays} · Reference used: {assisted ? "yes" : "no"} · Pasted/dropped text: {pasted ? "yes" : "no"}</p>
-      <h3>Script reference</h3><p>{clip.transcript}</p><h3>Word comparison</h3><p>Case and punctuation are omitted in this comparison; exact-text accuracy includes them.</p>
-      <ol className={styles.edits}>{result.edits.filter(e => e.kind !== "match").map((e, i) => <li key={i}><strong>{e.kind}</strong>: expected {e.expected || "(nothing)"}; entered {e.actual || "(nothing)"}</li>)}</ol>
-      {!result.errors && <p>Every spoken word matched. Your keyboard may take a modest bow.</p>}
-    </section>}
+    {result && attempt && <ProfessionalResult name={`Audio transcription · ${clip.title}`} title="Transcript result"
+      elapsedMs={attempt.seconds * 1000} score={`${result.wordAccuracy}%`} scoreLabel="Word accuracy"
+      stats={[{ label: "Exact-text accuracy", value: `${result.exactAccuracy}%` }, { label: "Play starts", value: attempt.plays }]}
+      insight={result.errors
+        ? `${result.substitutions} replaced, ${result.deletions} missing and ${result.insertions} extra words. Replay the sections where words changed or dropped out.`
+        : result.exactAccuracy < 100
+          ? "The spoken words matched. Compare the exact text to check capitalization, spacing and punctuation."
+          : "The spoken words and exact text matched. Try a different clip to practice listening to unfamiliar material."}
+      referenceCharacters mode="office" observations={attempt.assisted || attempt.pasted ? [] : alignedCharacterCounts([[clip.transcript, text.trim()]])}
+      practice={attempt.assisted || attempt.pasted
+        ? "For a targeted workout, complete another audio attempt by typing what you hear."
+        : "Try a short copy workout to practice precise spelling and punctuation."} reset={() => reset()}>
+      <p>Word error rate: {result.wordErrorRate}%. Playback: {rates.length ? rates.map(r => `${r}×`).join(", ") : "not played"} · Reference used: {assisted ? "yes" : "no"} · Pasted/dropped text: {pasted ? "yes" : "no"}.</p>
+      <p>Elapsed time includes listening and editing. Word accuracy compares words without case or punctuation. Exact-text accuracy compares the normalized text, including case and punctuation.</p>
+      <h3>Script reference</h3><p>{clip.transcript}</p><h3>Word comparison</h3>
+      {result.errors > 0 && <ol className={styles.edits}>{result.edits.filter(edit => edit.kind !== "match").map((edit, i) =>
+        <li key={i}><strong>{edit.kind}</strong>: expected {edit.expected || "(nothing)"}, entered {edit.actual || "(nothing)"}</li>)}</ol>}
+    </ProfessionalResult>}
     <section className="panel"><h2>Transcription history</h2><p>Up to 100 attempts stay in this browser, separate from prose WPM. Export a backup before switching devices. Import replaces this transcription history.</p>
       <div className="actions"><button type="button" onClick={download}>Export transcription history</button><label>Import history<input type="file" accept="application/json" onChange={async e => { const file = e.target.files?.[0]; if (!file) return; try { if (file.size > 200000) throw new Error("Choose a history file smaller than 200 KB."); const rows = validateHistory(JSON.parse(await file.text())); setHistory(rows); setMessage(saveHistory(rows) ? "Transcription history imported." : "History imported for this visit; browser storage unavailable."); } catch (error) { setMessage(error instanceof Error ? error.message : "Invalid history file."); } e.target.value = ""; }} /></label></div>
       {history.length ? <ul>{history.slice(-5).reverse().map((h, i) => <li key={`${h.date}-${i}`}>{h.clip} v{h.version} · {new Date(h.date).toLocaleDateString()} · Words {h.wordAccuracy}% · Exact {h.exactAccuracy}% · {h.seconds}s · {h.rates.map(r => `${r}×`).join(", ") || "no audio"} · {h.plays} starts · Reference {h.assisted ? "yes" : "no"} · Paste {h.pasted ? "yes" : "no"}</li>)}</ul> : <p>Finish a clip to save your first attempt.</p>}

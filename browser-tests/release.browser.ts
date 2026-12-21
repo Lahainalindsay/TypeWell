@@ -343,5 +343,6 @@ test("keeps the active 10-key character visible through wrapped rows and prompt 
   await expect(page.locator(".numeric-prompt .incorrect")).toHaveCount(0);
   await expect(page.locator(".inline-result")).toHaveCount(0);
   await page.clock.fastForward(61_000);
-  await expect(page.locator(".inline-result")).toContainText("100% accuracy");
+  await expect(page.locator(".inline-result").getByText("Copy accuracy", { exact: true })).toBeVisible();
+  await expect(page.locator(".inline-result").getByText("100%", { exact: true })).toBeVisible();
 });

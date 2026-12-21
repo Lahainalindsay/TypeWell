@@ -35,9 +35,9 @@ describe("content and assessment flows", () => {
   vi.useFakeTimers({toFake:["setInterval","clearInterval","performance","requestAnimationFrame"]}); render(<App initialPath="/kph-typing-test/" />);
   expect(host.textContent).toContain("3m 0s"); const input=host.querySelector("textarea")!;
   act(() => input.dispatchEvent(new KeyboardEvent("keydown",{key:"0",bubbles:true})));
-  act(() => vi.advanceTimersByTime(60000));expect(host.textContent).not.toContain("Session complete");
-  act(() => vi.advanceTimersByTime(120000));expect(host.textContent).toContain("Session complete");
-  click("Retake Test");expect(host.textContent).toContain("3m 0s");expect(host.textContent).not.toContain("Session complete");
+  act(() => vi.advanceTimersByTime(60000));expect(host.textContent).not.toContain("Your performance report");
+  act(() => vi.advanceTimersByTime(120000));expect(host.textContent).toContain("Your performance report");
+  click("Retake assessment");expect(host.textContent).toContain("3m 0s");expect(host.textContent).not.toContain("Your performance report");
  });
  it("completes records using mobile buttons and reviews a blank error", () => {
   render(<App initialPath="/data-entry-typing-test/" />);const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value")!.set!;
@@ -56,6 +56,6 @@ describe("content and assessment flows", () => {
   act(() => retry.querySelector("form")!.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true})));
   expect(retry.textContent).toContain("1/2 fields correct");
   expect(host.textContent).toContain("23/24");
-  click("Retake Test");expect(host.textContent).toContain("Record 1 of 4");
+  click("Retake assessment");expect(host.textContent).toContain("Record 1 of 4");
  });
 });
