@@ -28,7 +28,7 @@ const faqs = [
 
 export default function CertificateVerifyPage() {
   const schemas = [
-    { "@context": "https://schema.org", "@type": "WebApplication", name: "WPMTest Certificate Verification", url: canonical, applicationCategory: "UtilitiesApplication", operatingSystem: "Any", isAccessibleForFree: true },
+    { "@context": "https://schema.org", "@type": "WebApplication", name: "WPMTest Certificate Verification", url: canonical, applicationCategory: "UtilitiesApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
       { "@type": "ListItem", position: 2, name: "Certificate", item: absoluteUrl("/typing-certificate/") },

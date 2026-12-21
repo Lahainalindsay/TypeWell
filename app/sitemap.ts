@@ -3,7 +3,7 @@ import { bestTypingKeyboards } from "../src/features/editorial/bestTypingKeyboar
 import { typingFasterArticle } from "../src/features/editorial/typingFasterArticle";
 import { typingAiArticle } from "../src/features/editorial/typingInTheAgeOfAi";
 import { languagePathways } from "../src/features/revival/pathways";
-import { aboutUpdated, deskSetupUpdated, editorialUpdated, guideUpdated, qualityUpdated, privacyUpdated, practiceGuideUpdated, pathwayUpdated, homeUpdated } from "../src/lib/seo/pageDates";
+import { aboutUpdated, deskSetupUpdated, editorialUpdated, guideUpdated, qualityUpdated, privacyUpdated, practiceGuideUpdated, pathwayUpdated, homeUpdated, typingGuidesUpdated } from "../src/lib/seo/pageDates";
 import {personalities} from "../src/features/typingPersonality";
 import {languages,articleLastModified,articlePath,practicePath} from "../src/features/revival/content";
 import { guides } from "../src/features/editorial/guides";
@@ -56,6 +56,8 @@ const contentDates = new Map<string, string>([
   ...languagePathways.map(language => [`/language-revival/${language.id}/`, pathwayUpdated] as const),
   ...["catalan", "hakka-sixian", "hakka-hailu", "wenzhounese"].map(id => [`/language-revival/${id}/typing-test/`, qualityUpdated] as const),
   ...["/resources/", "/blog/", "/haw/hawaiian-typing-test/", ...languagePathways.filter(language => language.id !== "hawaiian").map(language => `/language-revival/${language.id}/typing-test/`)].map(path => [path, "2026-12-15"] as const),
+  ...["/typing-certificate/", "/customer-service-typing-test/", "/typing-test-for-employment/", "/10-minute-typing-test/"]
+    .map(path => [path, typingGuidesUpdated] as const),
 ]);
 
 const supportingIndexableRoutes = [

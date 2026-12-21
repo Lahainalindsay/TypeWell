@@ -1,17 +1,18 @@
+import { defaultWebsiteOpenGraph } from "../../src/lib/seo/site";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "../../src/components/Breadcrumbs";
 import TranscriptionPractice from "../../src/features/transcription/TranscriptionPractice";
-const description = "Practice typing from short audio clips with replay controls, transcript accuracy, attempt time and clear scoring. Free practice with locally saved results.";
+const description = "Transcribe short audio clips and review accuracy and completion time. Replay clips as needed and keep results in your browser.";
 export const metadata: Metadata = {
   title: "Audio Transcription Typing Practice | WPMTest", description,
   alternates: { canonical: "/transcription-typing-practice/" },
-  openGraph: { title: "Audio Transcription Typing Practice | WPMTest", description, url: "/transcription-typing-practice/" },
+  openGraph: { ...defaultWebsiteOpenGraph, title: "Audio Transcription Typing Practice | WPMTest", description, url: "/transcription-typing-practice/" },
   twitter: { card: "summary_large_image", title: "Audio Transcription Typing Practice | WPMTest", description, images: ["/og-default.png"] }
 };
 export default function Page() {
   return <main id="main-content" tabIndex={-1} className="tw-standalone">
     <Breadcrumbs items={[{ name: "Professional Typing Tests", url: "/professionals/" }, { name: "Audio Transcription Practice", url: "/transcription-typing-practice/" }]} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebApplication", name: "Audio Transcription Typing Practice", url: "https://wpmtest.app/transcription-typing-practice/", applicationCategory: "EducationalApplication", operatingSystem: "Web browser", isAccessibleForFree: true, inLanguage: "en" }) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebApplication", name: "Audio Transcription Typing Practice", url: "https://wpmtest.app/transcription-typing-practice/", applicationCategory: "EducationalApplication", operatingSystem: "Web browser", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, inLanguage: "en" }) }} />
     <span className="tw-kicker">Listen · type · review</span><h1>Audio Transcription Typing Practice</h1>
     <p className="lead">Listen to a short clip, type what you hear, and discover whether the speaker said “fifteen” or your keyboard simply chose chaos. Replay as needed, then review your transcript accuracy.</p>
     <p>Practice with three original fictional workplace scripts and a synthetic voice. Results describe this self-directed exercise; no professional credential or certificate is issued.</p>

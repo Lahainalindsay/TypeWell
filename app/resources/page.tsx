@@ -3,7 +3,7 @@ import productImages from "../../src/features/partners/resourceProductImages.jso
 import styles from "./resources.module.css";
 import { amazonAffiliateUrl, amazonDisclosure } from "../../src/features/partners/amazon";
 import { Breadcrumbs } from "../../src/components/Breadcrumbs";
-import { absoluteUrl } from "../../src/lib/seo/site";
+import { absoluteUrl, defaultWebsiteOpenGraph } from "../../src/lib/seo/site";
 
 const title = "Typing Resources";
 const description = "Calculate WPM, compare typing speeds, and find practice guides and gear for typing, data entry, and copying from paper.";
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: absoluteUrl("/resources/") },
-  openGraph: { title, description, url: absoluteUrl("/resources/") },
+  openGraph: { ...defaultWebsiteOpenGraph, title, description, url: absoluteUrl("/resources/") },
 };
 
 const collections = [
@@ -27,6 +27,7 @@ const collections = [
   {
     title: "Get more comfortable at your keyboard",
     links: [
+      ["/blog/best-keyboards-for-typing-2027/", "Keyboard buying guide", "Compare layouts and features for long typing sessions. Contains affiliate links."],
       ["/blog/desk-setup-for-typing/", "Desk setup guide", "Adjust your chair, keyboard, and lighting. Contains affiliate links."],
       ["/typing-test-for-kids/", "Typing for kids", "Find a short test and practice tips for younger typists."],
       ["/typing-test-for-employment/", "Typing for work", "Practice for employment tests and understand your results."],

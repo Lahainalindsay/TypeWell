@@ -1,3 +1,4 @@
+import { defaultWebsiteOpenGraph } from "../../src/lib/seo/site";
 import { Breadcrumbs, JsonLd } from "../../src/components/Breadcrumbs";
 import type { Metadata } from "next";
 
@@ -5,7 +6,7 @@ export const metadata: Metadata = {
   title: "Typing for Educators: Lessons and Games | WPMTest",
   description: "Explore typing lessons, student practice, and typing games available today, plus classroom progress tools and assignments in development.",
   alternates: { canonical: "/educators/" },
-  openGraph: { url: "/educators/" }
+  openGraph: { ...defaultWebsiteOpenGraph, url: "/educators/" }
 };
 
 const features = [
@@ -27,6 +28,6 @@ export default function EducatorsPage() {
     <div className="tw-standalone-grid">
       {features.map(([title,text]) => <article className="tw-standalone-card" key={title}><h2>{title}</h2><p>{text}</p></article>)}
     </div>
-    <section className="tw-coming"><h2>Use WPMTest now</h2><p>The free typing test, open-ended practice, touch-typing lessons, rhythm trainer and typing games are available now while the classroom management tools are being built.</p><p><a href="/typing-practice/">Start typing practice</a> · <a href="/learn/">Explore typing lessons</a> · <a href="/typing-test-for-kids/">Try the typing test for kids</a> · <a href="/typing-games/">Play typing games</a></p></section>
+    <section className="tw-coming"><h2>Use WPMTest now</h2><p>The free typing test, open-ended practice, touch-typing lessons, rhythm trainer and typing games are available now while the classroom management tools are being built.</p><p><a href="/typing-practice/">Start typing practice</a> · <a href="/learn/">Explore typing lessons</a> · <a href="/typing-test-for-kids/">Try the typing test for kids</a> · <a href="/typing-games/">Play typing games</a></p><p>For a classroom discussion, read <a href="/blog/why-learning-to-type-still-matters-in-the-age-of-ai/">why typing still matters when students have AI tools</a>.</p></section>
   </main>;
 }

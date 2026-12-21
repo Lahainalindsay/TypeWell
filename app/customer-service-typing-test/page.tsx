@@ -9,7 +9,7 @@ const canonical = absoluteUrl(customerServiceAssessment.publicPath);
 
 export const metadata: Metadata = {
   title: "Customer Service Typing Test & Practice | WPMTest",
-  description: "Practice the sustained typing speed and accuracy live-chat and support roles require. Free 5-minute practice test, instant WPM and accuracy, no signup.",
+  description: "Practice five-minute prose typing for customer support. Review WPM and accuracy, then try a separate support-record exercise.",
   alternates: { canonical },
   openGraph: {
     title: "Customer Service Typing Test | WPMTest",
@@ -61,7 +61,7 @@ export default function CustomerServiceTypingTestPage() {
       <section className="seo-mode-intro">
         <p className="eyebrow">Free customer service typing practice</p>
         <h1>Customer Service Typing Test</h1>
-        <p>Practice the sustained typing speed and accuracy that live-chat, help-desk and customer-support roles depend on. Get an instant WPM and accuracy benchmark before a job application or employer assessment.</p>
+        <p>Practice the sustained typing speed and accuracy that live-chat, help-desk and customer-support roles depend on. Use the five-minute default to see how steadily you can copy text and keep errors under control.</p>
         <p><strong>Designed for:</strong> {customerServiceAssessment.audience.join(" · ")}</p>
       </section>
       <WPMTestApp initialPath="/customer-service-typing-test/" embedded />
@@ -69,10 +69,9 @@ export default function CustomerServiceTypingTestPage() {
         <h2>Why customer service typing is different</h2>
         <p>A customer-support reply is rarely typed in one uninterrupted burst. You read a message, decide on tone, sometimes check a policy or order, then type a clear, professional response — often while another conversation is waiting. Practicing over several minutes helps you observe whether your accuracy holds as you continue typing.</p>
         <p>This practice test uses a 5-minute sustained general prose sample for that reason. If a posting also mentions a specific queue or multi-chat requirement, that is a separate skill this typing practice does not simulate. The test measures copying speed and accuracy, not your ability to compose a support reply.</p>
-        <h2>What employers may look for</h2>
-        <p>Read the employer&rsquo;s requirements for typing speed, accuracy under a timer, and clear, professional writing. A written communication or tone assessment may be separate from typing speed. A good practice score does not guarantee that you meet a particular employer&rsquo;s scoring rules.</p>
-        <h2>How to practice</h2>
-        <p>Focus on accuracy first — in written support work, a typo in a sent message is harder to walk back than a slow sentence. Practice the 5-minute test at a pace you can sustain cleanly, then gradually increase speed once accuracy holds above roughly 97%, a practice target rather than an employer standard. If the role also involves order numbers, account IDs, or structured information, practice that separately with the <a href="/data-entry-typing-test/">Data Entry Typing Test</a>.</p>
+        <h2>Practice a support handoff</h2>
+        <p>After the timed test, open <a href="/typing-practice/">typing practice</a>, choose Custom Text, and try copying this fictional handoff: “Ticket 1047: Order WL-208 arrived with one item missing. Check the packing slip, confirm the item, and follow up by 3:30 p.m.” Review the ticket number, order ID and promised time before checking your speed.</p>
+        <p>To practice copying ticket IDs, order references and statuses into their own fields, use the <a href="/professionals/careers/customer-service/#career-simulation">support-record exercise</a>. For roles that involve entering IDs or account details into separate fields, use the <a href="/data-entry-typing-test/">data entry typing test</a>.</p>
         <p><a href="/blog/prepare-employment-typing-test/"><strong>Use the employment-test preparation checklist →</strong></a></p>
         <h2>Customer service typing test FAQ</h2>
         <div className="seo-faq">
