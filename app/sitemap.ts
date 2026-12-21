@@ -1,3 +1,4 @@
+import { typingSpeedPlan } from "../src/features/editorial/typingSpeedPlan";
 import { bestTypingKeyboards } from "../src/features/editorial/bestTypingKeyboards";
 import { typingFasterArticle } from "../src/features/editorial/typingFasterArticle";
 import { typingAiArticle } from "../src/features/editorial/typingInTheAgeOfAi";
@@ -16,6 +17,7 @@ export const dynamic = "force-static";
 const localizedTypingPaths = new Set(Object.values(typingTestLanguagePaths).map(canonicalPath));
 
 const contentDates = new Map<string, string>([
+  [typingSpeedPlan.path, typingSpeedPlan.date],
   [bestTypingKeyboards.path, bestTypingKeyboards.date],
   [typingFasterArticle.path, typingFasterArticle.date],
   [typingAiArticle.path, typingAiArticle.date],
@@ -34,7 +36,7 @@ const contentDates = new Map<string, string>([
   ["/about/", aboutUpdated],
   ["/blog/desk-setup-for-typing/", deskSetupUpdated],
   ["/", homeUpdated],
-  ["/blog/", bestTypingKeyboards.date],
+  ["/blog/", typingSpeedPlan.date],
   ["/typing-certificate/", "2026-11-15"],
   ["/contact/", "2026-10-03"],
   ["/data-entry-typing-test/", "2026-10-09"],
@@ -58,6 +60,7 @@ const contentDates = new Map<string, string>([
 ]);
 
 const supportingIndexableRoutes = [
+  typingSpeedPlan.path,
   bestTypingKeyboards.path,
   typingFasterArticle.path,
   typingAiArticle.path,
