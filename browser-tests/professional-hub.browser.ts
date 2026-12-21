@@ -24,15 +24,22 @@ test("keeps the typing test first and links to professional tools and approved L
   if (await toggle.isVisible()) await toggle.click();
   const workMenu = page.locator("summary").filter({ hasText: /^For Work$/ });
   await workMenu.press("Enter");
+  for (const name of ["Professional Assessments", "Workplace Simulations", "My Performance"]) {
+    await expect(workMenu.locator("..").getByRole("link", { name, exact: true })).toBeVisible();
+  }
   await page.getByRole("link", { name: "Professional Typing & Career Skills", exact: true }).click();
   await expect(page).toHaveURL(/\/professionals\/$/);
-  for (const name of ["By test", "By profession", "By skill"]) {
-    const link = page.getByRole("link", { name, exact: true });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your skills. Your career. Your next opportunity.");
+  const jump = page.getByRole("navigation", { name: "Professional training options" });
+  for (const name of ["Assessments", "Career Pathways", "Workplace Simulations", "Personalized Training", "My Performance"]) {
+    const link = jump.getByRole("link", { name, exact: true });
     const fragment = await link.getAttribute("href");
     await link.click();
     expect(new URL(page.url()).hash).toBe(fragment);
     await expect(page.locator(fragment!)).toBeVisible();
   }
+  const sections = await page.locator("main > section[id]").evaluateAll(nodes => nodes.map(node => node.id));
+  expect(sections).toEqual(["professional-tests", "career-pathways", "workplace-simulations", "personalized-training", "my-performance"]);
   await expect(page.locator("#career-pathways article")).toHaveCount(8);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });

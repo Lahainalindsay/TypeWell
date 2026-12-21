@@ -70,7 +70,13 @@ export const navigationGroups = [
     { title: "Build your skills", links: [linkTypingPractice, linkTouchTypingLessons, linkWeakKeyPractice, linkTypingGames, linkRhythmTrainer, linkProgress] }
   ] },
   { label: "For Work", sections: [
-    { title: "Professional training", links: [["/professionals/#career-pathways", "Career pathways"], ["/professionals/#personalized-training", "Personalized weak-key training"]] },
+    { title: "Career Skills Center", links: [
+      ["/professionals/#professional-tests", "Professional Assessments"],
+      ["/professionals/#career-pathways", "Career Pathways"],
+      ["/professionals/#workplace-simulations", "Workplace Simulations"],
+      ["/professionals/#personalized-training", "Personalized Weak-Key Training"],
+      ["/professionals/#my-performance", "My Performance"]
+    ] },
     { title: "Professional tests", links: [linkEmploymentTypingTest, linkDataEntryTypingTest, linkCustomerServiceTypingTest, linkKeyTypingTest, linkKphTypingTest, ["/transcription-typing-practice/", "Transcription Practice"]] },
     { title: "Data entry practice", links: [linkAlphanumeric, linkNamesAddresses, linkCurrencyDates, linkInvoicesOrders] }
   ], hub: ["/professionals/", "Professional Typing & Career Skills"] },

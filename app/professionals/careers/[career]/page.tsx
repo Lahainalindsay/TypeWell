@@ -1,3 +1,4 @@
+import { careerPresentation } from "../../../../src/features/careers/careerPresentation";
 import CareerCopyPractice from "../../../../src/features/careers/CareerCopyPractice";
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
@@ -30,5 +31,47 @@ export default async function CareerPage({ params }: Props) {
   const item = careerPaths.find(([slug]) => slug === career);
   if (!item) notFound();
   const [, title, mode, skills, tip, test] = item;
-  return <main id="main-content" tabIndex={-1} className="tw-standalone professional-center"><Breadcrumbs items={[{name:"Professional Typing Tests",url:"/professionals/"},{name:title,url:careerUrl(career)}]} /><header className="professional-hero"><div><p className="pc-eyebrow">Career training pathway</p><h1>{title} typing practice</h1><p>{skills}. Free practice, no account required.</p><a href={test}>Start baseline assessment →</a></div><img src="/images/journal/career-development.webp" alt="" width="600" height="338"/></header><section><h2>Your training plan</h2><ol><li>Take the baseline assessment to understand your current skills.</li><li>Complete a fictional workplace record below.</li><li>Review missed fields and retry them before moving to the next record.</li><li>Repeat a comparable full record and review your saved performance.</li></ol><p><strong>Accuracy focus:</strong> {tip}</p></section><CareerCopyPractice mode={mode}/><section className="pc-lab"><h2>Practice {title.toLowerCase()} tasks</h2><WorkplaceLab initialMode={mode}/></section><p>Self-administered keyboard practice, not professional certification or a hiring qualification.</p><nav aria-label="Next training steps"><a href="/professionals/#personalized-training">Train weak characters</a> · <a href="/professionals/#my-performance">View saved performance</a> · <a href="/professionals/#career-pathways">Explore other careers</a></nav></main>;
+  const recommendations = careerPresentation.find(([slug]) => slug === career)?.[3] ?? [];
+  return (
+    <main id="main-content" tabIndex={-1} className="tw-standalone professional-center">
+      <Breadcrumbs items={[{ name: "Professional Typing Tests", url: "/professionals/" }, { name: title, url: careerUrl(career) }]} />
+      <header className="professional-hero pc-career-hero">
+        <p className="pc-eyebrow">Career training pathway</p>
+        <h1>{title} typing practice</h1>
+        <p className="lead">{skills}.</p>
+        <a className="pc-button pc-primary" href={test}>Start baseline assessment <span aria-hidden="true">→</span></a>
+      </header>
+      <nav className="professional-jump" aria-label="Career training options">
+        <a href="#career-baseline">Baseline</a>
+        <a href="#career-practice">Skill practice</a>
+        <a href="#career-simulation">Workplace tasks</a>
+        <a href="/professionals/#my-performance">My Performance</a>
+      </nav>
+      <section id="career-baseline" className="pc-career-step">
+        <h2>Establish your baseline</h2>
+        <p>Start with the baseline assessment above, then use these exercises to target the skills this role calls for.</p>
+        <ul className="pc-recommendations">
+          {recommendations.map(([href, label]) => <li key={href}><a className="pc-button pc-secondary" href={href}>{label}</a></li>)}
+        </ul>
+      </section>
+      <section id="career-practice" className="pc-career-step">
+        <p className="pc-callout"><strong>Accuracy focus.</strong> {tip}</p>
+        <CareerCopyPractice mode={mode} />
+      </section>
+      <section id="career-simulation" className="pc-lab pc-career-step">
+        <h2>Complete realistic workplace tasks</h2>
+        <p>Practice {title.toLowerCase()} tasks with fictional records and exact field entry.</p>
+        <WorkplaceLab initialMode={mode} />
+      </section>
+      <section className="pc-career-step">
+        <h2>Review results and improve</h2>
+        <p>Compare saved attempts or target the characters that gave you trouble. These exercises are for self-administered practice.</p>
+        <nav className="professional-hero-actions" aria-label="Next training steps">
+          <a className="pc-button pc-primary" href="/professionals/#my-performance">View saved performance</a>
+          <a className="pc-button pc-secondary" href="/professionals/#personalized-training">Train weak characters</a>
+          <a href="/professionals/#career-pathways">Explore other careers</a>
+        </nav>
+      </section>
+    </main>
+  );
 }

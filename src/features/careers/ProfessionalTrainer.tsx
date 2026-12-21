@@ -87,7 +87,7 @@ export default function ProfessionalTrainer() {
 
   return (
     <div className="professional-trainer">
-      <label htmlFor="professional-duration">Workout duration</label><select id="professional-duration" value={minutes} disabled={deadline!==null} onChange={e=>setMinutes(Number(e.target.value))}>{[1,3,5,10].map(n=><option key={n} value={n}>{n} minute{n===1?"":"s"}</option>)}</select><button type="button" disabled={deadline!==null} onClick={startWorkout}>Start timed workout</button><p role="status">{deadline!==null?remaining+" seconds remaining":finished?"Workout finished":"Untimed practice also available"}</p>
+      <div className="pc-tool-bar pc-workout-controls"><div><label htmlFor="professional-duration">Workout duration</label><select id="professional-duration" value={minutes} disabled={deadline!==null} onChange={e=>setMinutes(Number(e.target.value))}>{[1,3,5,10].map(n=><option key={n} value={n}>{n} minute{n===1?"":"s"}</option>)}</select></div><button className="pc-button pc-primary" type="button" disabled={deadline!==null} onClick={startWorkout}>Start timed workout</button><p className="pc-tool-status" role="status">{deadline!==null?remaining+" seconds remaining":finished?"Workout finished":"Untimed practice also available"}</p></div>
       <label htmlFor="professional-mode">Practice focus</label>
       <select id="professional-mode" disabled={deadline!==null} value={mode} onChange={event => {
         setMode(event.target.value as DrillMode);
@@ -99,10 +99,11 @@ export default function ProfessionalTrainer() {
         <option value="records">Alphanumeric records</option>
         <option value="numeric">Numeric and 10-key patterns</option>
       </select>
-      <p>{keys.length
+      <p className="pc-callout">{keys.length
         ? <>{retryKeys.length ? "Target characters from this exercise" : "Target characters from saved typing history"}{" "}<strong>{keys.join(" · ")}</strong></>
         : "Start with a baseline drill. Saved typing history and mistakes from this exercise can help personalize the next one."}</p>
       <details><summary>Measured typing patterns</summary><p>Slow correct keys (at least five adjacent samples): {diagnostics.slow.map(x=>x.key+" "+x.ms+" ms").join(", ")||"Not enough data"}</p><p>Error-prone combinations (at least three attempts): {diagnostics.combinations.map(x=>x.key+" "+x.errors+"/"+x.attempts).join(", ")||"Not enough data"}</p></details>
+      <h3 className="pc-source-label">Copy passage</h3>
       <p id="professional-drill-source" className="professional-drill-source">{target}</p>
       <label htmlFor="professional-drill">Copy the text exactly, including line breaks</label>
       <textarea
@@ -125,14 +126,14 @@ export default function ProfessionalTrainer() {
         autoCorrect="off"
       />
       <div className="professional-hero-actions">
-        <button type="button" disabled={!entered.length||finished} onClick={() => {if (deadline !== null && Date.now() >= deadline) return; const score=scoreProfessionalDrill(target,entered,mode);setResult(score);if(deadline!==null){setRounds(old=>[...old,score]);setRetryKeys(score.misses.slice(0,5).map(x=>x.key));setVariation(v=>v+1);setActiveTarget(null);setEntered("");input.current?.focus()}}}>{deadline!==null?"Submit round and continue":"Check accuracy"}</button>
+        <button className="pc-button pc-primary" type="button" disabled={!entered.length||finished} onClick={() => {if (deadline !== null && Date.now() >= deadline) return; const score=scoreProfessionalDrill(target,entered,mode);setResult(score);if(deadline!==null){setRounds(old=>[...old,score]);setRetryKeys(score.misses.slice(0,5).map(x=>x.key));setVariation(v=>v+1);setActiveTarget(null);setEntered("");input.current?.focus()}}}>{deadline!==null?"Submit round and continue":"Check accuracy"}</button>
         {deadline !== null
           ? <button type="button" onClick={reset}>Reset workout</button>
           : <button type="button" onClick={() => nextExercise(partial?.misses.slice(0, 5).map(item => item.key) ?? retryKeys)}>New exercise</button>}
       </div>
-      <div role="status" aria-atomic="true">
+      <div className={result ? "pc-feedback" : undefined} role="status" aria-atomic="true">
         {result && <>
-          <h3>{result.accuracy}% copy accuracy</h3>
+          <h3 className="pc-score">{result.accuracy}% copy accuracy</h3>
           <p>{result.correct} correct out of {result.total + result.extra} characters, counting the full source and any extra characters typed.</p>
           <p>{result.omitted} missing · {result.incorrect} incorrect · {result.extra} extra</p>
           {result.misses.length > 0 && <p>Characters to practice {result.misses.map(({ key, errors }) => `${key} (${errors})`).join(", ")}</p>}
