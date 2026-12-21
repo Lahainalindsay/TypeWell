@@ -10,6 +10,7 @@ import { publisher, siteEntities, website } from "../../src/lib/seo/structured";
 import { TypingPreviews } from "../../src/components/TypingPreviews";
 
 const dedicatedRoutes = new Set([
+  "/blog/increase-typing-speed-40-to-80-wpm/",
   "/blog/best-keyboards-for-typing-2027/",
   "/how-to-type-faster/",
   "/transcription-typing-practice/",
