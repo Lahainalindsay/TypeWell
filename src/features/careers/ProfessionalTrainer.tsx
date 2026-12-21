@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Keystroke } from "../../engine/types";
 import {professionalDiagnostics} from "./professionalDiagnostics";
+import { loadHistory } from "../transcription/history";
 import { loadProgress } from "../../storage/progress";
 import {
   buildProfessionalDrill,
@@ -36,14 +37,23 @@ export default function ProfessionalTrainer() {
   useEffect(() => {
     const progress=loadProgress();
     setStrokes(progress.strokes);
-    setAssessmentKeys([...new Set(progress.sessions.filter(s=>s.professionalFields||s.comparison?.category==="Numeric keypad").slice(-10).reverse().flatMap(s=>(s.weakKeys??[]).map(k=>k.key)))].filter(k=>/^[!-~]$/.test(k)));
+    setAssessmentKeys([...new Set([...progress.sessions.slice(-15).reverse().flatMap(session =>
+      Array.isArray(session.weakKeys) ? session.weakKeys.flatMap(key =>
+        typeof key?.key === "string" && /^[!-~]$/.test(key.key) && key.errors > 0 ? [key.key] : [],
+      ) : [],
+    ), ...loadHistory().filter(attempt => !attempt.assisted && !attempt.pasted).slice(-3).flatMap(attempt => attempt.professionalKeys ?? [])])]);
   }, []);
 
   const diagnostics=professionalDiagnostics(strokes);
-  const keys = retryKeys.length ? retryKeys : [...new Set([...assessmentKeys,...professionalWeakKeys(strokes, mode).map(item => item.key),...diagnostics.slow.map(x=>x.key),...diagnostics.combinations.flatMap(x=>Array.from(x.key))])].filter(key=>mode!=="numeric"||/^[0-9.]$/.test(key)).slice(0,5);
+  const keys = (retryKeys.length ? retryKeys : [...new Set([...assessmentKeys,...professionalWeakKeys(strokes, mode).map(item => item.key),...diagnostics.slow.map(x=>x.key),...diagnostics.combinations.flatMap(x=>Array.from(x.key))])]).filter(key=>mode!=="numeric"||/^[0-9.]$/.test(key)).slice(0,5);
   // A late history load should never change an exercise after typing has begun.
   const [activeTarget, setActiveTarget] = useState<string | null>(null);
   const target = activeTarget ?? buildProfessionalDrill(mode, keys, variation);
+
+  const partial = finished && entered.length ? scoreProfessionalDrill(target, entered, mode) : null;
+  const reported = partial ? [...rounds, partial] : rounds;
+  const correct = reported.reduce((sum, round) => sum + round.correct, 0);
+  const total = reported.reduce((sum, round) => sum + round.total + round.extra, 0);
 
   function reset() {
     setDeadline(null);setFinished(false);setRounds([]);setStarted(null);setRemaining(0);
@@ -88,6 +98,7 @@ export default function ProfessionalTrainer() {
         maxLength={professionalDrillInputLimit}
         value={entered}
         onChange={event => {
+          if (deadline !== null && Date.now() >= deadline) return;
           setActiveTarget(target);
           setEntered(event.target.value);
           setResult(null);
@@ -98,8 +109,10 @@ export default function ProfessionalTrainer() {
         autoCorrect="off"
       />
       <div className="professional-hero-actions">
-        <button type="button" disabled={!entered.length||finished} onClick={() => {const score=scoreProfessionalDrill(target,entered,mode);setResult(score);if(deadline!==null){setRounds(old=>[...old,score]);setRetryKeys(score.misses.slice(0,5).map(x=>x.key));setVariation(v=>v+1);setActiveTarget(null);setEntered("");input.current?.focus()}}}>{deadline!==null?"Submit round and continue":"Check accuracy"}</button>
-        <button type="button" disabled={deadline!==null} onClick={() => nextExercise(retryKeys)}>New exercise</button>
+        <button type="button" disabled={!entered.length||finished} onClick={() => {if (deadline !== null && Date.now() >= deadline) return; const score=scoreProfessionalDrill(target,entered,mode);setResult(score);if(deadline!==null){setRounds(old=>[...old,score]);setRetryKeys(score.misses.slice(0,5).map(x=>x.key));setVariation(v=>v+1);setActiveTarget(null);setEntered("");input.current?.focus()}}}>{deadline!==null?"Submit round and continue":"Check accuracy"}</button>
+        {deadline !== null
+          ? <button type="button" onClick={reset}>Reset workout</button>
+          : <button type="button" onClick={() => nextExercise(partial?.misses.slice(0, 5).map(item => item.key) ?? retryKeys)}>New exercise</button>}
       </div>
       <div role="status" aria-atomic="true">
         {result && <>
@@ -109,7 +122,7 @@ export default function ProfessionalTrainer() {
           {result.misses.length > 0 && <p>Characters to practice {result.misses.map(({ key, errors }) => `${key} (${errors})`).join(", ")}</p>}
         </>}
       </div>
-      {finished && started!==null && <section className="pc-feedback"><h3>Workout report</h3><p>{rounds.length} submitted rounds · {rounds.reduce((n,r)=>n+r.correct,0)} correct characters</p><p>Submitted-round accuracy: {rounds.length?Math.round(1000*rounds.reduce((n,r)=>n+r.correct,0)/Math.max(1,rounds.reduce((n,r)=>n+r.total+r.extra,0)))/10+"%":"Not measured"}</p><p>Unsubmitted text is excluded. Self-administered practice, not an employer-verified assessment.</p><button type="button" onClick={()=>window.print()}>Print workout report</button></section>}
+      {finished && started!==null && <section className="pc-feedback"><h3>Workout report</h3><p>{rounds.length} submitted rounds{partial ? " and one partial round" : ""} · {correct} correct characters</p><p>Copy accuracy: {total ? Math.round(1000 * correct / total) / 10 + "%" : "Not measured"}</p><p>Accuracy includes the full source for each scored round. This is a self-administered practice result.</p><button type="button" onClick={()=>window.print()}>Print workout report</button></section>}
       {deadline===null && !finished && result && result.misses.length > 0 && <div>
         <button type="button" onClick={() => nextExercise(result.misses.slice(0, 5).map(item => item.key))}>Practice these mistakes</button>
       </div>}

@@ -4,6 +4,7 @@ import premium from "../results/specialty.module.css";
 import { trackEvent, metricRange } from "../../analytics";
 import { useEffect, useRef, useState } from "react";
 import { clips, clipDurations } from "./clips";
+import { assessmentFocus } from "../careers/assessmentFocus";
 import { scoreTranscript } from "./scoring";
 import { loadHistory, saveHistory, validateHistory, type Attempt } from "./history";
 import styles from "./transcription.module.css";
@@ -28,7 +29,8 @@ export default function TranscriptionPractice() {
     const score = scoreTranscript(clip.transcript, text);
     trackEvent("transcription_completed", { accuracyRange: metricRange(score.wordAccuracy) });
     const row: Attempt = { date: new Date().toISOString(), clip: clip.id, version: clip.version, wordAccuracy: score.wordAccuracy, exactAccuracy: score.exactAccuracy,
-      seconds: Math.round((Date.now() - (started.current ?? Date.now())) / 1000), plays, rates, assisted, pasted };
+      seconds: Math.round((Date.now() - (started.current ?? Date.now())) / 1000), plays, rates, assisted, pasted,
+      professionalKeys: assisted || pasted ? undefined : assessmentFocus([[clip.transcript, text.trim()]]).map(item => item.key) };
     const next = [...history, row].slice(-100); setHistory(next); setResult(score); setAttempt(row);
     setMessage(saveHistory(next) ? "Result saved on this device." : "Result shown below. Browser storage is unavailable; export history to keep it.");
   }

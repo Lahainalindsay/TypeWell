@@ -83,3 +83,73 @@ test("recovers from invalid history and uses returning visitors' saved mistakes"
   await expect(page.getByText("Target characters from saved typing history")).toContainText("@");
   await expect(page.locator("#professional-drill-source")).toContainText("@");
 });
+
+test("opens all eight career paths and completes a career-specific copy exercise", async ({ page }) => {
+  await page.goto("/professionals/");
+  const links = await page.getByRole("link", { name: "Start career training" }).evaluateAll(nodes =>
+    nodes.map(node => (node as HTMLAnchorElement).pathname),
+  );
+  expect(new Set(links).size).toBe(8);
+  for (const url of links) {
+    expect((await page.goto(url))?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/typing practice/i);
+    const assessment = await page.getByRole("link", { name: /start baseline assessment/i }).getAttribute("href");
+    expect((await page.request.get(assessment!)).ok()).toBe(true);
+    await expect(page.getByRole("heading", { name: "Source document" })).toBeVisible();
+  }
+  await page.getByLabel("Copy the passage exactly").fill((await page.locator("#career-copy-source").textContent())!);
+  await page.getByRole("button", { name: "Check copy accuracy" }).click();
+  await expect(page.getByRole("heading", { name: "100% copy accuracy" })).toBeVisible();
+});
+
+test("retries an exact-field error and persists only the full attempt", async ({ page }) => {
+  await page.goto("/professionals/");
+  await page.getByLabel("Choose a workplace task").selectOption("inventory");
+  const record = page.locator(".pc-source");
+  const fields = await record.locator("dl > div").evaluateAll(rows => rows.map(row => ({
+    name: row.querySelector("dt")!.textContent!, value: row.querySelector("dd")!.textContent!,
+  })));
+  for (const { name, value } of fields) {
+    await page.getByRole("textbox", { name, exact: true }).fill(name === "Quantity" ? String(Number(value)) : value);
+  }
+  await page.getByRole("button", { name: "Submit record" }).click();
+  await expect(page.getByRole("heading", { name: "80% field accuracy" })).toBeVisible();
+  await page.getByRole("button", { name: "Retry missed fields" }).click();
+  await page.getByRole("textbox", { name: "Quantity" }).fill(fields.find(field => field.name === "Quantity")!.value);
+  await page.getByRole("button", { name: "Submit record" }).click();
+  await expect(page.getByRole("heading", { name: "100% field accuracy" })).toBeVisible();
+  await page.getByRole("button", { name: "Next record" }).click();
+  await expect(record).toContainText("record · 2");
+  await page.getByLabel("My career focus").selectOption("data-entry-specialist");
+  await page.reload();
+  await expect(page.getByLabel("My career focus")).toHaveValue("data-entry-specialist");
+  await expect(page.locator("#my-performance ol li")).toHaveCount(1);
+  await expect(page.locator("#my-performance ol li")).toContainText("80%");
+  await page.evaluate(() => {
+    window.print = () => {
+      document.body.dataset.testPrinted = String(document.body.classList.contains("pc-print-report"));
+    };
+  });
+  await page.getByRole("button", { name: "Print performance summary" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-test-printed", "true");
+});
+
+test("expires a timed workout with partial work and supports reset", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/professionals/");
+  const duration = page.getByLabel("Workout duration");
+  expect(await duration.locator("option").evaluateAll(options => options.map(option => (option as HTMLOptionElement).value))).toEqual(["1", "3", "5", "10"]);
+  await duration.selectOption("1");
+  const input = page.getByLabel(/Copy the text exactly/);
+  await page.getByRole("button", { name: "Start timed workout" }).click();
+  await expect(input).toBeFocused();
+  await input.fill((await page.locator("#professional-drill-source").textContent())!.slice(0, 20));
+  await page.clock.fastForward(60001);
+  await expect(page.getByRole("heading", { name: "Workout report" })).toBeVisible();
+  await expect(page.getByText(/one partial round/)).toContainText("20 correct characters");
+  await expect(input).toBeDisabled();
+  await page.getByRole("button", { name: "Start timed workout" }).click();
+  await page.getByRole("button", { name: "Reset workout" }).click();
+  await expect(input).toHaveValue("");
+  await expect(duration).toBeEnabled();
+});

@@ -576,7 +576,7 @@ function Trainer(props: {
       id: crypto.randomUUID(),
       date: new Date().toISOString(),
       type: props.mode,
-      label: props.title,
+      label: window.location.pathname.replace(/\/$/, "") === "/typing-test-for-employment" ? "Employment Typing Test" : props.title,
       metrics: finalMetrics,
       weakKeys,
       weakCombinations,

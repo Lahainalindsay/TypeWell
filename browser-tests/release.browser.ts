@@ -187,6 +187,17 @@ test("completes a structured assessment and a numeric keypad test", async ({ pag
   await numeric.pressSequentially("12345");
   await page.clock.fastForward(61_000);
   await expect(page.locator(".inline-result")).toContainText("KPH");
+
+  await page.goto("/transcription-typing-practice/");
+  await page.getByLabel("Type what you hear").fill("The schedule is ready.");
+  await page.getByRole("button", { name: "Submit transcript" }).click();
+  await expect(page.getByRole("heading", { name: "Transcript result" })).toBeVisible();
+
+  await page.goto("/professionals/#my-performance");
+  const saved = page.getByRole("table");
+  await expect(saved.getByRole("row", { name: /data entry typing test/i })).toContainText("fields/min");
+  await expect(saved.getByRole("row", { name: /10 key typing test/i })).toContainText("KPH");
+  await expect(page.locator("#my-performance")).toContainText("% word accuracy");
 });
 
 test("preselected practice accepts accented and non-Latin target characters", async ({ page }) => {
