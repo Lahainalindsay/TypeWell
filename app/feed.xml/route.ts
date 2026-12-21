@@ -1,3 +1,4 @@
+import { typingSpeedPlan } from "../../src/features/editorial/typingSpeedPlan";
 import { bestTypingKeyboards } from "../../src/features/editorial/bestTypingKeyboards";
 import { typingFasterArticle } from "../../src/features/editorial/typingFasterArticle";
 import { typingAiArticle } from "../../src/features/editorial/typingInTheAgeOfAi";
@@ -14,6 +15,7 @@ function escapeXml(value: string) {
 
 export function GET() {
   const entries = [
+    typingSpeedPlan,
     bestTypingKeyboards,
     typingFasterArticle,
     typingAiArticle,
