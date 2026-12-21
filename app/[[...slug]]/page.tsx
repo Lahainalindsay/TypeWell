@@ -32,6 +32,12 @@ const dedicatedRoutes = new Set([
   "/typing-test-for-students/", "/typing-test-for-employment/", "/typing-test-with-numbers/", "/typing-test-with-punctuation/"
 ]);
 
+const homepageTestLinks = new Map([
+  ["/typing-test/", { label: "free typing test", context: " to switch between one, three, five and ten minutes in one place." }],
+  ["/1-minute-typing-test/", { label: "WPM typing test", context: " to follow your one-minute check with a longer session." }],
+  ["/3-page-typing-test/", { label: "timed typing test", context: " to compare a fixed-duration session with your untimed three-page result." }]
+]);
+
 const extraRoutes = [
   "/practice/weak-keys", "/learn", "/learn/home-row", "/learn/top-row", "/learn/bottom-row", "/learn/capital-letters",
   "/learn/punctuation", "/learn/numbers", "/rhythm", "/progress", "/settings"
@@ -105,6 +111,7 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
 
   if (!seo && !extra) notFound();
 
+  const homepageTestLink = homepageTestLinks.get(path);
   const lessonGuide = lessonGuides.find(guide => canonicalPath(guide.path) === path);
   const isTypingTest = normalized === "/" || normalized.includes("typing-test") || normalized === "/numeric-keypad-test";
 
@@ -140,7 +147,9 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
                 ))}
               </section>
             ) : null}
-            <p className="seo-context-links">
+            {homepageTestLink ? <p className="seo-context-links">
+              Open the <a href="/">{homepageTestLink.label}</a>{homepageTestLink.context}
+            </p> : <p className="seo-context-links">
               Continue with{" "}
               {seo.related.slice(0, 3).map((link, index) => (
                 <span key={link.href}>
@@ -149,7 +158,7 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
                 </span>
               ))}{" "}
               to compare related typing skills and results.
-            </p>
+            </p>}
             <nav aria-label={`Related ${seo.h1} tools`}>
               {seo.related.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
             </nav>
