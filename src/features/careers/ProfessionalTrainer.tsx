@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Keystroke } from "../../engine/types";
 import { printProfessionalReport } from "./printReport";
 import {professionalDiagnostics} from "./professionalDiagnostics";
@@ -63,16 +64,30 @@ export default function ProfessionalTrainer() {
     setResult(null);
   }
 
+  function focusExercise() {
+    // A finished workout disables the textarea. Re-enable it before focusing
+    // within the same click so touch browsers can open their keyboard.
+    if (finished) flushSync(reset);
+    else reset();
+    input.current?.focus();
+  }
+
   function nextExercise(keys: string[]) {
     setRetryKeys(keys);
     setVariation(value => value + 1);
-    reset();
-    input.current?.focus();
+    focusExercise();
+  }
+
+  function startWorkout() {
+    focusExercise();
+    setDeadline(Date.now() + minutes * 60000);
+    setStarted(Date.now());
+    setRemaining(minutes * 60);
   }
 
   return (
     <div className="professional-trainer">
-      <label htmlFor="professional-duration">Workout duration</label><select id="professional-duration" value={minutes} disabled={deadline!==null} onChange={e=>setMinutes(Number(e.target.value))}>{[1,3,5,10].map(n=><option key={n} value={n}>{n} minute{n===1?"":"s"}</option>)}</select><button type="button" disabled={deadline!==null} onClick={()=>{reset();const now=Date.now();setStarted(now);setDeadline(now+minutes*60000);setRemaining(minutes*60);input.current?.focus()}}>Start timed workout</button><p role="status">{deadline!==null?remaining+" seconds remaining":finished?"Workout finished":"Untimed practice also available"}</p>
+      <label htmlFor="professional-duration">Workout duration</label><select id="professional-duration" value={minutes} disabled={deadline!==null} onChange={e=>setMinutes(Number(e.target.value))}>{[1,3,5,10].map(n=><option key={n} value={n}>{n} minute{n===1?"":"s"}</option>)}</select><button type="button" disabled={deadline!==null} onClick={startWorkout}>Start timed workout</button><p role="status">{deadline!==null?remaining+" seconds remaining":finished?"Workout finished":"Untimed practice also available"}</p>
       <label htmlFor="professional-mode">Practice focus</label>
       <select id="professional-mode" disabled={deadline!==null} value={mode} onChange={event => {
         setMode(event.target.value as DrillMode);

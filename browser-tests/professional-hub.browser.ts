@@ -156,6 +156,7 @@ test("expires a timed workout with partial work and supports reset", async ({ pa
   await expect(page.getByText(/one partial round/)).toContainText("20 correct characters");
   await expect(input).toBeDisabled();
   await page.getByRole("button", { name: "Start timed workout" }).click();
+  await expect(input).toBeFocused();
   await page.getByRole("button", { name: "Reset workout" }).click();
   await expect(input).toHaveValue("");
   await expect(duration).toBeEnabled();
