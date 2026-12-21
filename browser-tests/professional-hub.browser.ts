@@ -127,11 +127,18 @@ test("retries an exact-field error and persists only the full attempt", async ({
   await expect(page.locator("#my-performance ol li")).toContainText("80%");
   await page.evaluate(() => {
     window.print = () => {
-      document.body.dataset.testPrinted = String(document.body.classList.contains("pc-print-report"));
+      document.body.dataset.testPrinted = String(document.querySelector("#my-performance.pc-print-target") !== null);
     };
   });
   await page.getByRole("button", { name: "Print performance summary" }).click();
   await expect(page.locator("body")).toHaveAttribute("data-test-printed", "true");
+  await page.emulateMedia({ print: true });
+  await page.evaluate(() => {
+    document.body.classList.add("pc-print-report");
+    document.querySelector("#my-performance")!.classList.add("pc-print-target");
+  });
+  await expect(page.locator("#my-performance")).toBeVisible();
+  await expect(page.locator("#workplace-simulations")).toBeHidden();
 });
 
 test("expires a timed workout with partial work and supports reset", async ({ page }) => {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Keystroke } from "../../engine/types";
+import { printProfessionalReport } from "./printReport";
 import {professionalDiagnostics} from "./professionalDiagnostics";
 import { loadHistory } from "../transcription/history";
 import { loadProgress } from "../../storage/progress";
@@ -122,7 +123,7 @@ export default function ProfessionalTrainer() {
           {result.misses.length > 0 && <p>Characters to practice {result.misses.map(({ key, errors }) => `${key} (${errors})`).join(", ")}</p>}
         </>}
       </div>
-      {finished && started!==null && <section className="pc-feedback"><h3>Workout report</h3><p>{rounds.length} submitted rounds{partial ? " and one partial round" : ""} · {correct} correct characters</p><p>Copy accuracy: {total ? Math.round(1000 * correct / total) / 10 + "%" : "Not measured"}</p><p>Accuracy includes the full source for each scored round. This is a self-administered practice result.</p><button type="button" onClick={()=>window.print()}>Print workout report</button></section>}
+      {finished && started!==null && <section id="professional-workout-report" className="pc-feedback"><h3>Workout report</h3><p>{rounds.length} submitted rounds{partial ? " and one partial round" : ""} · {correct} correct characters</p><p>Copy accuracy: {total ? Math.round(1000 * correct / total) / 10 + "%" : "Not measured"}</p><p>Accuracy includes the full source for each scored round. This is a self-administered practice result.</p><button type="button" onClick={() => printProfessionalReport(document.getElementById("professional-workout-report"))}>Print workout report</button></section>}
       {deadline===null && !finished && result && result.misses.length > 0 && <div>
         <button type="button" onClick={() => nextExercise(result.misses.slice(0, 5).map(item => item.key))}>Practice these mistakes</button>
       </div>}
