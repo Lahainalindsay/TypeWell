@@ -50,7 +50,7 @@ export const seoPages: SeoPage[] = [
   {
     path: "/typing-test/",
     title: "Typing Speed Test - Free Online WPM Test | WPMTest",
-    description: "Check your typing speed with a free online WPM test. Measure words per minute, accuracy and consistency, then compare repeat attempts. No signup required.",
+    description: "Check your typing speed, accuracy and consistency with a free online WPM test. Compare repeat attempts without creating an account.",
     h1: "Free Typing Speed Test",
     intro: "Use this general typing test to measure your current speed and accuracy with standard scoring.",
     content: [
@@ -160,11 +160,12 @@ export const seoPages: SeoPage[] = [
     title: "10 Minute Typing Test - Free WPM Test | WPMTest",
     description: "Take a free 10 minute typing test for typing endurance, sustained WPM, accuracy, and consistency tracking.",
     h1: "10 Minute Typing Test",
-    intro: "Ten minutes is the longest standard test on WPMTest and the closest simulation of real sustained typing work — the kind of stretch you'd actually spend transcribing notes, entering data, or drafting a long document.",
+    intro: "Use ten minutes to see how your typing pace and accuracy change during a sustained prose test.",
     content: [
-      "Worked example: 2500 correct characters over 10 minutes gives 50 WPM: correct characters ÷ 5 ÷ elapsed minutes. Corrections remain visible in keystroke accuracy even when final text is correct. Compare the same duration and input method.",
-      "It's the test to use if you want a result that reflects your real-world stamina rather than a short-burst peak, since fatigue and attention drift both become measurable factors over ten minutes in a way they simply aren't over one or three.",
-      "Run an endurance check on the same keyboard and passage category you use for the five-minute test. At the end, compare WPM, accuracy, and consistency. Notice whether you rushed, paused, or corrected more often late in the run. On the next attempt, start at a pace you can comfortably hold and see whether accuracy improves."
+      "Set up the ten-minute run with your usual keyboard and choose a passage category you can use again. Begin at a pace you expect to hold through the final minute. If you miss a character, correct it as you normally would and keep going so the result includes the cost of corrections.",
+      "If the results show a pace chart, look for repeated dips later in the run. Check keystroke accuracy and recurring mistakes alongside the chart. A drop in speed with steady accuracy suggests a different practice goal from steady speed with more frequent mistakes.",
+      "For example, 2,500 correct characters in ten minutes gives 50 WPM. If a second run also shows 50 WPM but has higher accuracy, the two runs had the same measured speed with fewer errors relative to the number of keystrokes on the second run.",
+      "Retake the ten-minute test in the same passage category after a break. Record WPM and accuracy together. If errors keep clustering around a particular key or letter combination, practice that pattern before the next endurance check."
     ],
     related: [
       { href: "/5-minute-typing-test/", label: "5 Minute Typing Test" },
@@ -179,7 +180,7 @@ export const seoPages: SeoPage[] = [
   {
     path: "/typing-practice/",
     title: "Typing Practice - Targeted Drills to Improve Weak Keys",
-    description: "Practice typing with targeted drills for weak keys, accuracy, rhythm, numbers, punctuation, code-style text, and custom text. Free and no signup required.",
+    description: "Practice weak keys, accuracy and rhythm with free typing drills. Choose numbers, punctuation, code-style passages or your own text.",
     h1: "Typing Practice — Targeted Drills to Fix Your Weak Keys",
     intro: "Generic typing practice — just typing random paragraphs repeatedly — improves speed slowly because it treats every key the same, when in reality most typists have three to five specific letter combinations or fingers that are quietly capping their whole score.",
     content: [
@@ -378,10 +379,11 @@ export const seoPages: SeoPage[] = [
     h1: "Free Typing Certificate: Printable WPM Result",
     intro: "After completing a typing test, create a simple printable certificate from your local result.",
     content: [
-      "WPMTest certificates are site-generated practice records, not accredited professional certifications.",
-      "The certificate records the test type, completion date, and measured results, such as WPM and accuracy. The name you enter appears on the certificate you generate.",
-      "Stored locally means your result is kept in this browser on this device. Open the certificate tool in the same browser after finishing a test to use that result.",
-      "Generate the certificate, select Print, and choose your printer or your browser’s Save as PDF option."
+      "Finish a typing test and open this page in the same browser profile. The tool uses your most recent eligible completed test. Check the test name, duration and results before selecting Get Your Test Certificate, then enter the name you want printed.",
+      "Select Print / Save PDF and choose Save as PDF in the browser print dialog, or select Download for an SVG image. A saved file gives you a copy you can keep after clearing browser data or switching devices.",
+      "If no result appears, check that you finished the test and opened this page in the same browser profile. Using another device, switching browser profiles or clearing site data can leave the tool without a result. Finish a fresh test here if the original result is unavailable.",
+      "The certificate is a self-administered practice record. If you need one for a job or class, check which provider, duration and scoring method the recipient accepts before taking the test.",
+      "Use Copy Verification Link only if you want to share your name and results with the recipient. The link checks that the shared fields are consistent. It does not establish identity or verify who typed the test."
     ],
     related: [
       { href: "/5-minute-typing-test/", label: "5 Minute Test" },
@@ -405,8 +407,7 @@ export const seoPages: SeoPage[] = [
     related: [
       { href: "/typing-practice/", label: "Typing Practice" },
       { href: "/1-minute-typing-test/", label: "1 Minute Test" },
-      { href: "/rhythm/", label: "Rhythm Trainer" },
-      { href: "/progress/", label: "Progress" }
+      { href: "/rhythm/", label: "Rhythm Trainer" }
     ]
   }
 ];

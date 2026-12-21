@@ -14,3 +14,5 @@ export const privacyUpdated = qualityUpdated;
 export const practiceGuideUpdated = "2026-12-12";
 export const pathwayUpdated = qualityUpdated;
 export const homeUpdated = "2026-12-18";
+
+export const typingGuidesUpdated = "2026-12-21";

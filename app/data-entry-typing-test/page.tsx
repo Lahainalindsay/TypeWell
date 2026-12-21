@@ -8,7 +8,7 @@ const socialImage = absoluteUrl("/og-default.png");
 
 const canonical = absoluteUrl(dataEntryAssessment.publicPath);
 const title = "Free Data Entry Typing Test - Accuracy & Practice | WPMTest";
-const description = "Practice job-style data entry with fictional names, dates, amounts and codes. Get exact field accuracy, mistake review and targeted drills. Free, no signup.";
+const description = "Practice entering fictional names, dates, amounts and codes. Get exact field accuracy, see mistakes and try targeted drills.";
 
 export const metadata: Metadata = {
   title,

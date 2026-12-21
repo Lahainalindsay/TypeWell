@@ -10,12 +10,13 @@ import { absoluteUrl } from "../../src/lib/seo/site";
 
 export const metadata: Metadata = {
   title: "Professional Typing Tests & Business Practice | WPMTest",
-  description: "Free employment typing tests, business typing practice, data entry, alphanumeric and 10-key assessments, transcription and personalized weak-key training.",
+  description: "Free workplace typing tests, data entry, 10-key and audio transcription practice. Build accuracy with personalized weak-key drills.",
   alternates: { canonical: "/professionals/" },
   openGraph: {
     title: "Professional Typing Tests | WPMTest",
     description: "Free job-specific typing tests and practice for data entry, 10-key, numeric work and professional keyboard skills.",
     url: "/professionals/",
+    type: "website",
     images: [{ url: absoluteUrl("/og-default.png"), width: 1200, height: 630, alt: "WPMTest professional typing tests" }]
   },
   twitter: {

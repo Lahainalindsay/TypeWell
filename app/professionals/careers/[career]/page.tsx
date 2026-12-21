@@ -1,3 +1,4 @@
+import { defaultWebsiteOpenGraph } from "../../../../src/lib/seo/site";
 import { careerPresentation } from "../../../../src/features/careers/careerPresentation";
 import CareerCopyPractice from "../../../../src/features/careers/CareerCopyPractice";
 import type {Metadata} from "next";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = item[1] + " Typing Practice | WPMTest";
   const description = item[3] + ". Build keyboard accuracy with free practice and fictional workplace simulations.";
   const url = careerUrl(career);
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } };
+  return { title, description, alternates: { canonical: url }, openGraph: { ...defaultWebsiteOpenGraph, title, description, url } };
 }
 
 export default async function CareerPage({ params }: Props) {

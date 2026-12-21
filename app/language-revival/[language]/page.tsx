@@ -4,7 +4,7 @@ import { preferredStoryUrl } from "../../../src/features/revival/storyLinks";
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '../../../src/components/Breadcrumbs';
-import { absoluteUrl } from '../../../src/lib/seo/site';
+import { absoluteUrl, defaultWebsiteOpenGraph } from "../../../src/lib/seo/site";
 import { languagePathways, revivalStoryUrl, writingNotes } from '../../../src/features/revival/pathways';
 import { guideDetails, setupSources, keyboardLayouts } from '../../../src/features/revival/guideDetails';
 import { revivalTestContent } from '../../../src/features/revival/testContent';
@@ -15,7 +15,7 @@ export function generateStaticParams() { return languagePathways.map(({id}) => (
 export async function generateMetadata({params}: {params: Promise<{language: string}>}): Promise<Metadata> {
  const {language} = await params; const item = languagePathways.find(l => l.id === language); if (!item) return {};
  const url = absoluteUrl(`/language-revival/${item.id}/`);
- return {title: `${item.name} Keyboard Guide & Typing Practice | WPMTest`, description: `Explore ${item.name} keyboard setup and character practice. Learn written forms and follow the dedicated language history on our companion site.`, alternates: {canonical: url}, openGraph: {url}};
+ return {title: `${item.name} Keyboard Guide & Typing Practice | WPMTest`, description: `Set up a ${item.name} keyboard, learn how to enter its characters and explore typing practice and language history.`, alternates: {canonical: url}, openGraph: { ...defaultWebsiteOpenGraph, url}};
 }
 export default async function Page({params}: {params: Promise<{language: string}>}) {
  const {language} = await params; const item = languagePathways.find(l => l.id === language); if (!item) notFound();
