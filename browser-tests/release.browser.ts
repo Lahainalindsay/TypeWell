@@ -295,3 +295,53 @@ test("localized and revival reports retain measured scores and certificates", as
   await revival.getByRole("button", { name: "Create certificate", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Typing certificate" })).toBeVisible();
 });
+
+test("keeps the active 10-key character visible through wrapped rows and prompt updates", async ({ page }, testInfo) => {
+  await page.clock.install();
+  await page.goto("/10-key-typing-test/");
+  const prompt = page.locator(".numeric-prompt");
+  const input = page.getByRole("textbox", { name: "Numeric keypad typing input" });
+  await input.click();
+  const mobile = testInfo.project.use.isMobile;
+  if (mobile) {
+    await page.evaluate(() => {
+      const viewport = window.visualViewport!;
+      Object.defineProperty(viewport, "height", { configurable: true, value: 235 });
+      viewport.dispatchEvent(new Event("resize"));
+    });
+  }
+
+  const current = prompt.locator(".current");
+  let followedRows = false;
+  for (let index = 0; index < 112; index += 1) {
+    const character = await current.textContent();
+    if (index % 4 === 0 || character === "·") {
+      const position = await prompt.locator("[data-typing-follow]").evaluate((caret) => {
+        const viewport = caret.closest(".numeric-prompt")!;
+        const box = viewport.getBoundingClientRect();
+        const active = caret.getBoundingClientRect();
+        return {
+          inside: active.left >= box.left - 1 && active.right <= box.right + 1 &&
+            active.top >= box.top - 1 && active.bottom <= box.bottom + 1,
+          scrollTop: viewport.scrollTop,
+        };
+      });
+      expect(position.inside, `active character ${index + 1} is visible`).toBe(true);
+      followedRows ||= position.scrollTop > 0;
+    }
+    if (mobile) {
+      const key = character === "·"
+        ? await prompt.locator("[data-typing-follow]").textContent()
+        : character;
+      await page.keyboard.insertText(key!);
+    } else {
+      await input.press(character === "·" ? "Space" : character!);
+    }
+  }
+  if (mobile) expect(followedRows).toBe(true);
+  await expect(input).toBeFocused();
+  await expect(page.locator(".numeric-prompt .incorrect")).toHaveCount(0);
+  await expect(page.locator(".inline-result")).toHaveCount(0);
+  await page.clock.fastForward(61_000);
+  await expect(page.locator(".inline-result")).toContainText("100% accuracy");
+});

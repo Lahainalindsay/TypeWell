@@ -11,14 +11,16 @@ export function useTypingViewport(ref: RefObject<HTMLTextAreaElement | HTMLInput
     const viewport = window.visualViewport;
     const prompt = input.parentElement?.querySelector<HTMLElement>("[data-typing-prompt]");
     function followCharacter() {
-      const current = prompt?.querySelector<HTMLElement>(".current, [data-typing-current='true']");
+      // Some prompts auto-insert separators. Follow the character the user needs to type.
+      const current = prompt?.querySelector<HTMLElement>("[data-typing-follow]") ??
+        prompt?.querySelector<HTMLElement>(".current, [data-typing-current='true']");
       if (!prompt || !current) return;
       const box = prompt.getBoundingClientRect(), caret = current.getBoundingClientRect();
       if (caret.bottom > box.bottom - 12) prompt.scrollTop += caret.bottom - box.bottom + 24;
       else if (caret.top < box.top + 12) prompt.scrollTop -= box.top + 12 - caret.top;
     }
     const observer = new MutationObserver(followCharacter);
-    if (prompt && !prompt.classList.contains("typing-viewport")) observer.observe(prompt, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-typing-current"] });
+    if (prompt && !prompt.classList.contains("typing-viewport")) observer.observe(prompt, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-typing-current", "data-typing-follow"] });
     function fit() {
       if (!prompt || document.activeElement !== input ||
         !window.matchMedia("(max-width: 900px), (pointer: coarse)").matches) return;
