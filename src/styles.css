@@ -387,3 +387,33 @@ h1 { font-size: clamp(2rem, 4vw, 4rem); margin: 0 0 0.5rem; letter-spacing: 0; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+@media print {
+  body.pc-print-report *:not(.pc-print-target, .pc-print-target *, :has(.pc-print-target)) {
+    display: none !important;
+  }
+  body.pc-print-report,
+  body.pc-print-report :has(.pc-print-target),
+  body.pc-print-report .pc-print-target {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  body.pc-print-report .pc-print-target,
+  body.pc-print-report .pc-print-target * {
+    visibility: visible !important;
+    color: #111 !important;
+    background: #fff !important;
+  }
+  body.pc-print-report .pc-print-target :is(button, select, label, a) {
+    display: none !important;
+  }
+  body.pc-print-report .pc-print-target tr {
+    break-inside: avoid;
+  }
+}

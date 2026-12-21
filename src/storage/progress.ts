@@ -14,6 +14,7 @@ export interface SessionRecord {
   weakCombinations: WeakCombination[];
   comparison?: { duration: string; category: string; language: string; input: string; corrections: string; stopOnError?: boolean };
   strokes?: Keystroke[];
+  professionalFields?: { accuracy: number; correct: number; total: number; fieldsPerMinute: number; practice: string[] };
   rhythmMeasured?: boolean;
   certificate?: CertificateResult;
   routine?: { id: string; stage: RoutineStage };

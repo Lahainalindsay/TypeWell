@@ -178,7 +178,8 @@
       if (!result) { existing?.remove(); return; }
       if (existing) return;
       const btn = document.createElement("button");
-      btn.className = "primary tw-get-cert"; btn.textContent = "🏅 Get Your Test Certificate";
+      btn.className = "primary tw-get-cert";
+      btn.textContent = actions.hasAttribute("data-professional-result-actions") ? "Get certificate" : "🏅 Get Your Test Certificate";
       btn.onclick = () => { const current = parseResult(card); if (current) { state.record = current; askName(); } };
       const share = [...actions.querySelectorAll("button")].find(b => /share result/i.test(b.textContent || ""));
       actions.insertBefore(btn, share || actions.firstChild);

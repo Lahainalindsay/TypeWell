@@ -1,3 +1,4 @@
+import {careerPaths} from "../src/features/careers/careerPaths";
 import { bestTypingKeyboards } from "../src/features/editorial/bestTypingKeyboards";
 import { typingFasterArticle } from "../src/features/editorial/typingFasterArticle";
 import { typingAiArticle } from "../src/features/editorial/typingInTheAgeOfAi";
@@ -93,6 +94,7 @@ const supportingIndexableRoutes = [
   "/blog/best-typing-test-websites/",
   "/educators/",
   "/professionals/",
+  ...careerPaths.map(([slug])=>`/professionals/careers/${slug}/`),
   "/resources/",
   "/about/",
   "/privacy/",

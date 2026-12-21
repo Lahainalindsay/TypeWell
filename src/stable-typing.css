@@ -31,6 +31,20 @@
   }
 }
 
+/* Let the keypad prompt scroll vertically without splitting number groups. */
+.typing-text.numeric-prompt {
+  max-height: calc(4lh + 2rem) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scroll-behavior: auto !important;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .typing-text.numeric-prompt {
+    max-height: var(--typing-visible-height, 180px) !important;
+    padding: .65rem;
+  }
+}
+
 /* The passage renders the characters and feedback. The real input receives taps
    and keystrokes in the same rectangle, including on software keyboards. */
 .typing-surface { position: relative; display: grid; width: 100%; max-width: 75ch; margin-inline: auto; overflow-anchor: none; min-width: 0; }
