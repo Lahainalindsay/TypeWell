@@ -132,7 +132,7 @@ test("retries an exact-field error and persists only the full attempt", async ({
   });
   await page.getByRole("button", { name: "Print performance summary" }).click();
   await expect(page.locator("body")).toHaveAttribute("data-test-printed", "true");
-  await page.emulateMedia({ print: true });
+  await page.emulateMedia({ media: "print" });
   await page.evaluate(() => {
     document.body.classList.add("pc-print-report");
     document.querySelector("#my-performance")!.classList.add("pc-print-target");
