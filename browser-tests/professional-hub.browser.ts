@@ -29,7 +29,8 @@ test("keeps the typing test first and links to professional tools and approved L
   }
   await page.getByRole("link", { name: "Professional Typing & Career Skills", exact: true }).click();
   await expect(page).toHaveURL(/\/professionals\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your skills. Your career. Your next opportunity.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Professional Typing Tests & Workplace Skills");
+  await expect(page.locator(".pc-marketing-headline")).toHaveText("Your skills. Your career. Your next opportunity.");
   const jump = page.getByRole("navigation", { name: "Professional training options" });
   for (const name of ["Assessments", "Career Pathways", "Workplace Simulations", "Personalized Training", "My Performance"]) {
     const link = jump.getByRole("link", { name, exact: true });
@@ -93,17 +94,41 @@ test("recovers from invalid history and uses returning visitors' saved mistakes"
 
 test("opens all eight career paths and completes a career-specific copy exercise", async ({ page }) => {
   await page.goto("/professionals/");
-  const links = await page.getByRole("link", { name: "Start career training" }).evaluateAll(nodes =>
-    nodes.map(node => (node as HTMLAnchorElement).pathname),
-  );
-  expect(new Set(links).size).toBe(8);
-  for (const url of links) {
-    expect((await page.goto(url))?.status()).toBe(200);
+  const cards = page.locator("#career-pathways article");
+  await expect(cards).toHaveCount(8);
+  const paths = new Set<string>();
+  const sources = new Set<string>();
+  async function checkPhoto(photo: ReturnType<typeof page.locator>, loading: "lazy" | "eager") {
+    await expect(photo).toHaveAttribute("alt", /\S/);
+    await expect(photo).toHaveAttribute("width", "1600");
+    await expect(photo).toHaveAttribute("height", "900");
+    await expect(photo).toHaveAttribute("loading", loading);
+    await photo.scrollIntoViewIfNeeded();
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1600);
+    const box = (await photo.boundingBox())!;
+    expect(Math.abs(box.height - box.width * 9 / 16)).toBeLessThan(1);
+  }
+  for (let index = 0; index < 8; index++) {
+    const card = cards.nth(index);
+    const cardPhoto = card.getByRole("img");
+    await checkPhoto(cardPhoto, "lazy");
+    const src = (await cardPhoto.getAttribute("src"))!;
+    sources.add(src);
+    const link = card.getByRole("link", { name: "Start career training" });
+    paths.add((await link.getAttribute("href"))!);
+    await link.click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/typing practice/i);
+    const heroPhoto = page.locator(".pc-career-hero").getByRole("img");
+    await expect(heroPhoto).toHaveAttribute("src", src);
+    await checkPhoto(heroPhoto, "eager");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     const assessment = await page.getByRole("link", { name: /start baseline assessment/i }).getAttribute("href");
     expect((await page.request.get(assessment!)).ok()).toBe(true);
     await expect(page.getByRole("heading", { name: "Source document" })).toBeVisible();
+    if (index < 7) await page.goto("/professionals/#career-pathways");
   }
+  expect(paths.size).toBe(8);
+  expect(sources.size).toBe(8);
   await page.getByLabel("Copy the passage exactly").fill((await page.locator("#career-copy-source").textContent())!);
   await page.getByRole("button", { name: "Check copy accuracy" }).click();
   await expect(page.getByRole("heading", { name: "100% copy accuracy" })).toBeVisible();

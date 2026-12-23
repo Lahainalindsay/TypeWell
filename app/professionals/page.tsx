@@ -1,3 +1,4 @@
+import CareerPhoto from "../../src/features/careers/CareerPhoto";
 import ProfessionalDashboard from "../../src/features/careers/ProfessionalDashboard";
 import { careerPresentation } from "../../src/features/careers/careerPresentation";
 import {careerPaths} from "../../src/features/careers/careerPaths";
@@ -131,6 +132,7 @@ export default function ProfessionalsPage() {
           if (!details) return null;
           const [, description, skills] = details;
           return <article key={slug}>
+            <CareerPhoto career={slug} />
             <h3>{title}</h3>
             <p>{description}</p>
             <ul className="pc-skills" aria-label="Skills">{skills.map(skill => <li key={skill}>{skill}</li>)}</ul>

@@ -1,3 +1,4 @@
+import CareerPhoto from "../../../../src/features/careers/CareerPhoto";
 import { defaultWebsiteOpenGraph } from "../../../../src/lib/seo/site";
 import { careerPresentation } from "../../../../src/features/careers/careerPresentation";
 import CareerCopyPractice from "../../../../src/features/careers/CareerCopyPractice";
@@ -31,16 +32,19 @@ export default async function CareerPage({ params }: Props) {
   const { career } = await params;
   const item = careerPaths.find(([slug]) => slug === career);
   if (!item) notFound();
-  const [, title, mode, skills, tip, test] = item;
+  const [slug, title, mode, skills, tip, test] = item;
   const recommendations = careerPresentation.find(([slug]) => slug === career)?.[3] ?? [];
   return (
     <main id="main-content" tabIndex={-1} className="tw-standalone professional-center">
       <Breadcrumbs items={[{ name: "Professional Typing Tests", url: "/professionals/" }, { name: title, url: careerUrl(career) }]} />
       <header className="professional-hero pc-career-hero">
-        <p className="pc-eyebrow">Career training pathway</p>
-        <h1>{title} typing practice</h1>
-        <p className="lead">{skills}.</p>
-        <a className="pc-button pc-primary" href={test}>Start baseline assessment <span aria-hidden="true">→</span></a>
+        <div>
+          <p className="pc-eyebrow">Career training pathway</p>
+          <h1>{title} typing practice</h1>
+          <p className="lead">{skills}.</p>
+          <a className="pc-button pc-primary" href={test}>Start baseline assessment <span aria-hidden="true">→</span></a>
+        </div>
+        <CareerPhoto career={slug} hero />
       </header>
       <nav className="professional-jump" aria-label="Career training options">
         <a href="#career-baseline">Baseline</a>
