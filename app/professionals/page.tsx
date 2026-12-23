@@ -87,7 +87,8 @@ export default function ProfessionalsPage() {
       <p className="pc-eyebrow">WPMTest Professional · Career Skills Center</p>
       <img src="/images/journal/career-development.webp" width="600" height="338" alt="" decoding="async" fetchPriority="high" />
       <div className="pc-hero-copy">
-        <h1><span>Your skills. Your career.</span>{" "}<span>Your next opportunity.</span></h1>
+        <h1 className="pc-search-heading">Professional Typing Tests &amp; Workplace Skills</h1>
+        <p className="pc-marketing-headline"><span>Your skills. Your career.</span>{" "}<span>Your next opportunity.</span></p>
         <p className="lead">Build the speed, accuracy and confidence today’s workplace demands with realistic assessments, career-specific practice and training that adapts to you.</p>
         <div className="professional-hero-actions">
           <a className="pc-button pc-primary" href="#professional-tests">Assess my professional skills <span aria-hidden="true">→</span></a>
@@ -96,6 +97,7 @@ export default function ProfessionalsPage() {
         <p className="pc-benefits">Free assessments · Personalized training · No account required</p>
       </div>
     </header>
+    <section className="professional-explainer pc-intro" aria-labelledby="pc-intro-heading"><h2 id="pc-intro-heading">What is WPMTest Professional?</h2><p>WPMTest Professional offers free professional typing tests and workplace skills training, including employment assessments, business typing, alphanumeric data entry, 10-key practice and audio transcription. Prepare for eight career pathways, complete realistic workplace simulations and improve your accuracy with personalized exercises based on your typing performance. No account is required.</p></section>
     <nav className="professional-jump" aria-label="Professional training options">
       {destinations.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
     </nav>
