@@ -67,7 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="alternate" type="application/rss+xml" title="WPMTest Articles" href="/feed.xml" />
         <script defer src="/certificate-flow.js" />
       </head>
-      <body><a className="site-skip-link" href="#main-content" lang="en">Skip to main content</a><SiteHeader />{children}<SiteFooter /><PageExperience /></body>
+      <body><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_ORIGIN}/#organization`, name: SITE_NAME, url: SITE_ORIGIN, logo: `${SITE_ORIGIN}/icon-512.png` }) }} /><a className="site-skip-link" href="#main-content" lang="en">Skip to main content</a><SiteHeader />{children}<SiteFooter /><PageExperience /></body>
       {advertisingReady && <Script
         src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
         strategy="afterInteractive"
