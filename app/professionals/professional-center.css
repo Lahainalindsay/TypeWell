@@ -54,14 +54,18 @@
 .pc-hub-hero > .pc-eyebrow { grid-column: 1 / -1; }
 .pc-hub-hero > img { grid-column: 2; grid-row: 2; }
 .pc-hero-copy { grid-column: 1; grid-row: 2; }
-.professional-center .professional-hero h1 {
+.professional-center .professional-hero h1,
+.professional-center .pc-marketing-headline {
   font-size: clamp(2rem, 3.55vw, 3.25rem);
   line-height: 1.04;
   letter-spacing: -.045em;
   margin: 0 0 .85rem;
   text-wrap: balance;
 }
-.pc-hero-copy h1 > span { display: block; }
+.pc-marketing-headline > span { display: block; }
+.professional-center .professional-hero .pc-search-heading { font-size: 1rem; line-height: 1.4; letter-spacing: 0; color: var(--pc-gold); }
+.professional-center .pc-marketing-headline { font-weight: 750; }
+.professional-center .pc-intro { margin-block: 1.5rem; }
 .professional-center .professional-hero .lead { color: var(--pc-muted); line-height: 1.65; }
 .professional-center .professional-hero img { border-radius: 14px; }
 .professional-center .pc-career-hero { display: block; }
