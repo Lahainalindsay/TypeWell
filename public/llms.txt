@@ -1,0 +1,19 @@
+# WPMTest
+
+> Free typing tests and keyboard practice, including workplace assessments and language typing resources.
+
+## Professional tools
+- [Professional typing tests and career skills](https://wpmtest.app/professionals/)
+- [Employment typing test](https://wpmtest.app/typing-test-for-employment/)
+- [Data entry typing test](https://wpmtest.app/data-entry-typing-test/)
+- [Alphanumeric practice](https://wpmtest.app/data-entry-practice/alphanumeric/)
+- [10-key typing test](https://wpmtest.app/10-key-typing-test/)
+- [KPH typing test](https://wpmtest.app/kph-typing-test/)
+- [Audio transcription practice](https://wpmtest.app/transcription-typing-practice/)
+- [Customer service typing test](https://wpmtest.app/customer-service-typing-test/)
+
+## General tools
+- [Free typing test](https://wpmtest.app/)
+- [Typing certificate](https://wpmtest.app/typing-certificate/)
+
+Professional assessments are self-administered practice, not employer-verified qualifications. WPM measures prose typing in five-character words; KPH expresses keystroke pace per hour. Structured data entry also measures exact field accuracy.
