@@ -7,7 +7,7 @@ import { Breadcrumbs } from "../../src/components/Breadcrumbs";
 import { absoluteUrl, defaultWebsiteOpenGraph } from "../../src/lib/seo/site";
 
 const title = "Typing Resources & Workspace Buying Guides";
-const description = "Explore keyboard buying guides, ergonomic workspace equipment, professional typing resources, language learning and free WPM tools. Find a setup that suits your work and budget.";
+const description = "Explore keyboard buying guides, ergonomic equipment, professional typing resources, language learning and free WPM tools for your workspace.";
 
 export const metadata: Metadata = {
   title,
@@ -80,25 +80,65 @@ const typingGear = [
 ] satisfies { name: string; imageId: string; description: string; asin?: string }[];
 
 const edits = [
-["keyboards","01 / KEYBOARDS","The Keyboard Edit","Find a layout and switch type that suits your work.","/images/journal/keyboard-technology-600.webp","/blog/best-keyboards-for-typing-2027/"],
-["comfort","02 / ERGONOMICS","Comfort by Design","Make your workspace more comfortable.","/images/journal/career-development.webp","/blog/desk-setup-for-typing/"],
-["professional","03 / PROFESSIONAL","Tools of the Trade","Equipment for accurate workplace typing.","/images/professionals/careers/data-entry-specialist.webp","#professions"],
-["education","04 / EDUCATION","The Learning Corner","Small habits. Lifelong skills.","/images/professionals/careers/virtual-assistant.webp","/typing-test-for-kids/"],
-["languages","05 / LANGUAGES","Beyond the Keyboard","Explore multilingual learning.","/images/journal/living-languages-640.webp","#language-software"],
-["tools","06 / FREE TOOLS","The Typist’s Toolkit","Measure. Understand. Improve.","/images/guides/wpmtest-result-600.webp","#resource-guides"]
+  ["keyboards", "01 / KEYBOARDS", "The Keyboard Edit", "Find a layout and switch type that suits your work.", "keyboard-edit", "Sculpted keycaps and an exposed mechanical switch on a machined keyboard", "/blog/best-keyboards-for-typing-2027/"],
+  ["comfort", "02 / ERGONOMICS", "Comfort by Design", "Make your workspace more comfortable.", "comfort-by-design", "Adjustable monitor arm and ergonomic chair at a natural oak desk", "/blog/desk-setup-for-typing/"],
+  ["professional", "03 / PROFESSIONAL", "Tools of the Trade", "Equipment for accurate workplace typing.", "tools-of-the-trade", "Professional operating a numeric keypad at a dual-monitor desk", "#professions"],
+  ["education", "04 / EDUCATION", "The Learning Corner", "Small habits. Lifelong skills.", "learning-corner", "Students collaborating on a project with laptops in a technology lab", "/typing-test-for-kids/"],
+  ["languages", "05 / LANGUAGES", "Beyond the Keyboard", "Explore multilingual learning.", "beyond-the-keyboard", "Adults practicing conversation together with a tablet and notebooks", "#language-software"],
+  ["tools", "06 / FREE TOOLS", "The Typist’s Toolkit", "Measure. Understand. Improve.", "typists-toolkit", "Typing practice workstation displaying speed and accuracy charts", "#resource-guides"],
 ] as const;
+
+const buyingGuides = [
+  ["Keyboard buying guide", "Mechanical or membrane? Full-size or compact? Compare the features that matter for long typing sessions.", "keyboard-buying-guide", "Graphite, ivory and sage mechanical keyboards arranged on display platforms", "/blog/best-keyboards-for-typing-2027/", "Read the keyboard buying guide"],
+  ["Ergonomic workspace guide", "Explore ways to position your chair, keyboard and monitor for long typing sessions.", "ergonomic-buying-guide", "Oak desk with a keyboard mat, adjustable monitor arm and mesh chair", "/blog/desk-setup-for-typing/", "Explore the desk setup guide"],
+  ["Transcription setup", "Choose Audio transcription in the workspace finder for a suggested setup.", "transcription-buying-guide", "Over-ear headphones beside a low-profile keyboard and compact audio interface", "#workspace-finder", "Open the workspace finder"],
+] as const;
+
 const professions = [
-["Administrative essentials","administrative-assistant","/professionals/careers/administrative-assistant/","Document holders and organization"],
-["Data entry and accounting","accounting-bookkeeping","/professionals/careers/accounting-bookkeeping/","Numeric keypads and precision"],
-["Transcription essentials","transcriptionist","/professionals/careers/transcriptionist/","Quiet keyboards and listening"],
-["Remote workspace","virtual-assistant","/professionals/careers/virtual-assistant/","Comfort and versatility"]
+  ["Administrative essentials", "administrative-essentials", "Executive assistant working beside an agenda and document organizer", "/professionals/careers/administrative-assistant/", "Document holders and organization"],
+  ["Data entry and accounting", "accounting-essentials", "Numeric keypad and printed financial reports on an accounting desk", "/professionals/careers/accounting/", "Numeric keypads and precision"],
+  ["Transcription essentials", "transcription-essentials", "Transcriptionist wearing headphones in front of an audio waveform display", "/professionals/careers/transcriptionist/", "Quiet keyboards and listening"],
+  ["Remote workspace", "remote-workspace", "Remote worker at a laptop near sunlit studio windows", "/professionals/careers/virtual-assistant/", "Comfort and versatility"],
 ] as const;
+
+const cardSizes = "(max-width: 480px) calc(100vw - 32px), (max-width: 800px) 45vw, (max-width: 1216px) 30vw, 365px";
+const heroSizes = "(max-width: 800px) 85vw, (max-width: 1200px) 44vw, 505px";
+
+function EditorialPhoto({ name, alt, priority = false }: { name: string; alt: string; priority?: boolean }) {
+  const base = `/images/resources/${name}`;
+  return (
+    <img
+      src={`${base}.webp`}
+      srcSet={`${base}-480.webp 480w, ${base}-1088.webp 1088w, ${base}.webp 1600w`}
+      sizes={priority ? heroSizes : cardSizes}
+      alt={alt}
+      width={1600}
+      height={900}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      decoding={priority ? undefined : "async"}
+    />
+  );
+}
+
 export default function ResourcesPage() {
   return (
     <main id="main-content" tabIndex={-1} className={styles.page}>
       <header className={styles.header}>
         <Breadcrumbs items={[{ name: title, url: "/resources/" }]} />
-        <div className={styles.hero}><div><p className={styles.eyebrow}>THE WORKSPACE EDIT / BY WPMTEST</p><h1>{title}</h1><p className={styles.headline}>Better tools.<br/>Better habits.<br/>Better work.</p><p>{description}</p><div className={styles.actions}><a href="#collections">Explore the collections</a><a href="#workspace-finder">Find my ideal setup</a></div></div><img src="/images/journal/keyboard-technology-1200.webp" alt="Modern keyboard technology" width={1200} height={675} fetchPriority="high"/></div>
+        <div className={styles.hero}>
+          <div>
+            <p className={styles.eyebrow}>THE WORKSPACE EDIT / BY WPMTEST</p>
+            <h1>{title}</h1>
+            <p className={styles.headline}>Better tools.<br />Better habits.<br />Better work.</p>
+            <p>{description}</p>
+            <div className={styles.actions}>
+              <a href="#collections">Explore the collections</a>
+              <a href="#workspace-finder">Find my ideal setup</a>
+            </div>
+          </div>
+          <EditorialPhoto name="workspace-hero" alt="Sunlit walnut workstation with an ultrawide monitor and mechanical keyboard" priority />
+        </div>
         <nav aria-label="Resources sections">
           <a href="#resource-guides">Tools &amp; guides</a>
           <a href="#typing-gear-heading">Typing gear</a>
@@ -106,10 +146,55 @@ export default function ResourcesPage() {
         </nav>
       </header>
       <div className={styles.content}>
-        <section id="collections" className={styles.section}><p className={styles.eyebrow}>CURATED FOR THE WAY YOU WORK</p><h2>Make your workspace work for you.</h2><div className={styles.editGrid}>{edits.map(([id,kicker,name,copy,image,href])=><a key={id} href={href} className={styles.edit}><img src={image} alt="" width={600} height={338} loading="lazy"/><div><p className={styles.eyebrow}>{kicker}</p><h3>{name}</h3><p>{copy}</p></div></a>)}</div></section>
-        <section className={styles.feature}><img src="/images/journal/keyboard-technology-1200.webp" alt="" width={1200} height={675} loading="lazy"/><div><p className={styles.eyebrow}>THE FEATURED EDIT</p><h2>Not all keyboards are created equal.</h2><p>Mechanical or membrane? Full-size or compact? Compare the features that matter for long typing sessions.</p><a href="/blog/best-keyboards-for-typing-2027/">Read the keyboard buying guide →</a><p><a href="/blog/desk-setup-for-typing/">Explore the desk setup guide →</a></p></div></section>
-        <WorkspaceFinder/>
-        <section id="professions" className={styles.section}><h2>Every profession deserves the right tools.</h2><div className={styles.editGrid}>{professions.map(([name,slug,href,copy])=><article className={styles.edit} key={slug}><img src={`/images/professionals/careers/${slug}.webp`} alt="" width={1600} height={900} loading="lazy"/><div><h3>{name}</h3><p>{copy}</p><a href="#typing-gear-heading">Explore equipment →</a><p><a href={href}>Career training →</a></p></div></article>)}</div></section>
+        <section id="collections" className={styles.section}>
+          <p className={styles.eyebrow}>CURATED FOR THE WAY YOU WORK</p>
+          <h2>Make your workspace work for you.</h2>
+          <div className={styles.editGrid}>
+            {edits.map(([id, kicker, name, copy, image, alt, href]) => (
+              <a key={id} href={href} className={styles.edit} aria-labelledby={`collection-${id}`}>
+                <EditorialPhoto name={image} alt={alt} />
+                <div>
+                  <p className={styles.eyebrow}>{kicker}</p>
+                  <h3 id={`collection-${id}`}>{name}</h3>
+                  <p>{copy}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+        <section className={styles.section} aria-labelledby="buying-guides-heading">
+          <p className={styles.eyebrow}>THE FEATURED EDIT</p>
+          <h2 id="buying-guides-heading">Featured buying guides</h2>
+          <div className={styles.editGrid}>
+            {buyingGuides.map(([name, copy, image, alt, href, label]) => (
+              <article className={styles.edit} key={image}>
+                <EditorialPhoto name={image} alt={alt} />
+                <div>
+                  <h3>{name}</h3>
+                  <p>{copy}</p>
+                  <a href={href}>{label} →</a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+        <WorkspaceFinder />
+        <section id="professions" className={styles.section}>
+          <h2>Every profession deserves the right tools.</h2>
+          <div className={styles.editGrid}>
+            {professions.map(([name, image, alt, href, copy]) => (
+              <article className={styles.edit} key={image}>
+                <EditorialPhoto name={image} alt={alt} />
+                <div>
+                  <h3>{name}</h3>
+                  <p>{copy}</p>
+                  <a href="#typing-gear-heading">Explore equipment →</a>
+                  <p><a href={href}>Career training →</a></p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
         {collections.map(({ title: heading, links }, index) => (
           <section className={styles.section} key={heading} id={index === 0 ? "resource-guides" : index === 2 ? "language-software" : undefined}>
             <h2>{heading}</h2>
