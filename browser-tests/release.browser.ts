@@ -264,7 +264,7 @@ test("completes and resumes a five-minute routine using actual sessions", async 
 test("Resources sections and sponsored gear remain accessible", async ({ page }) => {
   await page.goto("/resources/");
   await page.getByRole("link", { name: "Typing gear", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Gear for typing practice and desk setup" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "Thoughtfully selected equipment" })).toBeInViewport();
   await expect(page.locator('main a[rel="sponsored"]')).toHaveCount(6);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   await page.getByRole("link", { name: "Tools & guides", exact: true }).click();
