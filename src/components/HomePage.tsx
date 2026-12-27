@@ -8,8 +8,8 @@ import { typingStudies } from "./TypingBenchmarks";
 
 
 const pathways = [
-  { href: "/typing-practice/", title: "Practice", action: "Start practicing", image: "/images/home-practice.webp" },
   { href: "/typing-games/", title: "Typing Games", action: "Play typing games", image: "/images/home-games.webp" },
+  { href: "/typing-practice/", title: "Practice", action: "Start practicing", image: "/images/home-practice.webp" },
 ];
 
 export function HomePage({ test }: { test: React.ReactNode }) {
@@ -26,37 +26,6 @@ export function HomePage({ test }: { test: React.ReactNode }) {
       </div></header>
       {test}
     </div>
-    <div className="home-flagship-grid">
-    <section className="home-work-feature" aria-labelledby="home-work-heading">
-      <img src="/images/journal/career-development.webp" alt="" width="600" height="338" loading="lazy" decoding="async" />
-      <div className="home-work-copy"><h2 id="home-work-heading">Professional Typing &amp; Career Skills</h2><p>Prepare for employment assessments, practice realistic workplace data entry and train your weakest keys.</p><a className="button pathway-primary" href="/professionals/">Explore professional typing <span aria-hidden="true">→</span></a><nav aria-label="Popular professional tools"><a href="/data-entry-typing-test/">Data entry</a><a href="/data-entry-practice/alphanumeric/">Alphanumeric</a><a href="/transcription-typing-practice/">Transcription</a></nav></div>
-    </section>
-    <section className="home-living-languages" id="living-languages" aria-labelledby="living-languages-heading">
-      <div className="living-languages-feature">
-        <picture>
-          <source media="(max-width: 600px)" srcSet="/images/journal/living-languages-640.webp" />
-          <img src="/images/journal/living-languages-1200.webp" alt="A Hawaiian elder shares a story with three girls beneath a banyan tree" width="1200" height="675" loading="lazy" decoding="async" />
-        </picture>
-        <div className="living-languages-copy">
-          <p className="living-languages-kicker">Preserving language in the digital age</p>
-          <h2 id="living-languages-heading">{languageRevivalTitle}</h2>
-          <p className="living-languages-tagline">Every language has a story worth telling and a future worth protecting.</p>
-          <p>Exploring the stories of languages that survived suppression, the communities bringing them back, and the next generation carrying them forward.</p>
-          <div className="living-languages-actions">
-            <a className="button pathway-primary" href="/language-revival/#language-heading">Explore Languages <span aria-hidden="true">→</span></a>
-            <a href={`${revivalStoriesOrigin}/#why`}>How this started</a>
-          </div>
-        </div>
-      </div>
-      <details className="home-revival-guides">
-        <summary>Browse all ten language guides</summary>
-        <p>Explore ten languages, read their histories, learn how to set up your keyboard, and practice typing.</p>
-        <ul aria-label="Language Revival Series guides">
-          {languagePathways.map(({ id, name }) => <li key={id}><a href={`/language-revival/${id}/`}>{name}<span aria-hidden="true">→</span></a></li>)}
-        </ul>
-      </details>
-    </section>
-    </div>
     <section className="home-pathways" aria-labelledby="pathways-heading">
       <h2 id="pathways-heading">What would you like to do next?</h2>
       <div className="home-pathway-grid home-featured-pathways">
@@ -68,12 +37,46 @@ export function HomePage({ test }: { test: React.ReactNode }) {
         ))}
       </div>
     </section>
+    <section className="home-popular" aria-labelledby="popular-heading"><div className="home-section-heading"><h2 id="popular-heading">Popular tests</h2><a href="/10-minute-typing-test/">10-minute test →</a></div><div className="home-popular-grid">{popular.map(([href, label]) => <a href={href} key={href}>{label}<span aria-hidden="true">→</span></a>)}</div></section>
     <BrowserLanguageSuggestion />
     <section className="home-language-tests" aria-labelledby="language-tests-heading">
       <h2 id="language-tests-heading">Typing tests by language</h2>
       <ul>{typingLanguageLinks.map(([href, label]) => <li key={href}><a href={href}>{label}</a></li>)}</ul>
     </section>
-    <section className="home-popular" aria-labelledby="popular-heading"><div className="home-section-heading"><h2 id="popular-heading">Popular tests</h2><a href="/10-minute-typing-test/">10-minute test →</a></div><div className="home-popular-grid">{popular.map(([href, label]) => <a href={href} key={href}>{label}<span aria-hidden="true">→</span></a>)}</div></section>
+    <section className="home-pathways" aria-labelledby="home-exclusive-heading">
+      <h2 id="home-exclusive-heading">Exclusively on WPM Test</h2>
+      <div className="home-flagship-grid">
+        <section className="home-work-feature" aria-labelledby="home-work-heading">
+          <img src="/images/journal/career-development.webp" alt="" width="600" height="338" loading="lazy" decoding="async" />
+          <div className="home-work-copy"><h3 id="home-work-heading">Professional Typing &amp; Career Skills</h3><p>Prepare for employment assessments, practice realistic workplace data entry and train your weakest keys.</p><a className="button pathway-primary" href="/professionals/">Explore professional typing <span aria-hidden="true">→</span></a><nav aria-label="Popular professional tools"><a href="/data-entry-typing-test/">Data entry</a><a href="/data-entry-practice/alphanumeric/">Alphanumeric</a><a href="/transcription-typing-practice/">Transcription</a></nav></div>
+        </section>
+        <section className="home-living-languages" id="living-languages" aria-labelledby="living-languages-heading">
+          <div className="living-languages-feature">
+            <picture>
+              <source media="(max-width: 600px)" srcSet="/images/journal/living-languages-640.webp" />
+              <img src="/images/journal/living-languages-1200.webp" alt="A Hawaiian elder shares a story with three girls beneath a banyan tree" width="1200" height="675" loading="lazy" decoding="async" />
+            </picture>
+            <div className="living-languages-copy">
+              <p className="living-languages-kicker">Preserving language in the digital age</p>
+              <h3 id="living-languages-heading">{languageRevivalTitle}</h3>
+              <p className="living-languages-tagline">Every language has a story worth telling and a future worth protecting.</p>
+              <p>Exploring the stories of languages that survived suppression, the communities bringing them back, and the next generation carrying them forward.</p>
+              <div className="living-languages-actions">
+                <a className="button pathway-primary" href="/language-revival/#language-heading">Explore Languages <span aria-hidden="true">→</span></a>
+                <a href={`${revivalStoriesOrigin}/#why`}>How this started</a>
+              </div>
+            </div>
+          </div>
+          <details className="home-revival-guides">
+            <summary>Browse all ten language guides</summary>
+            <p>Explore ten languages, read their histories, learn how to set up your keyboard, and practice typing.</p>
+            <ul aria-label="Language Revival Series guides">
+              {languagePathways.map(({ id, name }) => <li key={id}><a href={`/language-revival/${id}/`}>{name}<span aria-hidden="true">→</span></a></li>)}
+            </ul>
+          </details>
+        </section>
+      </div>
+    </section>
     <section className="home-guide" aria-labelledby="guide-heading"><h2 id="guide-heading">Understanding your typing speed</h2>
       <div className="home-guide-layout">
         <div className="home-guide-copy">
