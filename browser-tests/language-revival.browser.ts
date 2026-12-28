@@ -108,3 +108,16 @@ test('duration links, device detection and private report preparation work', asy
   await page.getByText('Preview prepared report', { exact: true }).click();
   await expect(page.locator('.support-draft')).toContainText('Release verification example');
 });
+
+test('Chinese-character prompts remain keyboard scrollable on narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 850 });
+  for (const id of ['hakka-sixian', 'hakka-hailu', 'wenzhounese']) {
+    await page.goto(`/language-revival/${id}/typing-test/`);
+    const prompt = page.locator('.revival-prompt');
+    await prompt.focus();
+    await expect(prompt).toBeFocused();
+    await expect(prompt).toHaveAttribute('role', 'region');
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('textbox', { name: 'Type the displayed text', exact: true })).toBeFocused();
+  }
+});
