@@ -19,7 +19,7 @@ const basque = 'https://tourisme.euskadi.eus/contenidos/recurso_tecnico/aa30_fol
 const welsh = 'https://www.learnwelsh.cymru/news/welsh-learner-award-gives-hlehle-a-boost/';
 const gaelic = 'https://learngaelic.scot/sol/episodes/ep.jsp?clip=7&prog=27';
 const manx = 'https://www.learnmanx.com/learning/spoken-dictionary/pocket-guide-to-the-manx-language/';
-const sorani = 'https://www.westsussex.gov.uk/media/19304/phrases_schools_kurdish.pdf#page=2';
+const sorani = 'https://govkrd.b-cdn.net/OtherEntities/Board%20of%20Investment/English/Publication/Doing%20Business/Doing%20Business%20in%20Kurdistan%20Region.pdf#page=98';
 
 export const guideEditorial: Record<string, GuideEditorial> = {
   hawaiian: {
@@ -102,7 +102,7 @@ export const guideEditorial: Record<string, GuideEditorial> = {
     lead: 'Start at the right edge of سڵاو, a Sorani greeting. Sorani normally uses an Arabic-derived script, while Kurmanji commonly appears in a Latin-based alphabet. This guide and its typing test focus on Sorani and the letters a Central Kurdish keyboard supplies.',
     family: 'Iranian', script: 'Right-to-left Arabic-derived script', color: '#40576c', tint: '#e6edf1',
     history: 'Sorani’s Written Tradition Across Borders',
-    words: [word('بەیانی باش', 'Good morning', sorani), word('من باشم سوپاس', 'I’m fine, thanks', sorani)],
+    words: [word('بەیانی باش', 'Good morning', sorani), word('من باشم، سوپاس', 'I’m fine, thanks', sorani)],
     resource: { label: 'Explore the University of Cambridge’s Sorani dictionary reference', url: 'https://www.langcen.cam.ac.uk/resources/langk/data/ku_105.html' },
   },
 };
