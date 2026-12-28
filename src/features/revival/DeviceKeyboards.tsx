@@ -53,7 +53,7 @@ const nativeHelp = [
  'https://support.microsoft.com/en-us/windows/hardware/input-devices/manage-the-language-and-keyboard-input-layout-settings-in-windows',
 ];
 const hawaiianSteps = [
- ['In Settings → General → Keyboard → Keyboards → Add New Keyboard, look for Hawaiian and select it. Switch with the globe key.', 'Touch and hold a vowel to find its kahakō form. Check the ʻokina in the test field below.'],
+ ['In Settings → General → Keyboard → Keyboards → Add New Keyboard, look for Hawaiian and select it. Switch with the globe key.', 'Touch and hold a vowel to find its kahakō form. Check the ʻokina when you open the typing test.'],
  ['In Gboard settings, select Languages → Add keyboard → Hawaiian. Choose the layout and confirm.', 'Switch with the globe or language key. Check the marked vowels and ʻokina before continuing.'],
  ['Open System Settings → Keyboard → Text Input → Edit. Add Hawaiian and select it from the Input menu.', 'On the Hawaiian layout, the apostrophe key enters ʻ. Hold Option and press a vowel for a kahakō.'],
  ['Open Settings → Time & language → Language & region. Add Hawaiian and its keyboard.', 'Switch using Windows + Space. The apostrophe key enters ʻ. Hold the right Alt key and press a vowel for a kahakō.'],
@@ -93,7 +93,7 @@ export default function DeviceKeyboards({ id }: { id: string }) {
    steps = ['In Windows Settings → Time & language → Language & region, add Central Kurdish. Open its language options and select the Central Kurdish keyboard.', 'Switch with Windows + Space. Use Microsoft’s linked layout chart to locate Kurdish letters; an Arabic layout alone is not equivalent.'];
   } else if (id === 'sorani-kurdish' && selected === 0) {
    source = 'https://kurdishcentral.org/keyboard-and-fonts/';
-   steps = ['On iOS 13 or later, open Settings → General → Keyboard → Keyboards → Add New Keyboard and select Kurdish, Sorani.', 'Switch with the globe key. Check ڕ ڵ ۆ ێ ە in the field below; use the optional alternative only if your device lacks the native layout.'];
+   steps = ['On iOS 13 or later, open Settings → General → Keyboard → Keyboards → Add New Keyboard and select Kurdish, Sorani.', 'Switch with the globe key. Check ڕ ڵ ۆ ێ ە when you open the typing test; use the optional alternative only if your device lacks the native layout.'];
   } else if (id === 'maori' && selected === 2) {
    source = 'https://kupu.maori.nz/about/macrons-keyboard-setup';
    steps = ['Open System Settings → Keyboard → Text Input → Edit. Add the Māori input source and select it from the Input menu.', 'With Māori selected, hold Option and press a vowel to enter its macron form. Check all five vowels before practice.'];
@@ -123,7 +123,7 @@ export default function DeviceKeyboards({ id }: { id: string }) {
    <p><a href={source}>Operating system and character guidance →</a></p>
    {id !== 'hawaiian' && <p><a href={`https://keyman.com/keyboards/${keymanId}`}>Optional {name} layout</a> · <a href={platform.help}>Keyman instructions for {platform.name}</a></p>}
    {id === 'cherokee' && <p><a href="https://language.cherokee.gov/fonts-and-keyboards/cherokee-keyboards/">Cherokee Nation’s device and syllabary instructions</a></p>}
-   <p>Check <bdi>{sample ?? writingNotes[id].sample}</bdi> in the unscored field below.</p>
+   <p>Check <bdi>{sample ?? writingNotes[id].sample}</bdi> when you open the typing test.</p>
   </section>
   <p className={styles.note}>Instructions follow the linked provider documentation. Physical-device setup has not been tested.</p>
  </div>;

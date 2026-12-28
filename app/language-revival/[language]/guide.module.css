@@ -156,3 +156,26 @@
   .related { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
   .related strong,.related p { padding-inline: .3rem; overflow-wrap: anywhere; }
 }
+
+/* Five focused guide chapters; the existing editorial hero and device selector remain. */
+.guide #discover { scroll-margin-top:5rem; }
+.identity { text-transform:uppercase; letter-spacing:.08em; font-size:.76rem; font-weight:750; color:#46554b; }
+.writingDisplay { display:grid; gap:1rem 2.5rem; background:#e3ebdd; border-radius:8px; padding:clamp(1rem,4vw,2.5rem); }
+.writingSample { display:block; color:#303b35; font:600 clamp(2rem,5vw,4.25rem)/1.35 Georgia,'Noto Sans Cherokee',serif; overflow-wrap:anywhere; }
+.writingDisplay p:last-of-type { margin-bottom:.5rem; }
+.copyUtility { margin-block:1.25rem; }
+.copyUtility h3 { font-size:1.2rem; }
+.copyUtility p { font-size:.9rem; }
+.copyUtility .tiles button { font-size:1.3rem; min-height:44px; min-width:44px; }
+.typingFeature { display:grid; align-items:center; gap:1rem 2rem; padding:clamp(1.25rem,4vw,3rem); background:#f5e6ae; }
+.typingFeature p { max-width:55ch; }
+.typingFeature .primary { justify-self:start; }
+.storyCopy h3 { font:700 clamp(1.5rem,3vw,2.4rem)/1.15 Georgia,serif; margin-bottom:1.25rem; }
+.resourceFeature { margin-top:1.5rem; border-top:1px solid var(--line); padding-top:1.25rem; }
+.resourceFeature ul { padding-left:1.2rem; margin-bottom:0; }
+.resourceFeature a { display:inline-flex; align-items:center; min-height:44px; }
+.communityNote { padding-block:1.5rem; font-size:.9rem; max-width:75ch; }
+.communityNote .language-review-note { padding:0; }
+.guideFooter { border-top:1px solid var(--line); padding-top:1rem; }
+.guideFooter a { display:inline-flex; align-items:center; min-height:44px; }
+@media(min-width:50rem) { .writingDisplay { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); align-items:center; } .typingFeature { grid-template-columns:minmax(0,1fr) auto; } }

@@ -17,4 +17,4 @@ export const homeUpdated = "2026-12-18";
 
 export const typingGuidesUpdated = "2026-12-21";
 
-export const revivalLandingUpdated = "2026-12-27";
+export const revivalLandingUpdated = "2026-12-28";

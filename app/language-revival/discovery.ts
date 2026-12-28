@@ -50,7 +50,7 @@ export const discovery: Record<string, DiscoveryEntry> = {
     intro: 'Follow Cymraeg from the classroom to broadcasting, and discover how speakers make space for Welsh in everyday public life.',
     glyph: 'ŵ ŷ', factTitle: 'Look for the little roof over a vowel.',
     fact: 'Welsh can mark vowels with a circumflex, including w and y. Check your keyboard can type ŵ and ŷ.',
-    factSource: 'https://oro.open.ac.uk/90116/1/2003_16.pdf#page=6',
+    factSource: 'https://help.lawmaker.legislation.gov.uk/help/live/typing-welsh-vowels-with-diacritics',
     lang: 'cy', word: 'helo', meaning: 'Hello', wordSource: 'https://careersville.heiw.wales/assets/pdfs/Welsh-in-the-workplace_1681741964.pdf#page=1',
   },
   irish: {

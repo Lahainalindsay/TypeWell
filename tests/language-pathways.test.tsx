@@ -28,8 +28,11 @@ describe('ten featured language pathways', () => {
    const guideNav = page.querySelector(`nav[aria-label="${item.name} pathway"]`)!;
    expect([...guideNav.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(stages.map(id => `#${id}`));
    for (const id of stages) expect(page.querySelector(`#${id}`)).not.toBeNull();
-   expect(page.querySelectorAll('#characters button').length).toBeGreaterThanOrEqual(2);
-   expect(page.querySelector('#keyboard-setup textarea')).not.toBeNull();
+   expect(page.querySelectorAll('#characters button')).toHaveLength(0);
+   expect(page.querySelectorAll('main > section')).toHaveLength(5);
+   expect(page.querySelectorAll('input,textarea,progress')).toHaveLength(0);
+   expect(page.querySelectorAll('#first-words')).toHaveLength(0);
+   expect(page.querySelector('#writing-system')?.textContent).toBe('Understanding the Writing System');
    expect(page.querySelectorAll('#keyboard-setup button[aria-pressed]')).toHaveLength(4);
    const metadata = await generateMetadata({params: Promise.resolve({language:item.id})});
    expect(String(metadata.title).length).toBeLessThanOrEqual(60);
@@ -44,4 +47,17 @@ describe('ten featured language pathways', () => {
    }
   }
  });
+});
+
+it('renders the final approved homepage introduction without vocabulary activities', () => {
+ const page = dom(renderToStaticMarkup(<Collection />));
+ const hero = page.querySelector('header')!;
+ expect(hero.querySelector('h1')?.textContent).toBe('Living Languages');
+ const paragraphs = [...hero.querySelectorAll('p')].map(p => p.textContent);
+ expect(paragraphs).toContain('Honoring the past and creating space for the future.');
+ expect(paragraphs).toContain('Throughout history, many languages have been suppressed, forbidden or nearly lost. Yet through the resilience and dedication of their communities, these languages continue to survive, evolve and inspire new generations.');
+ expect(paragraphs).toContain('The Language Revival Series honors these histories, celebrates the people keeping these languages alive and contributes to their ongoing revival in our own small way — by creating a digital space where they can be explored, written and practiced.');
+ expect([...hero.querySelectorAll('a')].map(a => a.textContent)).toEqual(['Explore the Languages','Discover Why We Started']);
+ expect(page.querySelectorAll('input,textarea,progress,select')).toHaveLength(0);
+ expect(page.textContent).not.toContain('Your First Words');
 });

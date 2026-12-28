@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import { Breadcrumbs } from '../../src/components/Breadcrumbs';
 import { absoluteUrl } from '../../src/lib/seo/site';
 import styles from './page.module.css';
-import { languagePathways, languageRevivalTitle, revivalStoriesOrigin, revivalStoryUrl } from '../../src/features/revival/pathways';
-import { preferredStoryUrl } from '../../src/features/revival/storyLinks';
+import { languageRevivalTitle, revivalStoriesOrigin, revivalStoryUrl } from '../../src/features/revival/pathways';
 import { PhotoCredit, responsivePhoto, type EditorialPhoto } from '../../src/features/revival/Photo';
 import { collectionArt, coverArt } from './exhibitArt';
 import { livingLanguages } from './collectionEditorial';
@@ -11,7 +10,6 @@ import { glossikaAffiliateUrl, glossikaArticlePath, glossikaDisclosure } from '.
 import hawaiianPhotos from '../../src/features/revival/hawaiianPhotos.json';
 import { supportEmail } from '../../src/features/support/contact';
 import { discovery } from './discovery';
-import FirstWords from './FirstWords';
 
 export const metadata: Metadata = {
   title: 'Living Language Typing Tests & Keyboard Guides | WPMTest',
@@ -74,18 +72,19 @@ export default function Page() {
       <header className={styles.hero}>
         <div className={styles.heroTitle}>
           <p className={styles.eyebrow}>WPMTest · Language Revival Series</p>
-          <h1>Every language has a story. <span>Every voice deserves a future.</span></h1>
+          <h1>Living Languages</h1>
+          <p className={styles.heroSubtitle}>Honoring the past and creating space for the future.</p>
         </div>
         <figure className={styles.heroArt}>
           <EditorialImage photo={coverArt} eager sizes="(max-width: 799px) 100vw, 58vw" />
           <figcaption>Learning to string lei together. AI-generated illustration.</figcaption>
         </figure>
         <div className={styles.heroIntro}>
-          <p>Across generations, languages have been silenced, suppressed and pushed to the margins. Yet through the determination of families, educators and communities, many are finding their way back into classrooms, homes and everyday life.</p>
-          <p>Discover their histories, celebrate their resilience and explore how these languages are being carried into the digital age.</p>
+          <p>Throughout history, many languages have been suppressed, forbidden or nearly lost. Yet through the resilience and dedication of their communities, these languages continue to survive, evolve and inspire new generations.</p>
+          <p>The Language Revival Series honors these histories, celebrates the people keeping these languages alive and contributes to their ongoing revival in our own small way — by creating a digital space where they can be explored, written and practiced.</p>
           <div className={styles.actions}>
-            <a className={styles.primary} href="#language-heading">Explore Living Languages</a>
-            <a href="#began-heading">Discover How It Started ↓</a>
+            <a className={styles.primary} href="#language-heading">Explore the Languages</a>
+            <a href="#began-heading">Discover Why We Started</a>
           </div>
         </div>
       </header>
@@ -119,9 +118,7 @@ export default function Page() {
         <div className={styles.sectionIntro}>
           <h2 id="language-heading">Living Languages. Extraordinary Stories.</h2>
           <div className={styles.reading}>
-            <p>Some were forbidden in classrooms. Some came close to losing their last traditional native speakers. Others endured generations of pressure to disappear.</p>
-            <p>Their histories are different, but each reveals the extraordinary importance of the people who continue to speak, teach and carry these languages forward.</p>
-            <p>Explore their stories. Discover their writing systems. Experience their languages through typing.</p>
+            <p>Fourteen languages and varieties, each with its own history, writing traditions and community. Choose a guide for keyboard setup and typing, or explore its story on our companion publication.</p>
           </div>
         </div>
         <div className={styles.collection}>
@@ -130,98 +127,38 @@ export default function Page() {
       </section>
     </div>
 
-    <section className={styles.words} aria-labelledby="words-heading">
-      <div className={styles.wrap}>
-        <div className={styles.sectionIntro}>
-          <h2 id="words-heading">More Than Words</h2>
-          <p>One mark can change a sound or meaning. A Cherokee character can carry a whole syllable. When a keyboard or font drops part of the writing, readers can lose part of the word.</p>
-        </div>
-        <div className={styles.facts}>
-          {languagePathways.map(item => {
-            const entry = discovery[item.id];
-            const glyph = item.id === 'hawaiian' ? 'ʻ ā ē ī ō ū' : item.id === 'cherokee' ? 'Ꮳ' : entry.glyph;
-            return <article className={styles.fact} key={item.id}>
-              <bdi className={styles.glyph} lang={entry.lang} dir={entry.rtl ? 'rtl' : 'ltr'} aria-hidden="true">{glyph}</bdi>
-              <div>
-                <a className={styles.eyebrow} href={`/language-revival/${item.id}/#characters`}>{item.name}</a>
-                <h3>{entry.factTitle}</h3>
-                <p>{entry.fact} <a href={entry.factSource} aria-label={`Source for the ${item.name} writing note`}>Source</a></p>
-              </div>
-            </article>;
-          })}
-        </div>
-      </div>
-    </section>
-
-    <div className={styles.wrap}>
-      <section className={`${styles.section} ${styles.practice}`} aria-labelledby="practice-heading">
-        <h2 id="practice-heading">Your First Words in Another Language</h2>
-        <p>Choose a language, read the meaning and try copying one word or phrase. Use the character keys or keyboard guide whenever you need them.</p>
-        <FirstWords />
-      </section>
-    </div>
-
-    <section className={styles.history} aria-labelledby="history-heading">
-      <div className={`${styles.wrap} ${styles.historyInner}`}>
-        <div>
-          <h2 id="history-heading">When Speaking Became an Act of Resistance</h2>
-          <p>For some children, the voice they brought from home could earn them punishment at school. Colonial education systems and government language policies narrowed where people could speak and learn in their own languages. Elsewhere, discrimination and pressure to use a dominant language made it harder to pass a language on at home.</p>
-          <p>In Hawaiʻi, the <a href="https://hawaiipublicschools.org/academics/hawaiian-education/mo%CA%BBaukala-o-ka-papahana-kaiapuni/">1896 education law made English the medium of instruction</a>. In Aotearoa, Māori families built <a href="https://teara.govt.nz/en/maori-education-matauranga/page-5">kōhanga reo, or language nests</a>, where children could grow up hearing and speaking te reo Māori.</p>
-          <p>Each history is different. The stories turn on decisions made by people who kept teaching, writing, speaking and making space for the next generation.</p>
-        </div>
-        <nav aria-label="Language revival articles">
-          <h3>Read the sourced histories</h3>
-          <ul>{livingLanguages.map(item => <li key={item.id}><a href={preferredStoryUrl(item.id)}>{item.name} →</a></li>)}</ul>
-          <a href={revivalStoriesOrigin}>Visit the companion history site →</a>
-        </nav>
-      </div>
-    </section>
-
     <div className={styles.wrap}>
       <section className={styles.section} aria-labelledby="digital-heading">
         <div className={styles.sectionIntro}>
-          <h2 id="digital-heading">Keep Learning. Keep Listening.</h2>
-          <p>Start with the people teaching and speaking these languages. Then try putting a few words on your own screen.</p>
+          <h2 id="digital-heading">Beyond the Keyboard</h2>
+          <p>Community programmes, dictionaries and listening resources for visitors who want to explore further.</p>
         </div>
         <ul className={styles.learning}>{communityResources.map(([name, detail, href]) => <li key={href}>
           <a href={href}>{name} →</a><p>{detail}</p>
         </li>)}</ul>
-        <div className={styles.actions}>
-          <a href="#language-heading">Find a keyboard guide or typing test ↑</a>
-          <a href="#history-heading">Browse historical sources ↑</a>
-        </div>
         <aside className={styles.affiliate}>
-          <p><a href={glossikaArticlePath}>Glossika language and course guide</a> · <a href={glossikaAffiliateUrl} rel="sponsored">Explore Glossika</a></p>
+          <p>For listening and speaking practice in selected languages: <a href={glossikaArticlePath}>Glossika language and course guide</a> · <a href={glossikaAffiliateUrl} rel="sponsored">Explore Glossika</a></p>
           <p>{glossikaDisclosure}</p>
         </aside>
       </section>
     </div>
 
-    <section className={styles.community} aria-labelledby="closing-heading">
-      <div className={styles.wrap}>
-        <h2 id="closing-heading">The Future Belongs to Its Speakers.</h2>
+    <section className={styles.community} aria-labelledby="community-heading">
+      <div className={styles.wrap} id="closing-heading">
+        <h2 id="community-heading">The Future Belongs to Its Speakers.</h2>
         <div className={styles.reading}>
-          <p>The people who speak, teach and carry these languages forward hold knowledge that no website can replace.</p>
-          <p>If you are a fluent speaker, educator, researcher or member of a language community, we welcome your knowledge, corrections and suggestions.</p>
-          <p>Help us make these resources more accurate, respectful and useful for the people learning and using these languages.</p>
-          <a className={styles.primary} href="#community-heading">Help Us Get It Right ↓</a>
+          <p>Fluent speakers, educators and community members: help us keep these resources accurate and respectful. Suggest a correction, recommend a resource or offer language review. Include the language, page and a source where possible.</p>
+          <a className={styles.primary} href="/contact/?topic=language-correction&amp;page=/language-revival/">Prepare a private language report →</a>
+          <ul className={styles.topics}>{topics.map(topic => <li key={topic}>
+            <a href={`mailto:${supportEmail}?subject=${encodeURIComponent(`Language Revival Series — ${topic}`)}&body=${encodeURIComponent('Language or variety:\nPage:\nSuggestion or correction:\nSource (if available):\n')}`}>{topic} →</a>
+          </li>)}</ul>
         </div>
       </div>
     </section>
 
     <div className={styles.wrap}>
-      <section className={styles.feedback} aria-labelledby="community-heading">
-        <h2 id="community-heading">Help Us Get It Right</h2>
-        <p className={styles.reading}>Tell us which language and page you’re writing about. For corrections, include the original text, your suggested spelling or translation, and a source if you have one. The individual guides show their source and review status.</p>
-        <a className={styles.primary} href="/contact/?topic=language-correction&amp;page=/language-revival/">Prepare a private language report →</a>
-        <ul className={styles.topics}>{topics.map(topic => <li key={topic}>
-          <a href={`mailto:${supportEmail}?subject=${encodeURIComponent(`Language Revival Series — ${topic}`)}&body=${encodeURIComponent('Language or variety:\nPage:\nSuggestion or correction:\nSource (if available):\n')}`}>{topic} →</a>
-        </li>)}</ul>
-      </section>
-
       <footer className={styles.footer}>
         <nav aria-label="Living Languages navigation" className={styles.actions}>
-          <a href="#language-heading">Explore Living Languages ↑</a>
           <a href={revivalStoriesOrigin}>Read the companion histories →</a>
           <a href="/">Back to WPMTest →</a>
         </nav>
