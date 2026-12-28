@@ -156,3 +156,8 @@
   .card[data-layout='brief'] img { aspect-ratio: 16 / 9; }
   .card[data-layout='brief'] .cardBody { padding-top: .4rem; }
 }
+
+@media (max-width: 49.99rem) {
+  .heroIntro { display: flex; flex-direction: column; }
+  .heroIntro .actions { order: -1; margin-bottom: .65rem; }
+}
