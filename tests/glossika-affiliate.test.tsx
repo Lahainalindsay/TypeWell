@@ -23,3 +23,18 @@ describe('Glossika affiliate guidance',()=>{
   for(const section of article.sections)for(const id of section.sources)expect(sources.has(id)).toBe(true);
  });
 });
+
+it('guide recommendations retain tracking and distinguish free courses from subscriptions', () => {
+ for (const [id, course] of Object.entries(glossikaCourses)) {
+  const markup = renderToStaticMarkup(<GlossikaCard id={id} name={course.name} context="guide" />);
+  expect(markup).toContain('Learn to Speak the Language');
+  expect(markup).toContain(`Explore ${course.name} on Glossika`);
+  expect(markup).toContain(glossikaAffiliateUrl);
+  expect(markup).toContain('rel="sponsored noopener noreferrer"');
+  expect(markup).toContain('may earn a commission');
+  expect(markup).toContain(course.free ? `Free ${course.name} course content on Glossika Legacy` : `${course.name} is a subscription course on Glossika Legacy`);
+ }
+ for (const id of ['hawaiian','maori','cherokee','basque']) {
+  expect(renderToStaticMarkup(<GlossikaCard id={id} name="An unsupported language" context="guide" />)).toBe('');
+ }
+});

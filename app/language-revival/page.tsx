@@ -2,99 +2,175 @@ import type { Metadata } from 'next';
 import { Breadcrumbs } from '../../src/components/Breadcrumbs';
 import { absoluteUrl } from '../../src/lib/seo/site';
 import styles from './page.module.css';
-import { languagePathways, revivalStoryUrl } from '../../src/features/revival/pathways';
+import { languageRevivalTitle, revivalStoriesOrigin, revivalStoryUrl } from '../../src/features/revival/pathways';
+import { PhotoCredit, responsivePhoto, type EditorialPhoto } from '../../src/features/revival/Photo';
+import { collectionArt, coverArt } from './exhibitArt';
+import { livingLanguages } from './collectionEditorial';
+import { glossikaAffiliateUrl, glossikaArticlePath, glossikaDisclosure } from '../../src/features/partners/glossika';
+import hawaiianPhotos from '../../src/features/revival/hawaiianPhotos.json';
+import { supportEmail } from '../../src/features/support/contact';
+import { discovery } from './discovery';
 
 export const metadata: Metadata = {
   title: 'Living Language Typing Tests & Keyboard Guides | WPMTest',
-  description: 'Explore ten living languages and language varieties through keyboard setup, writing guides, typing practice and community histories.',
-  openGraph: { title: 'Language Revival | WPMTest', description: 'Living languages. A place in the digital world. Explore ten language pathways through keyboard guides and thoughtful typing practice.', url: absoluteUrl('/language-revival/'), type: 'website', images: [{
+  description: 'Explore fourteen languages and varieties, with ten full keyboard and typing guides, four character-practice resources and community histories.',
+  openGraph: { title: 'Language Revival | WPMTest', description: 'Living languages. A place in the digital world. Explore fourteen languages and varieties, ten full guides and four character-practice resources.', url: absoluteUrl('/language-revival/'), type: 'website', images: [{
     url: absoluteUrl('/images/journal/living-languages-1200.webp'), width: 1200, height: 675,
     alt: 'A Hawaiian elder shares a story with three girls beneath a banyan tree'
   }] },
-  twitter: { card: 'summary_large_image', title: 'Language Revival | WPMTest', description: 'Ten languages. Ten distinct stories. Explore keyboard guides and thoughtful typing practice.' },
+  twitter: { card: 'summary_large_image', title: 'Language Revival | WPMTest', description: 'Fourteen languages and varieties. Ten full guides. Explore their stories, writing systems and typing practice.' },
   alternates: { canonical: absoluteUrl('/language-revival/') }
 };
 
-const stories = 'https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site/';
+const topics = [
+  'Language correction', 'Educator feedback', 'Resource recommendation',
+  'Practice passage suggestion', 'Community story',
+];
+
+const communityResources = [
+  ['ʻAha Pūnana Leo', 'Hawaiian-medium early education and family resources.', 'https://www.ahapunanaleo.org/resources-1'],
+  ['Te Kōhanga Reo', 'Māori language nests and whānau-led immersion.', 'https://www.kohanga.ac.nz/'],
+  ['Cherokee Nation Language Department', 'Community classes, syllabary tools and learning materials.', 'https://language.cherokee.gov/'],
+  ['Learn Manx', 'Lessons and recordings from Culture Vannin.', 'https://www.learnmanx.com/'],
+] as const;
+
+function EditorialImage({ photo, eager = false, sizes }: { photo: EditorialPhoto; eager?: boolean; sizes: string }) {
+  return <img src={photo.src} {...responsivePhoto(photo, sizes)} alt={photo.alt} width={photo.width} height={photo.height}
+    loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" />;
+}
+
+function LanguageFeature({ item, index }: { item: (typeof livingLanguages)[number]; index: number }) {
+  const photo = collectionArt[item.id];
+  const entry = discovery[item.id];
+  const nativeLang = entry?.lang ?? (item.id === 'catalan' ? 'ca' : item.id === 'wenzhounese' ? 'wuu' : 'hak');
+  const layout = index < 2 ? 'feature' : index < 6 ? 'horizontal' : 'brief';
+
+  return <article className={styles.card} data-layout={layout}>
+    <figure>
+      <EditorialImage photo={photo} sizes={layout === 'feature' ? '(max-width: 640px) 92vw, 50vw' : layout === 'horizontal' ? '(max-width: 640px) 30vw, 44vw' : '(max-width: 640px) 27vw, 33vw'} />
+      {photo.caption === 'Illustrative scene' && <figcaption>AI-generated illustration</figcaption>}
+    </figure>
+    <div className={styles.cardBody}>
+      <p className={styles.cardLabel}><bdi lang={nativeLang} dir={entry?.rtl ? 'rtl' : 'ltr'}>{item.native}</bdi><span>{item.name}</span></p>
+      <h3>{item.headline}</h3>
+      <p className={styles.summary}>{item.summary}</p>
+      <nav aria-label={`${item.name} resources`} className={styles.cardLinks}>
+        <a className={styles.historyLink} href={revivalStoryUrl(item.id)} aria-label={`Explore the history of ${item.name}`}>Explore the history →</a>
+        {!item.charactersOnly && <a href={`/language-revival/${item.id}/`}>Discover {item.name} →</a>}
+        <a href={item.test} aria-label={`${item.charactersOnly ? "Character practice" : "Practice typing"} in ${item.name}`}>{item.charactersOnly ? 'Character practice' : 'Practice typing'}</a>
+        <a href={item.keyboard} aria-label={`${item.charactersOnly ? "Keyboard notes" : "Keyboard setup"} for ${item.name}`}>{item.charactersOnly ? 'Keyboard notes' : 'Keyboard setup'}</a>
+      </nav>
+    </div>
+  </article>;
+}
+
 export default function Page() {
- return <main id="main-content" tabIndex={-1} className={styles.page}>
-  <Breadcrumbs items={[{name:'Language Revival',url:'/language-revival/'}]}/>
-  <header className={styles.hero}>
-   <p className={styles.eyebrow}>WPMTEST · THE LANGUAGE REVIVAL COLLECTION</p>
-   <h1>Language Revival</h1>
-   <h2>Living languages. A place in the digital world.</h2>
-   <p>Language is more than something we speak. It's how we share knowledge, express identity, connect generations, and carry culture forward.</p>
-   <p>Around the world, communities are sustaining and revitalizing languages that have faced suppression, displacement, and generations of unequal access to education and public life.</p>
-   <p>Their stories are different. Their futures are being shaped by the people who speak them.</p>
-   <p><strong>The Language Revival Collection at WPMTest brings ten languages and language varieties into focus through practical keyboard guides, writing resources, and dedicated typing exercises.</strong></p>
-   <p>Whether you're reconnecting with a heritage language, learning something new, or simply exploring an unfamiliar writing system, this is a place to begin.</p>
-  </header>
-  <section aria-labelledby="language-heading" className={styles.collection}>
-   <h2 id="language-heading">Explore the Collection</h2>
-   <p><strong>Ten languages. Ten distinct stories. One simple starting point.</strong></p>
-   <p>Each language has its own writing conventions, keyboard requirements, and cultural history. Explore the language, learn how to type its characters, and build familiarity through guided practice.</p>
-   <p>Every language pathway includes:</p>
-   <ul className={styles.pathways}>
-    <li><strong>Discover the Language</strong> — A concise introduction to its origins, writing system, and place in the world today.</li>
-    <li><strong>Keyboard &amp; Setup Guide</strong> — Practical instructions for enabling the language's keyboard, entering special characters, and typing accurately.</li>
-    <li><strong>Typing Practice</strong> — Dedicated exercises designed to build familiarity, accuracy, and confidence.</li>
-    <li><strong>The Revival Story</strong> — A deeper look at the language's history and the communities sustaining its future.</li>
-   </ul>
-  <div className={styles.grid}>{languagePathways.map(item=><article className={styles.card} key={item.name}><p className={styles.region}>{item.region}</p><h3>{item.native}</h3><p className={styles.english}>{item.name}</p><div className={styles.layout}><b>Written input</b><p>{item.layout}</p></div><p>{item.detail}</p><nav className={styles.actions} aria-label={`${item.name} pathway`}>
-   <a href={`/language-revival/${item.id}/`}>Discover the Language →</a>
-   <a href={`/language-revival/${item.id}/#keyboard-setup`}>Keyboard &amp; Setup Guide →</a>
-   <a href={item.test}>Typing Practice →</a>
-   <a href={revivalStoryUrl(item.id)} target="_blank" rel="noopener noreferrer">The Revival Story ↗</a>
-  </nav></article>)}</div></section>
-  <div className={styles.editorial}>
-   <section aria-labelledby="digital-heading">
-    <h2 id="digital-heading">From Written Language to Digital Fluency</h2>
-    <p>A language's place in the modern world extends beyond books and classrooms.</p>
-    <p>It's present in messages between friends, school assignments, family conversations, creative work, and the countless everyday moments that now happen on screens.</p>
-    <p>Being able to type accurately—whether that means entering an ʻokina in Hawaiian, a fada in Irish, or writing in the right-to-left Kurdish script—is one small but meaningful part of making a language usable in digital life.</p>
-    <p>Choose a timed passage test, explore character and writing patterns, or practice text you already know. Each test links to its material source and keyboard guide. Completed results offer certificates in English, the tested language, or both.</p>
-    <p>The emphasis is on <strong>correct written forms, accessible tools, and thoughtful practice</strong>, not speed alone.</p>
-   </section>
-   <section aria-labelledby="began-heading">
-    <h2 id="began-heading">Where This Began</h2>
-    <p>The collection began with Hawaiian.</p>
-    <p>Growing up on Maui, I rarely encountered people my age speaking Hawaiian beyond the familiar words woven into everyday life.</p>
-    <p>Today, I'm watching a new generation experience something different. Three little girls in my life are growing up surrounded by ʻōlelo Hawaiʻi, and the two oldest, who attend Hawaiian immersion school, already understand far more than I do.</p>
-    <p>I'm learning alongside the youngest.</p>
-    <p>That experience changed the way I thought about the languages we choose to support online.</p>
-    <p>While developing WPMTest, creating a Hawaiian typing test felt like a natural step. The question that followed was simple:</p>
-    <blockquote>If we're building tools for the way people communicate today, why shouldn't more languages have a place in them?</blockquote>
-    <p>That question became this collection.</p>
-   </section>
-   <section aria-labelledby="larger-heading">
-    <h2 id="larger-heading">A Small Part of Something Larger</h2>
-    <p>Language revitalization happens through people.</p>
-    <p>Through parents teaching children, educators developing new resources, speakers sharing knowledge, and communities creating places where their languages can be used naturally and confidently.</p>
-    <p>A typing test cannot replace that work.</p>
-    <p>But technology can help make room for it.</p>
-    <p>Our aim is to provide practical, accessible tools that respect each language's writing conventions and give learners another opportunity to use them.</p>
-    <p>Not every language has the same history. Not every community faces the same challenges. And no single tool can meet every need.</p>
-    <p>What we can do is approach each language with care, make its written form more accessible, and continue improving the resources available here.</p>
-    <p><strong>Because a language's future belongs to its speakers. Its place in the digital world should be theirs, too.</strong></p>
-   </section>
-  </div>
-  <section className={styles.footer} aria-labelledby="begin-heading">
-   <h2 id="begin-heading">Choose a Language. Begin Typing.</h2>
-   <p>Explore a language introduction, set up your keyboard, and practice at your own pace.</p>
-   <p><strong>Ten languages. Ten pathways to written practice.</strong></p>
-   <p><em>Start with the language. Learn the keyboard. Make every character count.</em></p>
-   <a href="#language-heading">Explore the Collection ↑</a>
-   <a className={styles.companionLink} href={stories} target="_blank" rel="noopener noreferrer">Read the Revival Stories ↗</a>
-  </section>
-  <details className={styles.archive}>
-   <summary>Additional character-practice resources</summary>
-   <p>These existing introductory drills remain available outside the ten featured pathways.</p>
-   <ul>
-    <li><a href="/language-revival/catalan/typing-test/">Catalan character practice</a></li>
-    <li><a href="/language-revival/hakka-sixian/typing-test/">Sixian Hakka character practice</a></li>
-    <li><a href="/language-revival/hakka-hailu/typing-test/">Hailu Hakka character practice</a></li>
-    <li><a href="/language-revival/wenzhounese/typing-test/">Wenzhounese character practice</a></li>
-   </ul>
-  </details>
- </main>;
+  const founderPhoto = hawaiianPhotos['learning-on-the-land'];
+  return <main id="main-content" tabIndex={-1} className={styles.page}>
+    <div className={styles.wrap}>
+      <Breadcrumbs items={[{ name: languageRevivalTitle, url: '/language-revival/' }]} />
+      <header className={styles.hero}>
+        <div className={styles.heroTitle}>
+          <p className={styles.eyebrow}>WPMTest · Language Revival Series</p>
+          <h1>Living Languages</h1>
+          <p className={styles.heroSubtitle}>Honoring the past and creating space for the future.</p>
+        </div>
+        <figure className={styles.heroArt}>
+          <EditorialImage photo={coverArt} eager sizes="(max-width: 799px) 100vw, 58vw" />
+          <figcaption>Learning to string lei together. AI-generated illustration.</figcaption>
+        </figure>
+        <div className={styles.heroIntro}>
+          <p>Throughout history, many languages have been suppressed, forbidden or nearly lost. Yet through the resilience and dedication of their communities, these languages continue to survive, evolve and inspire new generations.</p>
+          <p>The Language Revival Series honors these histories, celebrates the people keeping these languages alive and contributes to their ongoing revival in our own small way — by creating a digital space where they can be explored, written and practiced.</p>
+          <div className={styles.actions}>
+            <a className={styles.primary} href="#language-heading">Explore the Languages</a>
+            <a href="#began-heading">Discover Why We Started</a>
+          </div>
+        </div>
+      </header>
+
+      <section className={`${styles.section} ${styles.founder}`} aria-labelledby="began-heading">
+        <div className={styles.founderCopy}>
+          <p className={styles.eyebrow}>The Story Behind the Series</p>
+          <h2 id="began-heading">It Started With Three Little Girls.</h2>
+          <p className={styles.dek}>I grew up on Maui barely knowing the Hawaiian language. Now, three little girls are teaching it to me.</p>
+          <p className={styles.byline}>By Lindsay Johnson</p>
+          <blockquote>“I’m the one who needs the English translation. She might never need it.”</blockquote>
+          <details className={styles.founderStory}>
+            <summary>Read Lindsay’s full story</summary>
+          <p>Growing up on Maui, Hawaiian words were woven into my everyday life. But rarely did I hear people my own age having entire conversations in Hawaiian.</p>
+          <p>Today, I’m witnessing something different. Three little girls in my life are growing up surrounded by ʻŌlelo Hawaiʻi. The two oldest attend Hawaiian immersion school and already understand far more than I do.</p>
+          <p>As for me? I’m learning alongside the youngest.</p>
+          <p>Watching them made me realize that language revitalization isn’t just something we read about in history books. It’s happening right in front of us.</p>
+          <p>While developing WPMTest, creating a Hawaiian typing test felt like a natural step. But it also raised a much bigger question.</p>
+          <blockquote>If we’re building tools for the way people communicate today, why shouldn’t more languages have a place in them?</blockquote>
+          <p>That question became the Language Revival Series.</p>
+            <p><a href={`${revivalStoriesOrigin}/#why`}>Read the founder feature on the companion site →</a></p>
+          </details>
+        </div>
+        <figure>
+          <EditorialImage photo={founderPhoto} sizes="(max-width: 799px) 92vw, 40vw" />
+          <figcaption>Children learning together in a garden. The photograph illustrates shared learning. <PhotoCredit photo={founderPhoto} /></figcaption>
+        </figure>
+      </section>
+
+      <section className={styles.section} aria-labelledby="language-heading">
+        <div className={styles.sectionIntro}>
+          <h2 id="language-heading">Living Languages. Extraordinary Stories.</h2>
+          <div className={styles.reading}>
+            <p>Fourteen languages and varieties, each with its own history, writing traditions and community. Choose a guide for keyboard setup and typing, or explore its story on our companion publication.</p>
+          </div>
+        </div>
+        <div className={styles.collection}>
+          {livingLanguages.map((item, index) => <LanguageFeature key={item.id} item={item} index={index} />)}
+        </div>
+      </section>
+    </div>
+
+    <div className={styles.wrap}>
+      <section className={styles.section} aria-labelledby="digital-heading">
+        <div className={styles.sectionIntro}>
+          <h2 id="digital-heading">Beyond the Keyboard</h2>
+          <p>Community programmes, dictionaries and listening resources for visitors who want to explore further.</p>
+        </div>
+        <ul className={styles.learning}>{communityResources.map(([name, detail, href]) => <li key={href}>
+          <a href={href}>{name} →</a><p>{detail}</p>
+        </li>)}</ul>
+        <aside className={styles.affiliate}>
+          <p>For listening and speaking practice in selected languages: <a href={glossikaArticlePath}>Glossika language and course guide</a> · <a href={glossikaAffiliateUrl} rel="sponsored">Explore Glossika</a></p>
+          <p>{glossikaDisclosure}</p>
+        </aside>
+      </section>
+    </div>
+
+    <section className={styles.community} aria-labelledby="community-heading">
+      <div className={styles.wrap} id="closing-heading">
+        <h2 id="community-heading">The Future Belongs to Its Speakers.</h2>
+        <div className={styles.reading}>
+          <p>Fluent speakers, educators and community members: help us keep these resources accurate and respectful. Suggest a correction, recommend a resource or offer language review. Include the language, page and a source where possible.</p>
+          <a className={styles.primary} href="/contact/?topic=language-correction&amp;page=/language-revival/">Prepare a private language report →</a>
+          <ul className={styles.topics}>{topics.map(topic => <li key={topic}>
+            <a href={`mailto:${supportEmail}?subject=${encodeURIComponent(`Language Revival Series — ${topic}`)}&body=${encodeURIComponent('Language or variety:\nPage:\nSuggestion or correction:\nSource (if available):\n')}`}>{topic} →</a>
+          </li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <div className={styles.wrap}>
+      <footer className={styles.footer}>
+        <nav aria-label="Living Languages navigation" className={styles.actions}>
+          <a href={revivalStoriesOrigin}>Read the companion histories →</a>
+          <a href="/">Back to WPMTest →</a>
+        </nav>
+        <details>
+          <summary>Image credits</summary>
+          <p>The cover and images labeled as AI-generated depict fictional moments of learning. Other photography is credited below.</p>
+          <ul>
+            {livingLanguages.map(item => <li key={item.id}>{item.name}: <PhotoCredit photo={collectionArt[item.id]} /></li>)}
+            <li>Founder feature: <PhotoCredit photo={founderPhoto} /></li>
+          </ul>
+        </details>
+      </footer>
+    </div>
+  </main>;
 }

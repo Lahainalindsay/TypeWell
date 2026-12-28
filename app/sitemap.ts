@@ -3,7 +3,7 @@ import { bestTypingKeyboards } from "../src/features/editorial/bestTypingKeyboar
 import { typingFasterArticle } from "../src/features/editorial/typingFasterArticle";
 import { typingAiArticle } from "../src/features/editorial/typingInTheAgeOfAi";
 import { languagePathways } from "../src/features/revival/pathways";
-import { aboutUpdated, deskSetupUpdated, editorialUpdated, guideUpdated, qualityUpdated, privacyUpdated, practiceGuideUpdated, pathwayUpdated, homeUpdated, typingGuidesUpdated } from "../src/lib/seo/pageDates";
+import { aboutUpdated, deskSetupUpdated, editorialUpdated, guideUpdated, qualityUpdated, privacyUpdated, practiceGuideUpdated, pathwayUpdated, revivalLandingUpdated, homeUpdated, typingGuidesUpdated } from "../src/lib/seo/pageDates";
 import {personalities} from "../src/features/typingPersonality";
 import {languages,articleLastModified,articlePath,practicePath} from "../src/features/revival/content";
 import { guides } from "../src/features/editorial/guides";
@@ -31,7 +31,7 @@ const contentDates = new Map<string, string>([
   ].map(path => [path, editorialUpdated] as const),
   ...languages.map(language => [articlePath(language.id), articleLastModified(language.id)] as const),
   ...guides.map(guide => [`/blog/${guide.slug}/`, guideUpdated(guide.slug)] as const),
-  ["/language-revival/", "2026-11-13"],
+  ["/language-revival/", revivalLandingUpdated],
   ["/about/", aboutUpdated],
   ["/blog/desk-setup-for-typing/", deskSetupUpdated],
   ["/", homeUpdated],

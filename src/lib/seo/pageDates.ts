@@ -12,7 +12,9 @@ export function guideUpdated(slug: string) {
 export const qualityUpdated = "2026-12-14";
 export const privacyUpdated = qualityUpdated;
 export const practiceGuideUpdated = "2026-12-12";
-export const pathwayUpdated = qualityUpdated;
+export const pathwayUpdated = "2026-12-27";
 export const homeUpdated = "2026-12-18";
 
 export const typingGuidesUpdated = "2026-12-21";
+
+export const revivalLandingUpdated = "2026-12-28";

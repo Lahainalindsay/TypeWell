@@ -1,0 +1,152 @@
+import { expect, test } from '@playwright/test';
+import { languagePathways } from '../src/features/revival/pathways';
+import { discovery } from '../app/language-revival/discovery';
+import { glossikaAffiliateUrl, glossikaCourses } from '../src/features/partners/glossika';
+
+const livingLanguages = [
+  ...languagePathways.map(language => ({ ...language, keyboard: `/language-revival/${language.id}/#keyboard-setup` })),
+  ...[['catalan','Catalan'],['hakka-sixian','Hakka (Sixian)'],['hakka-hailu','Hakka (Hailu)'],['wenzhounese','Wenzhounese']].map(([id,name]) => ({ id, name, test: `/language-revival/${id}/typing-test/`, keyboard: `/language-revival/${id}/typing-test/#keyboard-setup` })),
+];
+const introduction = [
+  'Throughout history, many languages have been suppressed, forbidden or nearly lost. Yet through the resilience and dedication of their communities, these languages continue to survive, evolve and inspire new generations.',
+  'The Language Revival Series honors these histories, celebrates the people keeping these languages alive and contributes to their ongoing revival in our own small way — by creating a digital space where they can be explored, written and practiced.',
+];
+
+test('homepage uses the exact approved copy and keeps its founder story and fourteen destinations', async ({ page }) => {
+  await page.goto('/language-revival/');
+  const main = page.getByRole('main');
+  const hero = main.locator('header');
+  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Living Languages');
+  await expect(hero.getByText('Honoring the past and creating space for the future.', { exact: true })).toBeVisible();
+  for (const text of introduction) await expect(hero.getByText(text, { exact: true })).toBeVisible();
+  await expect(hero.getByRole('link', { name: 'Explore the Languages', exact: true })).toHaveAttribute('href', '#language-heading');
+  await expect(hero.getByRole('link', { name: 'Discover Why We Started', exact: true })).toHaveAttribute('href', '#began-heading');
+  await expect(main.getByRole('textbox')).toHaveCount(0);
+  await expect(main.getByText('Your First Words in Another Language', { exact: true })).toHaveCount(0);
+  await page.getByText('Read Lindsay’s full story', { exact: true }).click();
+  await expect(page.getByText('As for me? I’m learning alongside the youngest.', { exact: true })).toBeVisible();
+  await expect(main).toContainText('“I’m the one who needs the English translation. She might never need it.”');
+  for (const language of livingLanguages) {
+    const links = main.getByRole('navigation', { name: language.name + ' resources', exact: true });
+    await expect(links.getByRole('link', { name: `Explore the history of ${language.name}`, exact: true })).toHaveAttribute('href', `https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site/languages/${language.id}`);
+    await expect(links.locator(`a[href="${language.test}"]`)).toHaveCount(1);
+    await expect(links.locator(`a[href="${language.keyboard}"]`)).toHaveCount(1);
+  }
+});
+
+test('collection and images fit mobile, tablet and desktop widths', async ({ page }) => {
+  await page.goto('/language-revival/');
+  const main = page.getByRole('main');
+  const collection = main.getByRole('region', { name: 'Living Languages. Extraordinary Stories.' });
+  await expect(collection.getByRole('article')).toHaveCount(14);
+  for (const width of [375, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    for (const image of await main.getByRole('img').all()) {
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+    }
+  }
+});
+
+test('all ten guides keep five focused chapters, native writing, device selection and a copy utility', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text: string) => { (window as unknown as { copied: string }).copied = text; } } }));
+  for (const language of languagePathways) {
+    await page.goto(`/language-revival/${language.id}/`);
+    const main = page.getByRole('main');
+    await expect(main.locator(':scope > section')).toHaveCount(5);
+    await expect(main.locator('h1 bdi')).toHaveText(language.native);
+    await expect(main.locator('h1 bdi')).toHaveAttribute('lang', discovery[language.id].lang);
+    await expect(main.locator('#characters button')).toHaveCount(0);
+    await expect(main.getByRole('textbox')).toHaveCount(0);
+    await expect(main.getByRole('progressbar')).toHaveCount(0);
+    const picker = page.getByRole('group', { name: 'Choose your device' });
+    for (const device of ['iPhone & iPad', 'Android', 'macOS', 'Windows']) {
+      const button = picker.getByRole('button', { name: device, exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('[aria-label$=" instructions"]')).toHaveCount(1);
+      await expect(page.getByRole('region', { name: device + ' instructions', exact: true })).toBeVisible();
+    }
+    const copy = main.getByRole('button', { name: /^Copy / }).first();
+    await copy.click();
+    await expect(main.getByRole('status')).toContainText('Copied ');
+    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied.length)).toBeGreaterThan(0);
+    const advanced = main.locator('#keyboard-setup details');
+    await expect(advanced).not.toHaveAttribute('open', '');
+    await advanced.getByText('Advanced keyboard reference', { exact: true }).click();
+    await expect(advanced.getByText('Look for', { exact: true })).toBeVisible();
+    await expect(main.getByRole('link', { name: 'Start Typing in ' + language.name, exact: true })).toHaveAttribute('href', language.test);
+    await expect(main.getByRole('link', { name: 'Explore the History', exact: true })).toHaveAttribute('href', `https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site/languages/${language.id}`);
+    const affiliate = main.getByRole('complementary', { name: 'Glossika affiliate learning resource' });
+    await expect(affiliate).toHaveCount(glossikaCourses[language.id] ? 1 : 0);
+    if (glossikaCourses[language.id]) {
+      await expect(affiliate.getByRole('link', { name: `Explore ${language.name} on Glossika`, exact: true })).toHaveAttribute('href', glossikaAffiliateUrl);
+      await expect(affiliate).toContainText(glossikaCourses[language.id].free ? 'Free ' : 'subscription course');
+    }
+  }
+});
+
+test('device detection, actual test duration preselection and private report preparation work', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'Windows NT 10.0' }));
+  await page.goto('/language-revival/hawaiian/');
+  await expect(page.getByRole('group', { name: 'Choose your device' }).getByRole('button', { name: 'Windows', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  for (const duration of [1, 3, 5]) {
+    await page.goto('/haw/hawaiian-typing-test/?duration=' + duration);
+    await expect(page.locator('fieldset button[aria-pressed=true]')).toHaveText(`${duration} minute${duration > 1 ? 's' : ''}`);
+    await page.goto('/language-revival/maori/typing-test/?duration=' + duration);
+    await expect(page.getByRole('combobox', { name: 'Duration', exact: true })).toHaveValue(String(duration * 60));
+  }
+  await page.goto('/contact/?topic=language-correction&language=Hawaiian&page=/language-revival/hawaiian/');
+  await expect(page.getByLabel('What can we help with?')).toHaveValue('Language correction or proofreading');
+  await expect(page.getByLabel('Language or writing convention, if relevant')).toHaveValue('Hawaiian');
+  await page.getByLabel('Your message').fill('Release verification example — do not send.');
+  await expect(page.getByRole('link', { name: 'Open email draft', exact: true })).toHaveAttribute('href', /^mailto:typewell88@gmail.com\?subject=/);
+  await page.getByText('Preview prepared report', { exact: true }).click();
+  await expect(page.locator('.support-draft')).toContainText('Release verification example');
+});
+
+test('retained typing tests commit combining characters through IME and preserve RTL input', async ({ page }) => {
+  await page.goto('/language-revival/maori/typing-test/');
+  await page.clock.install();
+  await page.getByText('Character drills or your own text', { exact: true }).click();
+  await page.getByRole('combobox', { name: 'Test material', exact: true }).selectOption('custom');
+  await page.getByRole('textbox', { name: /^Your passage/ }).fill('ā');
+  const input = page.getByRole('textbox', { name: 'Type the displayed text', exact: true });
+  await input.dispatchEvent('compositionstart');
+  await input.fill('a\u0304');
+  await expect(page.locator('.revival-prompt .correct')).toHaveCount(0);
+  await input.dispatchEvent('compositionend', { data: 'a\u0304' });
+  await expect(page.locator('.revival-prompt .correct')).toHaveCount(1);
+  await page.clock.fastForward(61_000);
+  await expect(page.getByRole('region', { name: 'Your copying result' })).toContainText('100%');
+  await page.goto('/language-revival/sorani-kurdish/typing-test/');
+  await expect(page.getByRole('textbox', { name: 'Type the displayed text', exact: true })).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('.revival-prompt')).toHaveAttribute('dir', 'rtl');
+});
+
+test('four additional resources remain character practice with one accurate Glossika recommendation', async ({ page }) => {
+  for (const id of ['catalan', 'hakka-sixian', 'hakka-hailu', 'wenzhounese']) {
+    await page.goto(`/language-revival/${id}/typing-test/`);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Character Practice');
+    await expect(page.getByRole('textbox', { name: 'Type the displayed text', exact: true })).toBeVisible();
+    const affiliate = page.getByRole('complementary', { name: 'Glossika affiliate learning resource' });
+    await expect(affiliate).toHaveCount(1);
+    await expect(affiliate).toContainText('Free ' + glossikaCourses[id].name + ' course content on Glossika Legacy');
+    await expect(affiliate.getByRole('link', { name: /on Glossika$/ })).toHaveAttribute('href', glossikaAffiliateUrl);
+  }
+});
+
+test('Chinese-character prompts remain keyboard scrollable on narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 850 });
+  for (const id of ['hakka-sixian', 'hakka-hailu', 'wenzhounese']) {
+    await page.goto(`/language-revival/${id}/typing-test/`);
+    const prompt = page.locator('.revival-prompt');
+    await prompt.focus();
+    await expect(prompt).toBeFocused();
+    await expect(prompt).toHaveAttribute('role', 'region');
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('textbox', { name: 'Type the displayed text', exact: true })).toBeFocused();
+  }
+});
