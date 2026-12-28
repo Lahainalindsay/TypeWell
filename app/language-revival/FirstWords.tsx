@@ -5,19 +5,22 @@ import { languagePathways } from '../../src/features/revival/pathways';
 import { discovery } from './discovery';
 import styles from './page.module.css';
 
-const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-const characters = (value: string) => Array.from(segmenter.segment(value.normalize('NFC')), item => item.segment);
+import { splitGraphemes as characters } from '../../src/engine/graphemes';
 
-export default function FirstWords() {
+type Word = Pick<(typeof discovery)[string], 'word' | 'meaning' | 'wordSource'>;
+
+export default function FirstWords({ languageId, words = [], extraKeys = [] }: { languageId?: string; words?: Word[]; extraKeys?: string[] } = {}) {
+  const [wordIndex, setWordIndex] = useState(0);
   const [index, setIndex] = useState(0);
   const [value, setValue] = useState('');
   const [result, setResult] = useState('');
   const [composing, setComposing] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const language = languagePathways[index];
-  const example = discovery[language.id];
+  const language = languagePathways.find(entry => entry.id === languageId) ?? languagePathways[index];
+  const entry = discovery[language.id];
+  const example = { ...entry, ...words[wordIndex - 1] };
   const target = characters(example.word);
-  const keys = Array.from(new Set(target.filter(character => !/^[a-z ]$/i.test(character))));
+  const keys = Array.from(new Set([...extraKeys, ...target.filter(character => !/^[a-z ]$/i.test(character))]));
   const dir = example.rtl ? 'rtl' : 'ltr';
 
   function insert(character: string) {
@@ -44,6 +47,7 @@ export default function FirstWords() {
 
   return <div className={styles.activity}>
     <div>
+      {languageId ? <p aria-live="polite">Word {wordIndex + 1} of {words.length + 1}</p> : <>
       <label htmlFor="first-words-language">Choose a language</label>
       <select id="first-words-language" value={index} onChange={event => {
         setIndex(Number(event.target.value));
@@ -51,9 +55,19 @@ export default function FirstWords() {
         setResult('');
       }}>
         {languagePathways.map((entry, position) => <option key={entry.id} value={position}>{entry.name}</option>)}
-      </select>
+      </select></>}
       <p id="first-words-example" className={styles.example}><bdi lang={example.lang} dir={dir}>{example.word}</bdi></p>
       <p>{example.meaning} · <a href={example.wordSource}>Word source</a></p>
+      {languageId && <div className={styles.keys} aria-label="Browse practice words">
+        {[[-1, 'Previous word'], [1, 'Next word']].map(([step, label]) => {
+          const next = wordIndex + Number(step);
+          return <button key={label} type="button" disabled={next < 0 || next > words.length} onClick={() => {
+            setWordIndex(next);
+            setValue('');
+            setResult('');
+          }}>{label}</button>;
+        })}
+      </div>}
     </div>
     <form onSubmit={event => {
       event.preventDefault();

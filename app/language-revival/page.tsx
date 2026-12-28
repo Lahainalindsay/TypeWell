@@ -5,7 +5,7 @@ import styles from './page.module.css';
 import { languagePathways, languageRevivalTitle, revivalStoriesOrigin, revivalStoryUrl } from '../../src/features/revival/pathways';
 import { preferredStoryUrl } from '../../src/features/revival/storyLinks';
 import { PhotoCredit, type EditorialPhoto } from '../../src/features/revival/Photo';
-import photos from '../../src/features/revival/photos.json';
+import { exhibitArt as art } from './exhibitArt';
 import hawaiianPhotos from '../../src/features/revival/hawaiianPhotos.json';
 import { supportEmail } from '../../src/features/support/contact';
 import { discovery } from './discovery';
@@ -20,27 +20,6 @@ export const metadata: Metadata = {
   }] },
   twitter: { card: 'summary_large_image', title: 'Language Revival | WPMTest', description: 'Ten languages. Ten distinct stories. Explore keyboard guides and thoughtful typing practice.' },
   alternates: { canonical: absoluteUrl('/language-revival/') }
-};
-
-function illustration(id: string, alt: string): EditorialPhoto {
-  return {
-    src: `/images/revival/${id}-exhibit.webp`,
-    smallSrc: `/images/revival/${id}-exhibit-480.webp`,
-    smallWidth: 480,
-    width: 960,
-    height: 640,
-    alt,
-    caption: 'Illustrative scene',
-    credit: 'AI-generated illustration for WPMTest',
-  };
-}
-
-const art: Record<string, EditorialPhoto> = {
-  ...photos,
-  hawaiian: hawaiianPhotos['learning-together'],
-  maori: illustration('maori', 'An adult and children looking at a book together at a library table'),
-  cherokee: illustration('cherokee', 'An adult and children sharing books around a table in a library'),
-  basque: illustration('basque', 'People walking along a narrow street lined with warm-toned buildings in a scene inspired by Donostia–San Sebastián'),
 };
 
 const topics = [

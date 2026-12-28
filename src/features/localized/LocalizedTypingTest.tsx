@@ -19,7 +19,7 @@ import PassageReadingAid from "../revival/PassageReadingAid";
 
 import { useRotatingPassage } from "../revival/useRotatingPassage";
 
-const DURATIONS = [60, 180, 300] as const;
+import { requestedRevivalDuration, revivalDurations as DURATIONS } from "../revival/practiceDuration";
 
 function buildTarget(passages: string[], duration: number): string {
   const source = passages.join(" ").normalize("NFC");
@@ -49,6 +49,11 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
   const [passageIndex, nextPassage] = useRotatingPassage("hawaiian", passages?.length ?? 0);
   const passage = passages?.[passageIndex];
   const [duration, setDuration] = useState<(typeof DURATIONS)[number]>(60);
+  useEffect(() => {
+    if (content.lang !== 'haw') return;
+    const requested = requestedRevivalDuration(window.location.search);
+    if (requested !== undefined) setDuration(requested);
+  }, [content.lang]);
   const [windowSize, setWindowSize] = useState(260);
   const target = useMemo(() => buildTarget(passage ? [passage.text] : content.passages, duration), [content.passages, passage, duration]);
   const [session, setSession] = useState<SessionState>(() => createSession(target));

@@ -22,12 +22,13 @@ describe('ten featured language pathways', () => {
  it('provides a real setup anchor, practice action, and matching external history on each page', async () => {
   for (const item of languagePathways) {
    const page = dom(renderToStaticMarkup(await LanguagePage({params: Promise.resolve({language:item.id})})));
-   const stages = ['discover','keyboard-setup','characters','practice','story'];
+   const stages = ['discover','characters','keyboard-setup','practice','story'];
    const guideNav = page.querySelector(`nav[aria-label="${item.name} pathway"]`)!;
    expect([...guideNav.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(stages.map(id => `#${id}`));
    for (const id of stages) expect(page.querySelector(`#${id}`)).not.toBeNull();
-   expect(page.querySelectorAll('table tbody tr').length).toBeGreaterThanOrEqual(2);
-   expect(page.querySelectorAll('#keyboard-setup details')).toHaveLength(4);
+   expect(page.querySelectorAll('#characters button').length).toBeGreaterThanOrEqual(2);
+   expect(page.querySelector('#keyboard-setup textarea')).not.toBeNull();
+   expect(page.querySelectorAll('#keyboard-setup details > summary')).toHaveLength(5);
    const metadata = await generateMetadata({params: Promise.resolve({language:item.id})});
    expect(String(metadata.title).length).toBeLessThanOrEqual(60);
    expect(String(metadata.description).length).toBeLessThanOrEqual(160);

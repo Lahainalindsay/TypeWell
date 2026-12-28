@@ -5,6 +5,7 @@ import { trackEvent, metricRange } from "../../analytics";
 import { splitGraphemes } from '../../engine/graphemes';
 import { useTypingViewport } from '../../hooks/useTypingViewport';
 import { revivalTestContent } from './testContent';
+import { requestedRevivalDuration, revivalDurations } from './practiceDuration';
 import { languagePathways } from './pathways';
 import PassageTranslation from './PassageTranslation';
 import { passageCollections } from './passageCollection';
@@ -33,6 +34,10 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
   const [passageIndex, nextPassage] = useRotatingPassage(id, passages.length);
   const passage = passages[passageIndex];
   const [duration, setDuration] = useState(60);
+  useEffect(() => {
+    const requested = requestedRevivalDuration(window.location.search);
+    if (requested !== undefined) setDuration(requested);
+  }, []);
   const [mode, setMode] = useState(content ? 'passage' : 'characters');
   const [custom, setCustom] = useState('');
   const [typed, setTyped] = useState('');
@@ -92,7 +97,7 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
     <p>Choose your time, then type the text. Each new test brings a different passage.</p>
     {!content && <p>This introductory resource offers character patterns and your own text. It does not supply a reviewed sentence passage. Completed copying results can be printed in English.</p>}
     <div className={styles.resultActions}>
-      <label>Duration<select value={duration} disabled={start !== null} onChange={event => setDuration(Number(event.target.value))}>{[60, 180, 300].map(seconds => <option key={seconds} value={seconds}>{seconds / 60} minute{seconds > 60 ? 's' : ''}</option>)}</select></label>
+      <label>Duration<select value={duration} disabled={start !== null} onChange={event => setDuration(Number(event.target.value))}>{revivalDurations.map(seconds => <option key={seconds} value={seconds}>{seconds / 60} minute{seconds > 60 ? 's' : ''}</option>)}</select></label>
       <details><summary>Character drills or your own text</summary><label>Test material<select value={mode} disabled={start !== null} onChange={event => setMode(event.target.value)}>{content && <option value="passage">Passages</option>}<option value="characters">Characters and writing patterns</option><option value="custom">My own text</option></select></label></details>
     </div>
     {mode === 'custom' && <label>Your passage<textarea value={custom} disabled={start !== null} maxLength={4000} onChange={event => setCustom(event.target.value)} /><span>Use text you have permission to copy. It stays in this browser.</span></label>}
