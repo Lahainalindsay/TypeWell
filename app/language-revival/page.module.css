@@ -161,3 +161,10 @@
   .heroIntro { display: flex; flex-direction: column; }
   .heroIntro .actions { order: -1; margin-bottom: .65rem; }
 }
+
+.activity[data-guide=true] { display:block; background:#f5e6ae; border-radius:10px; padding:clamp(1rem,4vw,2.5rem); }
+.activity[data-guide=true] .example { font-size:clamp(2.5rem,6vw,4.5rem); text-align:center; }
+.activity[data-guide=true] form { background:#fffefa; padding:1.25rem; border-radius:8px; }
+.activity[data-guide=true] > div > p { text-align:center; }
+.wordProgress { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+.wordProgress progress { accent-color:#303b35; max-width:50%; }

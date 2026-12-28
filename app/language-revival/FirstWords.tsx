@@ -10,6 +10,7 @@ import { splitGraphemes as characters } from '../../src/engine/graphemes';
 type Word = Pick<(typeof discovery)[string], 'word' | 'meaning' | 'wordSource'>;
 
 export default function FirstWords({ languageId, words = [], extraKeys = [] }: { languageId?: string; words?: Word[]; extraKeys?: string[] } = {}) {
+  const [complete, setComplete] = useState(false);
   const [wordIndex, setWordIndex] = useState(0);
   const [index, setIndex] = useState(0);
   const [value, setValue] = useState('');
@@ -45,7 +46,9 @@ export default function FirstWords({ languageId, words = [], extraKeys = [] }: {
       : `${correct} of ${total} characters match in position. Compare the spelling and try again. Use the character keys or keyboard guide anytime.`);
   }
 
-  return <div className={styles.activity}>
+  return <div className={styles.activity} data-guide={Boolean(languageId)}>
+    {languageId && <div className={styles.wordProgress}><span>Your first words</span><progress max={words.length + 1} value={complete ? words.length + 1 : wordIndex + 1} aria-label="Vocabulary progress" /></div>}
+    {complete ? <div><h3>Practice complete</h3><p>You explored {words.length + 1} words and phrases.</p><button type="button" onClick={() => {setComplete(false);setWordIndex(0);setValue('');setResult('');}}>Start again</button></div> : <>
     <div>
       {languageId ? <p aria-live="polite">Word {wordIndex + 1} of {words.length + 1}</p> : <>
       <label htmlFor="first-words-language">Choose a language</label>
@@ -61,7 +64,8 @@ export default function FirstWords({ languageId, words = [], extraKeys = [] }: {
       {languageId && <div className={styles.keys} aria-label="Browse practice words">
         {[[-1, 'Previous word'], [1, 'Next word']].map(([step, label]) => {
           const next = wordIndex + Number(step);
-          return <button key={label} type="button" disabled={next < 0 || next > words.length} onClick={() => {
+          return <button key={label} type="button" disabled={next < 0} onClick={() => {
+            if (next > words.length) { setComplete(true); return; }
             setWordIndex(next);
             setValue('');
             setResult('');
@@ -78,7 +82,11 @@ export default function FirstWords({ languageId, words = [], extraKeys = [] }: {
         autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={100}
         aria-describedby="first-words-example first-words-help"
         onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)}
-        onChange={event => { setValue(event.target.value); setResult(''); }} />
+        onChange={event => {
+          setValue(event.target.value);
+          if (!composing && event.target.value.normalize('NFC') === example.word.normalize('NFC')) setResult('Exact match. Nicely done!');
+          else setResult('');
+        }} />
       <p id="first-words-help">Copy the spelling and accents. <a href={`/language-revival/${language.id}/#keyboard-setup`}>Open the keyboard guide</a>.</p>
       {keys.length > 0 && <div className={styles.keys} role="group" aria-label="Insert a special character">
         {keys.map(character => <button key={character} type="button" lang={example.lang} onClick={() => insert(character)}>{character}</button>)}
@@ -88,6 +96,6 @@ export default function FirstWords({ languageId, words = [], extraKeys = [] }: {
         <a href={language.test}>Full {language.name} typing test →</a>
       </div>
       <p className={styles.result} role="status" aria-atomic="true">{result}</p>
-    </form>
+    </form></>}
   </div>;
 }

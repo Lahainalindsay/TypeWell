@@ -7,13 +7,17 @@ import styles from './guide.module.css';
 export function CharacterExplorer({ rows, lang, dir }: { rows: CharacterNote[]; lang: string; dir: 'ltr' | 'rtl' }) {
   const [selected, setSelected] = useState(0);
   const row = rows[selected];
+  const [copied, setCopied] = useState('');
   return <div className={styles.explorer}>
     <div className={styles.tiles} role="group" aria-label="Explore characters" dir={dir}>
       {rows.map(({ forms }, index) => <button key={forms} type="button" lang={lang} aria-pressed={selected === index} onClick={() => setSelected(index)}>{forms}</button>)}
     </div>
     <div className={styles.characterNote} aria-live="polite">
       <bdi lang={lang} dir={dir}>{row.forms}</bdi>
-      <div><strong>{row.meaning}</strong><p>{row.entry}</p></div>
+      <div><strong>{row.meaning}</strong><p>{row.entry}</p><button type="button" onClick={async () => {
+      try { await navigator.clipboard.writeText(row.forms); setCopied('Copied ' + row.forms); }
+      catch { setCopied('Select the displayed character to copy it manually.'); }
+    }}>Copy character</button><p role="status">{copied}</p></div>
     </div>
   </div>;
 }

@@ -30,7 +30,7 @@ describe('ten featured language pathways', () => {
    for (const id of stages) expect(page.querySelector(`#${id}`)).not.toBeNull();
    expect(page.querySelectorAll('#characters button').length).toBeGreaterThanOrEqual(2);
    expect(page.querySelector('#keyboard-setup textarea')).not.toBeNull();
-   expect(page.querySelectorAll('#keyboard-setup details > summary')).toHaveLength(5);
+   expect(page.querySelectorAll('#keyboard-setup button[aria-pressed]')).toHaveLength(4);
    const metadata = await generateMetadata({params: Promise.resolve({language:item.id})});
    expect(String(metadata.title).length).toBeLessThanOrEqual(60);
    expect(String(metadata.description).length).toBeLessThanOrEqual(160);

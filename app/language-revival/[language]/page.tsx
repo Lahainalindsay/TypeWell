@@ -15,7 +15,7 @@ import { PhotoCredit, responsivePhoto, type EditorialPhoto } from '../../../src/
 import hawaiianPhotos from '../../../src/features/revival/hawaiianPhotos.json';
 import { supportDraft, supportEmail } from '../../../src/features/support/contact';
 import { discovery } from '../discovery';
-import { exhibitArt } from '../exhibitArt';
+import { collectionArt as exhibitArt } from '../exhibitArt';
 import FirstWords from '../FirstWords';
 import { CharacterExplorer, CharacterToolkit } from './CharacterExplorer';
 import { guideEditorial, wehe } from './editorial';
@@ -101,16 +101,16 @@ export default async function Page({ params }: { params: Promise<{ language: str
         <p>{feature.intro}</p>
         <div className={styles.actions}>
           <a className={styles.primary} href={item.test}>Start typing in {item.name} →</a>
-          <a href="#discover">Explore the language</a>
+          <a href="#story">Explore the history ↗</a>
         </div>
+
+      </div>
+    </header>
         <dl className={styles.facts}>
           <div><dt>Language family</dt><dd>{editorial.family}</dd></div>
           <div><dt>Writing system</dt><dd>{editorial.script}</dd></div>
           <div><dt>Region</dt><dd>{item.region}</dd></div>
         </dl>
-      </div>
-    </header>
-
     <nav className={styles.nav} aria-label={`${item.name} pathway`}>
       {stages.map(([id, title, Icon]) => <a key={id} href={`#${id}`}><Icon size={17} aria-hidden="true" />{title}</a>)}
     </nav>
@@ -176,7 +176,7 @@ export default async function Page({ params }: { params: Promise<{ language: str
     <section id="practice" className={styles.section}>
       <div className={styles.practice}>
         <p className={styles.eyebrow}>{item.name} Keyboard &amp; Typing Guide</p>
-        <h2>Put Your Knowledge Into Practice</h2>
+        <h2>Ready to Write in {item.name}?</h2>
         <p>Choose a duration in the typing test and copy a passage at your own pace.</p>
         <div className={styles.durations}>{revivalDurations.map((seconds, index) => <a key={seconds} href={`${item.test}?duration=${seconds / 60}`}>
           <strong>{seconds / 60} min →</strong>
@@ -195,8 +195,8 @@ export default async function Page({ params }: { params: Promise<{ language: str
           <p className={styles.eyebrow}>The Revival Story</p>
           <h2>{editorial.history}</h2>
           <p>{isHawaiian ? 'Follow the families, educators and communities bringing Hawaiian into classrooms and daily life for a new generation.' : feature.intro}</p>
-          <a className={styles.primary} href={preferredStoryUrl(item.id)}>Read the full story →</a>
-          {preferredStoryUrl(item.id) !== revivalStoryUrl(item.id) && <p><a href={revivalStoryUrl(item.id)}>Visit the companion story →</a></p>}
+          <a className={styles.primary} href={revivalStoryUrl(item.id)}>Read the complete history →</a>
+
         </div>
       </div>
     </section>
@@ -204,6 +204,12 @@ export default async function Page({ params }: { params: Promise<{ language: str
     <section className={styles.section} aria-labelledby="further-learning">
       <h2 id="further-learning">Continue Learning {item.name}</h2>
       <ul>
+        {isHawaiian && <>
+          <li><a href="https://wehe.hilo.hawaii.edu/">University of Hawaiʻi Hawaiian dictionaries</a> — search words and written forms.</li>
+          <li><a href="https://www.ahapunanaleo.org/">ʻAha Pūnana Leo</a> — family and early immersion education.</li>
+          <li><a href="https://www.olelo.hawaii.edu/">Ka Haka ʻUla O Keʻelikōlani</a> — Hawaiian language education at UH Hilo.</li>
+          <li><a href="https://www.hawaii.edu/askus/1767">University of Hawaiʻi keyboard guidance</a> — native layouts and diacritics.</li>
+        </>}
         <li><a href={editorial.resource.url}>{editorial.resource.label}</a></li>
         <li><a href={feature.wordSource}>Look up the first practice word</a></li>
       </ul>
@@ -211,7 +217,7 @@ export default async function Page({ params }: { params: Promise<{ language: str
     </section>
 
     <section className={styles.section} aria-labelledby="community">
-      <h2 id="community">Help Us Honor This Language</h2>
+      <h2 id="community">The Future Belongs to Its Speakers.</h2>
       <p className={styles.reading}>Do you speak, teach or study {item.name}, or are you reconnecting with it? Your knowledge can help make this guide more accurate and useful for future learners.</p>
       <ul className={styles.communityLinks}>{communityTopics.map(topic => {
         const draft = supportDraft(topic, absoluteUrl(`/language-revival/${item.id}/`), item.name, '');
@@ -223,7 +229,7 @@ export default async function Page({ params }: { params: Promise<{ language: str
     <section className={styles.section} aria-labelledby="next-language">
       <h2 id="next-language">Discover Another Language</h2>
       <div className={styles.related}>{related.map(entry => <a key={entry.id} href={`/language-revival/${entry.id}/`}>
-        <strong><bdi lang={discovery[entry.id].lang}>{entry.native}</bdi></strong><br />{entry.name} →
+        <GuidePhoto photo={exhibitArt[entry.id]} /><strong><bdi lang={discovery[entry.id].lang}>{entry.native}</bdi></strong><br />{entry.name}<p>{discovery[entry.id].headline}</p>Explore →
       </a>)}</div>
       <a href="/language-revival/#language-heading">See the full Language Revival collection →</a>
     </section>

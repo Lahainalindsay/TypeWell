@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import { Laptop, Monitor, Smartphone } from 'lucide-react';
 import styles from '../../../app/language-revival/[language]/guide.module.css';
 import { writingNotes } from './pathways';
@@ -42,21 +45,48 @@ const platforms = [
   },
 ];
 
+
+const nativeHelp = [
+ 'https://support.apple.com/guide/iphone/add-or-change-keyboards-iph73b71eb/ios',
+ 'https://support.google.com/gboard/answer/7068494',
+ 'https://support.apple.com/guide/mac-help/write-in-another-language-mchlp1406/mac',
+ 'https://support.microsoft.com/en-us/windows/hardware/input-devices/manage-the-language-and-keyboard-input-layout-settings-in-windows',
+];
+const hawaiianSteps = [
+ ['In Settings → General → Keyboard → Keyboards → Add New Keyboard, look for Hawaiian and select it. Switch with the globe key.', 'Touch and hold a vowel to find its kahakō form. Check the ʻokina in the test field below.'],
+ ['In Gboard settings, select Languages → Add keyboard → Hawaiian. Choose the layout and confirm.', 'Switch with the globe or language key. Check the marked vowels and ʻokina before continuing.'],
+ ['Open System Settings → Keyboard → Text Input → Edit. Add Hawaiian and select it from the Input menu.', 'On the Hawaiian layout, the apostrophe key enters ʻ. Hold Option and press a vowel for a kahakō.'],
+ ['Open Settings → Time & language → Language & region. Add Hawaiian and its keyboard.', 'Switch using Windows + Space. The apostrophe key enters ʻ. Hold the right Alt key and press a vowel for a kahakō.'],
+];
+const hawaiianSources = [
+ 'https://www.hawaii.edu/offices/communications/standards/hawaiian-language-considerations/',
+ nativeHelp[1], 'https://www.hawaii.edu/askus/428', 'https://www.hawaii.edu/askus/430',
+];
+
 export default function DeviceKeyboards({ id }: { id: string }) {
-  const [name, keymanId, sample] = layouts[id];
-  return <>
-    <div className={styles.deviceGuides}>
-      {platforms.map(({ name: platform, setup, switch: switchLayout, help, icon: Icon }, index) => <details key={platform} name={`${id}-device`} open={index === 0}>
-        <summary><Icon size={18} aria-hidden="true" /> {platform}</summary>
-        <p><strong>Layout</strong> {name}</p>
-        <ol><li>{setup}</li><li>{switchLayout}</li></ol>
-        <p>Try <bdi>{sample ?? writingNotes[id].sample}</bdi> in the unscored field below.</p>
-        <p><a href={help}>Keyman setup and switching help for {platform}</a></p>
-      </details>)}
-    </div>
-    {id === 'cherokee' && <p>Start with <a href="https://language.cherokee.gov/fonts-and-keyboards/cherokee-keyboards/">Cherokee Nation’s device instructions</a>. Its direct syllabary layout maps keys to Cherokee symbols. A phonetic layout converts Latin keystrokes into Cherokee syllabary as you type. The scored passage uses uppercase Ꭰ–Ᏽ. The drill also includes lowercase, such as ꭰ. Verify both cases in the field below. Some layouts expose only uppercase, which works for the passage but leaves the lowercase portion of the drill unavailable.</p>}
-    <p>Keyman documents a <a href={`https://keyman.com/keyboards/${keymanId}`}>{name}</a> layout for the four platforms below. Use the keyboard provider’s layout chart to check the required marks and capitals. On devices with an existing compatible layout, try the same character check before installing anything.</p>
-    {id === 'welsh' && <p>The passage includes a curly apostrophe (’). Check it separately from the straight apostrophe. On a touch keyboard that offers it, hold the apostrophe key and select ’. On desktop, check the layout’s punctuation layer or the system character picker before starting.</p>}
-    <p className={styles.note}>These instructions are based on provider documentation. Native keyboards and keyboard packages were not tested on physical devices for this guide.</p>
-  </>;
+ const [selected, setSelected] = useState(0);
+ useEffect(() => {
+  const agent = navigator.userAgent;
+  setSelected(/Android/i.test(agent) ? 1 : /iPhone|iPad/i.test(agent) || (/Macintosh/i.test(agent) && navigator.maxTouchPoints > 1) ? 0 : /Macintosh/i.test(agent) ? 2 : /Windows/i.test(agent) ? 3 : 0);
+ }, []);
+ const [name, keymanId, sample] = layouts[id];
+ const platform = platforms[selected];
+ const steps = id === 'hawaiian' ? hawaiianSteps[selected] : [
+  'Check your existing keyboard language list first. Select a compatible layout and test the characters shown below.',
+  platform.setup, platform.switch,
+ ];
+ return <div className={styles.deviceGuides}>
+  <div className={styles.devicePicker} role="group" aria-label="Choose your device">
+   {platforms.map(({ name, icon: Icon }, index) => <button key={name} type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}><Icon aria-hidden="true" size={25}/><span>{name}</span></button>)}
+  </div>
+  <section className={styles.devicePanel} aria-live="polite" aria-label={platform.name + ' instructions'}>
+   <h3>Set up {id === 'hawaiian' ? 'Hawaiian' : name} on {platform.name}</h3>
+   <ol>{steps.map(step => <li key={step}>{step}</li>)}</ol>
+   <p><a href={id === 'hawaiian' ? hawaiianSources[selected] : nativeHelp[selected]}>Operating system and character guidance →</a></p>
+   {id !== 'hawaiian' && <p><a href={`https://keyman.com/keyboards/${keymanId}`}>Alternative {name} layout</a> · <a href={platform.help}>Keyman instructions for {platform.name}</a></p>}
+   {id === 'cherokee' && <p><a href="https://language.cherokee.gov/fonts-and-keyboards/cherokee-keyboards/">Cherokee Nation’s device and syllabary instructions</a></p>}
+   <p>Check <bdi>{sample ?? writingNotes[id].sample}</bdi> in the unscored field below.</p>
+  </section>
+  <p className={styles.note}>Instructions follow the linked provider documentation. Physical-device setup has not been tested.</p>
+ </div>;
 }
