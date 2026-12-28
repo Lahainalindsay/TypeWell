@@ -38,13 +38,19 @@
 .hero {
   display: grid;
   align-items: center;
-  gap: 1.35rem;
+  grid-template-areas: "title" "actions" "art" "intro";
+  gap: 1rem 2rem;
   padding: clamp(1.25rem, 4vw, 3rem);
   border: 1px solid var(--line);
   border-radius: 1.15rem;
   background: linear-gradient(135deg, #f8eed6, var(--paper) 72%);
 }
 .hero > div { max-width: 56ch; }
+.heroTitle { grid-area: title; }
+.heroActions { grid-area: actions; }
+.heroIntro { grid-area: intro; }
+.heroArt { grid-area: art; }
+.hero :is(.heroTitle, .heroIntro) > :last-child { margin-bottom: 0; }
 .eyebrow {
   display: block;
   color: var(--muted);
@@ -157,7 +163,11 @@
   .activity { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
 }
 @media (min-width: 53.75rem) {
-  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "title art" "actions art" "intro art";
+  }
+  .heroArt img { aspect-ratio: 4 / 3; }
   .split { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); }
   .split > div { grid-row: auto; }
   .history { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }

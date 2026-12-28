@@ -18,7 +18,7 @@ export const discovery: Record<string, DiscoveryEntry> = {
     intro: 'Discover how families, educators and Hawaiian immersion schools are bringing ʻŌlelo Hawaiʻi into everyday life.',
     glyph: 'ʻ ā', factTitle: 'A small mark can change everything.',
     fact: 'The ʻokina marks a glottal stop. The kahakō marks a long vowel. Both belong to the spelling.',
-    factSource: 'https://wehewehe.org/',
+    factSource: 'https://westoahu.hawaii.edu/distancelearning/tips/add-hawaiian-language-keyboard/',
     lang: 'haw', word: 'aloha', meaning: 'Hello, as a greeting', wordSource: 'https://wehe.hilo.hawaii.edu/?q=aloha',
   },
   maori: {
@@ -26,7 +26,7 @@ export const discovery: Record<string, DiscoveryEntry> = {
     intro: 'Discover how language nests, families and educators helped transform the future of te reo Māori.',
     glyph: 'ā', factTitle: 'A line above a vowel tells you to hold it longer.',
     fact: 'In te reo Māori, a macron marks a long vowel, as in the first syllable of Māori.',
-    factSource: 'https://teara.govt.nz/en/1966/maori-language/page-7',
+    factSource: 'https://www.canterbury.ac.nz/study/study-support-info/study-and-discussion-rooms/computer-workrooms/maori-language-keyboard',
     lang: 'mi', word: 'kia ora', meaning: 'Hello, as a greeting', wordSource: 'https://maoridictionary.co.nz/search/?keywords=kia%20ora',
   },
   cherokee: {
@@ -50,7 +50,7 @@ export const discovery: Record<string, DiscoveryEntry> = {
     intro: 'Follow Cymraeg from the classroom to broadcasting, and discover how speakers make space for Welsh in everyday public life.',
     glyph: 'ŵ ŷ', factTitle: 'Look for the little roof over a vowel.',
     fact: 'Welsh can mark vowels with a circumflex, including w and y. Check your keyboard can type ŵ and ŷ.',
-    factSource: 'https://www.geiriadur.ac.uk/',
+    factSource: 'https://oro.open.ac.uk/90116/1/2003_16.pdf#page=6',
     lang: 'cy', word: 'helo', meaning: 'Hello', wordSource: 'https://careersville.heiw.wales/assets/pdfs/Welsh-in-the-workplace_1681741964.pdf#page=1',
   },
   irish: {
@@ -91,6 +91,6 @@ export const discovery: Record<string, DiscoveryEntry> = {
     glyph: 'ڵ', factTitle: 'What if writing went the other way?',
     fact: 'Sorani is generally written right to left in an Arabic-derived script. Kurmanji commonly uses a Latin-based alphabet.',
     factSource: 'https://assets.publishing.service.gov.uk/media/636cd877e90e07618b9f499c/ROMANIZATION_OF_KURDISH_2022.pdf',
-    lang: 'ckb', rtl: true, word: 'سڵاو', meaning: 'Hello', wordSource: 'https://www.wgtn.ac.nz/lals/media/files/2024/november/kurdish-survival-vocabulary-reduced.pdf#page=3',
+    lang: 'ckb', rtl: true, word: 'سڵاو', meaning: 'Hello', wordSource: 'https://www.westsussex.gov.uk/media/19293/basic_phrases_young_people_kurdish.pdf#page=2',
   },
 };

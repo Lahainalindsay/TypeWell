@@ -65,17 +65,19 @@ export default function Page() {
     <div className={styles.wrap}>
       <Breadcrumbs items={[{ name: languageRevivalTitle, url: '/language-revival/' }]} />
       <header className={styles.hero}>
-        <div>
+        <div className={styles.heroTitle}>
           <p className={styles.eyebrow}>Preserving language in the digital age</p>
           <h1>{languageRevivalTitle}</h1>
           <p className={styles.dek}>Every language has a story worth telling and a future worth protecting.</p>
+        </div>
+        <div className={`${styles.actions} ${styles.heroActions}`}>
+          <a className={styles.primary} href="#language-heading">Explore the Languages</a>
+          <a href="#began-heading">The Story Behind This Project ↓</a>
+        </div>
+        <div className={styles.heroIntro}>
           <p>Imagine growing up in a world where speaking the language of your grandparents was forbidden. Where the words that carried your family’s history, identity and knowledge were slowly disappearing from everyday life.</p>
           <p>For many communities, this was reality. Today, generations of speakers, educators and families are rewriting that story.</p>
           <p>Explore ten languages and language varieties, discover their remarkable histories, meet the movements keeping them alive, and learn to use their written forms in the digital world.</p>
-          <div className={styles.actions}>
-            <a className={styles.primary} href="#language-heading">Explore the Languages</a>
-            <a href="#began-heading">The Story Behind This Project ↓</a>
-          </div>
         </div>
         <figure className={styles.heroArt}>
           <img src="/images/journal/living-languages-1200.webp"
@@ -132,7 +134,7 @@ export default function Page() {
           <p>While developing WPMTest, creating a Hawaiian typing test felt like a natural step. But it also raised a much bigger question.</p>
           <blockquote>If we’re building tools for the way people communicate today, why shouldn’t more languages have a place in them?</blockquote>
           <p>That question became the Language Revival Series.</p>
-          <a href={revivalStoriesOrigin}>Visit the companion story site →</a>
+          <a href={`${revivalStoriesOrigin}/#why`}>Visit the companion founder story →</a>
         </div>
       </section>
 
