@@ -81,7 +81,13 @@ export default function FirstWords({ languageId, words = [], extraKeys = [] }: {
       <input id="first-words-input" ref={input} value={value} dir={dir} lang={example.lang}
         autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={100}
         aria-describedby="first-words-example first-words-help"
-        onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)}
+        onCompositionStart={() => { setComposing(true); setResult(''); }}
+        onCompositionEnd={event => {
+          setComposing(false);
+          const committed = event.currentTarget.value;
+          setValue(committed);
+          setResult(committed.normalize('NFC') === example.word.normalize('NFC') ? 'Exact match. Nicely done!' : '');
+        }}
         onChange={event => {
           setValue(event.target.value);
           if (!composing && event.target.value.normalize('NFC') === example.word.normalize('NFC')) setResult('Exact match. Nicely done!');

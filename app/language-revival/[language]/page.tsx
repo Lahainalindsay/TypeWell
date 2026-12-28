@@ -101,7 +101,7 @@ export default async function Page({ params }: { params: Promise<{ language: str
         <p>{feature.intro}</p>
         <div className={styles.actions}>
           <a className={styles.primary} href={item.test}>Start typing in {item.name} →</a>
-          <a href="#story">Explore the history ↗</a>
+          <a href="#story">Explore the history →</a>
         </div>
 
       </div>

@@ -71,19 +71,57 @@ export default function DeviceKeyboards({ id }: { id: string }) {
  }, []);
  const [name, keymanId, sample] = layouts[id];
  const platform = platforms[selected];
- const steps = id === 'hawaiian' ? hawaiianSteps[selected] : [
-  'Check your existing keyboard language list first. Select a compatible layout and test the characters shown below.',
-  platform.setup, platform.switch,
- ];
+ const languageNames: Record<string, string> = { maori: 'Maori', cherokee: 'Cherokee, Uppercase and Lowercase', basque: 'Basque', welsh: 'Welsh', irish: 'Irish', 'scottish-gaelic': 'Scottish Gaelic', manx: 'Manx', 'taiwanese-taigi': 'Southern Min, POJ', 'sorani-kurdish': 'Kurdish (Iran), Arabic' };
+ const nativeName = languageNames[id] ?? 'Hawaiian';
+ const latin = ['basque', 'welsh', 'irish', 'scottish-gaelic', 'manx', 'maori'].includes(id);
+ let steps = hawaiianSteps[selected];
+ let source = hawaiianSources[selected];
+ if (id !== 'hawaiian') {
+  source = nativeHelp[selected];
+  steps = [
+   'Open your device’s keyboard or input-source settings using the official instructions linked below. Look for a compatible layout and test the sample before starting.',
+   'Use the character toolkit if your installed layout cannot produce a required character. A language name in a keyboard list does not guarantee support for every writing convention.',
+  ];
+  if (selected === 1) {
+   source = 'https://support.google.com/gboard/answer/6380730';
+   steps = [`In Gboard, open Settings → Languages, add ${nativeName}, select the layout and tap Done. Google lists this language or writing convention among its supported layouts.`, 'Switch with the language key or Android input-method picker. Check every marked letter in the sample; available layouts depend on the installed keyboard version.'];
+  } else if (id === 'cherokee') {
+   source = 'https://language.cherokee.gov/fonts-and-keyboards/cherokee-keyboards/';
+   steps = ['Follow Cherokee Nation’s device-specific instructions linked below. On iPhone and iPad, enable the Cherokee keyboard from Settings → General → Keyboard → Keyboards → Add New Keyboard.', 'For Windows or macOS, choose a compatible syllabary or phonetic layout from Cherokee Nation’s guidance. Use its layout chart; changing a font alone does not change keyboard input.'];
+  } else if (id === 'sorani-kurdish' && selected === 3) {
+   source = 'https://learn.microsoft.com/en-us/globalization/keyboards/kbdkurd';
+   steps = ['In Windows Settings → Time & language → Language & region, add Central Kurdish. Open its language options and select the Central Kurdish keyboard.', 'Switch with Windows + Space. Use Microsoft’s linked layout chart to locate Kurdish letters; an Arabic layout alone is not equivalent.'];
+  } else if (id === 'sorani-kurdish' && selected === 0) {
+   source = 'https://kurdishcentral.org/keyboard-and-fonts/';
+   steps = ['On iOS 13 or later, open Settings → General → Keyboard → Keyboards → Add New Keyboard and select Kurdish, Sorani.', 'Switch with the globe key. Check ڕ ڵ ۆ ێ ە in the field below; use the optional alternative only if your device lacks the native layout.'];
+  } else if (id === 'maori' && selected === 2) {
+   source = 'https://kupu.maori.nz/about/macrons-keyboard-setup';
+   steps = ['Open System Settings → Keyboard → Text Input → Edit. Add the Māori input source and select it from the Input menu.', 'With Māori selected, hold Option and press a vowel to enter its macron form. Check all five vowels before practice.'];
+  } else if (id === 'maori' && selected === 3) {
+   source = 'https://www.canterbury.ac.nz/study/study-support-info/study-and-discussion-rooms/computer-workrooms/maori-language-keyboard';
+   steps = ['In Windows Settings → Time & language → Language & region, add Te Reo Māori. Under its language options, add Māori QWERTY.', 'Switch with Windows + Space. On Māori QWERTY, press the grave-accent key (`), release it, then press a vowel to enter its macron form.'];
+  } else if (latin && selected === 2) {
+   source = 'https://support.apple.com/guide/mac-help/enter-characters-with-accent-marks-mh27474/mac';
+   steps = ['Try your existing Latin input source first. Hold a letter to open the macOS accent menu; choose the required marked form when offered.', 'For additional marks, add ABC – Extended in System Settings → Keyboard → Text Input → Edit. Use Keyboard Viewer to find the available combinations. Check the full sample, especially Welsh ŵ and ŷ or Māori macrons.'];
+  } else if (latin && selected === 0) {
+   steps = ['Try your existing Latin keyboard first: touch and hold a letter and select the required accent when offered.', 'For missing letters, look for a compatible language keyboard in Settings → General → Keyboard → Keyboards → Add New Keyboard. Switch with the globe key and test the full sample. Availability varies by iOS version.'];
+  } else if (latin && selected === 3) {
+   source = 'https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts';
+   const windowsLayout = ({ basque: 'Spanish', welsh: 'United Kingdom Extended', irish: 'Irish', 'scottish-gaelic': 'Scottish Gaelic', manx: 'United States-International' } as Record<string, string>)[id];
+   steps = [`In Settings → Time & language → Language & region, open the language options and add the ${windowsLayout} keyboard. Switch with Windows + Space.`, 'Use the official layout chart to locate accents and test the full sample. If a required letter is unavailable in your installed version, use the toolkit or the optional Keyman layout.'];
+  } else {
+   steps = ['Check the native input-source list first. Sorani needs Central Kurdish letters; Taigi practice here uses Pe̍h-ōe-jī, not Mandarin input or a different romanization.', 'If your existing keyboard cannot enter the sample accurately, the optional Keyman layout below provides a convention-specific alternative. Follow its instructions for your device.'];
+  }
+ }
  return <div className={styles.deviceGuides}>
   <div className={styles.devicePicker} role="group" aria-label="Choose your device">
    {platforms.map(({ name, icon: Icon }, index) => <button key={name} type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}><Icon aria-hidden="true" size={25}/><span>{name}</span></button>)}
   </div>
   <section className={styles.devicePanel} aria-live="polite" aria-label={platform.name + ' instructions'}>
-   <h3>Set up {id === 'hawaiian' ? 'Hawaiian' : name} on {platform.name}</h3>
+   <h3>Set up {id === 'hawaiian' ? 'Hawaiian' : nativeName} on {platform.name}</h3>
    <ol>{steps.map(step => <li key={step}>{step}</li>)}</ol>
-   <p><a href={id === 'hawaiian' ? hawaiianSources[selected] : nativeHelp[selected]}>Operating system and character guidance →</a></p>
-   {id !== 'hawaiian' && <p><a href={`https://keyman.com/keyboards/${keymanId}`}>Alternative {name} layout</a> · <a href={platform.help}>Keyman instructions for {platform.name}</a></p>}
+   <p><a href={source}>Operating system and character guidance →</a></p>
+   {id !== 'hawaiian' && <p><a href={`https://keyman.com/keyboards/${keymanId}`}>Optional {name} layout</a> · <a href={platform.help}>Keyman instructions for {platform.name}</a></p>}
    {id === 'cherokee' && <p><a href="https://language.cherokee.gov/fonts-and-keyboards/cherokee-keyboards/">Cherokee Nation’s device and syllabary instructions</a></p>}
    <p>Check <bdi>{sample ?? writingNotes[id].sample}</bdi> in the unscored field below.</p>
   </section>

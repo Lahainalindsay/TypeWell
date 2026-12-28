@@ -1,8 +1,7 @@
-import { languages } from './content';
 import { revivalStoryUrl } from './pathways';
 
-// Keep established full stories on their existing WPMTest URLs. Some newly
-// featured languages currently have a companion story only.
+// Editorial history actions lead directly to the companion publication.
+// Existing WPMTest articles remain available at their established URLs.
 export function preferredStoryUrl(id: string) {
-  return languages.some(language => language.id === id) ? `/blog/${id}-language-revival/` : revivalStoryUrl(id);
+  return revivalStoryUrl(id);
 }

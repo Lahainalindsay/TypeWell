@@ -41,3 +41,70 @@ test('collection and images fit mobile, tablet and desktop widths', async ({ pag
     }
   }
 });
+
+test('word feedback waits for committed IME text and supports restart', async ({ page }) => {
+  await page.goto('/language-revival/hawaiian/');
+  const input = page.getByLabel('Copy the word or phrase', { exact: true });
+  const word = await page.locator('#first-words-example').innerText();
+  await input.dispatchEvent('compositionstart');
+  await input.fill(word.normalize('NFD'));
+  await expect(page.getByRole('status').filter({ hasText: 'Exact match' })).toHaveCount(0);
+  await input.dispatchEvent('compositionend', { data: word });
+  await expect(page.getByRole('status').filter({ hasText: 'Exact match' })).toHaveCount(1);
+  await input.fill('incorrect');
+  await page.getByRole('button', { name: 'Check my spelling' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Compare the spelling' })).toHaveCount(1);
+  while (await page.getByRole('button', { name: 'Next word', exact: true }).count()) {
+    await page.getByRole('button', { name: 'Next word', exact: true }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Practice complete' })).toBeVisible();
+  await page.getByRole('button', { name: 'Start again', exact: true }).click();
+  await expect(input).toHaveValue('');
+});
+
+test('every full guide retains character, device, reference and vocabulary tools', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text: string) => { (window as unknown as { copied: string }).copied = text; } } }));
+  for (const language of languagePathways) {
+    await page.goto(`/language-revival/${language.id}/`);
+    const explorer = page.getByRole('group', { name: 'Explore characters' });
+    const letters = explorer.getByRole('button');
+    await letters.last().click();
+    await expect(letters.last()).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Copy character', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: /^Copied / })).toHaveCount(1);
+    const picker = page.getByRole('group', { name: 'Choose your device' });
+    for (const device of ['iPhone & iPad', 'Android', 'macOS', 'Windows']) {
+      const button = picker.getByRole('button', { name: device, exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.getByRole('region', { name: device + ' instructions', exact: true })).toBeVisible();
+    }
+    const testField = page.getByLabel('Try your keyboard', { exact: true });
+    await testField.fill(discovery[language.id].word.normalize('NFD'));
+    await expect(testField).toHaveValue(discovery[language.id].word.normalize('NFD'));
+    await page.getByText('Advanced keyboard help and character reference', { exact: true }).click();
+    await expect(page.getByText('Look for', { exact: true })).toBeVisible();
+    const input = page.getByLabel('Copy the word or phrase', { exact: true });
+    await input.fill(discovery[language.id].word.normalize('NFD'));
+    await input.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'Exact match' })).toHaveCount(1);
+    await expect(page.getByRole('link', { name: 'Read the complete history', exact: false })).toHaveAttribute('href', `https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site/languages/${language.id}`);
+  }
+});
+
+test('duration links, device detection and private report preparation work', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'Windows NT 10.0' }));
+  await page.goto('/language-revival/hawaiian/');
+  await expect(page.getByRole('group', { name: 'Choose your device' }).getByRole('button', { name: 'Windows', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const durations = page.locator('a[href*="duration="]');
+  await expect(durations).toHaveCount(3);
+  for (const duration of [1, 3, 5]) await expect(page.locator(`a[href$="duration=${duration}"]`)).toHaveCount(1);
+  await page.goto('/contact/?topic=language-correction&language=Hawaiian&page=/language-revival/hawaiian/');
+  await expect(page.getByLabel('What can we help with?')).toHaveValue('Language correction or proofreading');
+  await expect(page.getByLabel('Language or writing convention, if relevant')).toHaveValue('Hawaiian');
+  await page.getByLabel('Your message').fill('Release verification example — do not send.');
+  await expect(page.getByRole('link', { name: 'Open email draft', exact: true })).toHaveAttribute('href', /^mailto:typewell88@gmail.com\?subject=/);
+  await page.getByText('Preview prepared report', { exact: true }).click();
+  await expect(page.locator('.support-draft')).toContainText('Release verification example');
+});

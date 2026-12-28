@@ -15,12 +15,12 @@ import FirstWords from './FirstWords';
 
 export const metadata: Metadata = {
   title: 'Living Language Typing Tests & Keyboard Guides | WPMTest',
-  description: 'Explore ten living languages and language varieties through keyboard setup, writing guides, typing practice and community histories.',
-  openGraph: { title: 'Language Revival | WPMTest', description: 'Living languages. A place in the digital world. Explore ten language pathways through keyboard guides and thoughtful typing practice.', url: absoluteUrl('/language-revival/'), type: 'website', images: [{
+  description: 'Explore fourteen languages and varieties, with ten full keyboard and typing guides, four character-practice resources and community histories.',
+  openGraph: { title: 'Language Revival | WPMTest', description: 'Living languages. A place in the digital world. Explore fourteen languages and varieties, ten full guides and four character-practice resources.', url: absoluteUrl('/language-revival/'), type: 'website', images: [{
     url: absoluteUrl('/images/journal/living-languages-1200.webp'), width: 1200, height: 675,
     alt: 'A Hawaiian elder shares a story with three girls beneath a banyan tree'
   }] },
-  twitter: { card: 'summary_large_image', title: 'Language Revival | WPMTest', description: 'Ten languages. Ten distinct stories. Explore keyboard guides and thoughtful typing practice.' },
+  twitter: { card: 'summary_large_image', title: 'Language Revival | WPMTest', description: 'Fourteen languages and varieties. Ten full guides. Explore their stories, writing systems and typing practice.' },
   alternates: { canonical: absoluteUrl('/language-revival/') }
 };
 
