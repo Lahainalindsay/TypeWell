@@ -11,10 +11,11 @@ describe('ten featured language pathways', () => {
  it('gives every card four distinct, labeled destinations', () => {
   const page = dom(renderToStaticMarkup(<Collection />));
   expect(languagePathways).toHaveLength(10);
+  expect(page.querySelectorAll('h1')).toHaveLength(1);
   for (const item of languagePathways) {
-   const nav = page.querySelector(`nav[aria-label="${item.name} pathway"]`)!;
+   const nav = page.querySelector(`nav[aria-label="${item.name} resources"]`)!;
    const links = [...nav.querySelectorAll('a')];
-   expect(links.map(l => l.textContent)).toEqual(['Discover the Language →','Keyboard & Setup Guide →','Typing Practice →','The Revival Story ↗']);
+   expect(links.map(l => l.getAttribute('aria-label') ?? l.textContent)).toEqual([`Discover ${item.name} →`, `${item.name} keyboard setup`, `${item.name} typing practice`, `${item.name} revival story`]);
    expect(links.map(l => l.getAttribute('href'))).toEqual([`/language-revival/${item.id}/`,`/language-revival/${item.id}/#keyboard-setup`,item.test,revivalStoryUrl(item.id)]);
   }
  });
