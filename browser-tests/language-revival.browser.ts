@@ -29,8 +29,8 @@ test('all languages support copy practice and link to the full test', async ({ p
 test('collection and images fit mobile, tablet and desktop widths', async ({ page }) => {
   await page.goto('/language-revival/');
   const main = page.getByRole('main');
-  const collection = main.getByRole('region', { name: 'Ten Languages. Ten Remarkable Journeys.' });
-  await expect(collection.getByRole('article')).toHaveCount(10);
+  const collection = main.getByRole('region', { name: 'Living Languages. Extraordinary Stories.' });
+  await expect(collection.getByRole('article')).toHaveCount(14);
   for (const width of [375, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

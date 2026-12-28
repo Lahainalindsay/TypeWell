@@ -1,6 +1,7 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { livingLanguages } from '../app/language-revival/collectionEditorial';
 import Collection from '../app/language-revival/page';
 import LanguagePage, { generateMetadata } from '../app/language-revival/[language]/page';
 import PracticePage from '../app/language-revival/[language]/typing-test/page';
@@ -8,15 +9,16 @@ import { languagePathways, revivalStoryUrl } from '../src/features/revival/pathw
 import { drillCharacters } from '../src/features/revival/RevivalPractice';
 function dom(markup: string) { const host = document.createElement('div'); host.innerHTML = markup; return host; }
 describe('ten featured language pathways', () => {
- it('gives every card four distinct, labeled destinations', () => {
+ it('gives all fourteen stories distinct, labeled destinations', () => {
   const page = dom(renderToStaticMarkup(<Collection />));
-  expect(languagePathways).toHaveLength(10);
+  expect(livingLanguages).toHaveLength(14);
   expect(page.querySelectorAll('h1')).toHaveLength(1);
-  for (const item of languagePathways) {
+  for (const item of livingLanguages) {
    const nav = page.querySelector(`nav[aria-label="${item.name} resources"]`)!;
    const links = [...nav.querySelectorAll('a')];
-   expect(links.map(l => l.getAttribute('aria-label') ?? l.textContent)).toEqual([`Discover ${item.name} →`, `${item.name} keyboard setup`, `${item.name} typing practice`, `${item.name} revival story`]);
-   expect(links.map(l => l.getAttribute('href'))).toEqual([`/language-revival/${item.id}/`,`/language-revival/${item.id}/#keyboard-setup`,item.test,revivalStoryUrl(item.id)]);
+   const guide = item.charactersOnly ? [] : [`/language-revival/${item.id}/`];
+   expect(links.map(link => link.getAttribute('href'))).toEqual([revivalStoryUrl(item.id), ...guide, item.test, item.keyboard]);
+   if (item.charactersOnly) expect(nav.textContent).toContain('Character practice');
   }
  });
  it('provides a real setup anchor, practice action, and matching external history on each page', async () => {
