@@ -24,7 +24,12 @@ test('homepage uses the exact approved copy and keeps its founder story and four
   await expect(main.getByRole('textbox')).toHaveCount(0);
   await expect(main.getByText('Your First Words in Another Language', { exact: true })).toHaveCount(0);
   await page.getByText('Read Lindsay’s full story', { exact: true }).click();
-  await expect(page.getByText('As for me? I’m learning alongside the youngest.', { exact: true })).toBeVisible();
+  const story = main.locator('details').filter({ has: page.getByText('Read Lindsay’s full story', { exact: true }) });
+  await expect(story).toContainText("They're six, four, and almost two.");
+  await expect(story).toContainText("I'm learning alongside the youngest. We watch Nanea, a Hawaiian-language children's channel on YouTube.");
+  await expect(story.getByRole('heading', { name: 'How a simple typing test became something bigger', exact: true })).toBeVisible();
+  await expect(story.getByRole('heading', { name: 'A place for languages worth carrying forward', exact: true })).toBeVisible();
+  await expect(story).toContainText("Through WPMTest.app, I'm building typing practice tools for these languages");
   await expect(main).toContainText('“I’m the one who needs the English translation. She might never need it.”');
   for (const language of livingLanguages) {
     const links = main.getByRole('navigation', { name: language.name + ' resources', exact: true });

@@ -99,13 +99,49 @@ export default function Page() {
           <blockquote>“I’m the one who needs the English translation. She might never need it.”</blockquote>
           <details className={styles.founderStory}>
             <summary>Read Lindsay’s full story</summary>
-          <p>Growing up on Maui, Hawaiian words were woven into my everyday life. But rarely did I hear people my own age having entire conversations in Hawaiian.</p>
-          <p>Today, I’m witnessing something different. Three little girls in my life are growing up surrounded by ʻŌlelo Hawaiʻi. The two oldest attend Hawaiian immersion school and already understand far more than I do.</p>
-          <p>As for me? I’m learning alongside the youngest.</p>
-          <p>Watching them made me realize that language revitalization isn’t just something we read about in history books. It’s happening right in front of us.</p>
-          <p>While developing WPMTest, creating a Hawaiian typing test felt like a natural step. But it also raised a much bigger question.</p>
-          <blockquote>If we’re building tools for the way people communicate today, why shouldn’t more languages have a place in them?</blockquote>
-          <p>That question became the Language Revival Series.</p>
+            <p>Growing up here in the late '80s and '90s, I remember taking exactly one semester of Hawaiian history. Hawaiian language courses existed, but I don't remember knowing any kids who actually spoke the language.</p>
+            <p>We knew words like <em>aloha</em>, <em>mahalo</em>, and <em>kamaʻāina</em>. They were part of everyday life. But having a conversation in Hawaiian? Thinking in Hawaiian? That was something I almost never encountered.</p>
+            <p>Today, things are changing.</p>
+            <p>I have three of my favorite little girls in the world. They're six, four, and almost two. The two older girls attend a Hawaiian immersion school, and they've already passed me in their understanding of ʻōlelo Hawaiʻi.</p>
+            <p>By a lot.</p>
+            <p>I'm learning alongside the youngest. We watch Nanea, a Hawaiian-language children's channel on YouTube. We sing songs, learn colors, count numbers, and practice words together.</p>
+            <p>She's not quite two, and there's a good chance she understands more Hawaiian than I do. She just can't tell me yet.</p>
+            <p>But something happens when we watch those videos together.</p>
+            <p>Sometimes I'll catch myself wanting to tell her the English word for something, thinking it'll help her understand.</p>
+            <p>And then I realize something.</p>
+            <blockquote>
+            <p>I'm the one who needs the English translation. She might never need it.</p>
+            </blockquote>
+            <p>That's a pretty remarkable thought.</p>
+            <p>I grew up in a world where Hawaiian was something you heard in place names, songs, and a handful of everyday expressions.</p>
+            <p>These girls are growing up in a world where Hawaiian is a language they can actually live in.</p>
+            <p>They don't necessarily have to translate everything through English to understand it. They can learn, think, laugh, and experience the world in Hawaiian.</p>
+            <p>And the two older girls? I ask them questions about Hawaiian all the time now. Not to test their knowledge, but because they're teaching me.</p>
+            <p>I love that.</p>
+            <p>It's a powerful thing to watch a language become part of everyday childhood again, especially when you remember how uncommon that seemed just a generation ago.</p>
+            <h3>How a simple typing test became something bigger</h3>
+            <p>Around the same time, I was working on another project, <a href="https://wpmtest.app">WPMTest.app</a>, a typing practice website.</p>
+            <p>I was creating typing tests in different languages when it occurred to me that I should make one for Hawaiian.</p>
+            <p>Of course I should.</p>
+            <p>These girls are learning to speak, read, and write Hawaiian. Eventually, they'll be using keyboards, computers, and digital tools just like everyone else.</p>
+            <p>And when that time comes, they should be able to practice typing in their own language, using the proper characters and spelling.</p>
+            <p>So I created a Hawaiian typing test.</p>
+            <p>But that got me thinking.</p>
+            <p>Hawaiian is far from the only language that has experienced suppression. Around the world, languages have been pushed aside, discouraged, and sometimes deliberately targeted for elimination.</p>
+            <p>For generations, children in many communities were punished for speaking their own languages.</p>
+            <p>Today, descendants of those same communities are working to bring their languages back into daily life.</p>
+            <p>And I started wondering:</p>
+            <p>
+            <strong>What if I could create something small that supported those efforts, too?</strong>
+            </p>
+            <p>That's where the idea for Language Revival began.</p>
+            <h3>A place for languages worth carrying forward</h3>
+            <p>Language Revival is a place to explore the stories of Indigenous, endangered, historically suppressed, and revitalizing languages.</p>
+            <p>It's about understanding what happened to these languages, celebrating the people keeping them alive, and recognizing why their survival matters.</p>
+            <p>It's also about finding small, practical ways to support their use in the modern world.</p>
+            <p>One of those ways is typing.</p>
+            <p>Through WPMTest.app, I'm building typing practice tools for these languages, helping learners become more comfortable using the characters and spelling of the languages they’re learning.</p>
+            <p>Lindsay Johnson · Founder of WPMTest</p>
             <p><a href={`${revivalStoriesOrigin}/#why`}>Read the founder feature on the companion site →</a></p>
           </details>
         </div>
