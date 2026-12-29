@@ -1,5 +1,6 @@
 import { languages, practicePath } from '../../src/features/revival/content';
 import { languagePathways } from '../../src/features/revival/pathways';
+import { guideEditorial } from './[language]/editorial';
 
 const stories: Record<string, [headline: string, summary: string]> = {
   hawaiian: ['The Language That Came Home', 'Meet the families and educators who brought Hawaiian back into classrooms and made room for it at home.'],
@@ -18,6 +19,13 @@ const stories: Record<string, [headline: string, summary: string]> = {
   wenzhounese: ['A Language Carried Between Homes', 'Follow Wenzhounese from Wenzhou to diaspora communities, where families pass it on in multilingual households.'],
 };
 
+const characterPracticeTints: Record<string, string> = {
+  catalan: '#f7e9c8',
+  'hakka-sixian': '#dfedef',
+  'hakka-hailu': '#e6e8f5',
+  wenzhounese: '#eee2d8',
+};
+
 const full = languagePathways.map(item => ({ ...item, charactersOnly: false, keyboard: `/language-revival/${item.id}/#keyboard-setup` }));
 const extra = languages.filter(item => !languagePathways.some(feature => feature.id === item.id)).map(item => ({
   ...item,
@@ -32,4 +40,4 @@ const order = [
 ];
 export const livingLanguages = [...full, ...extra]
   .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
-  .map(item => ({ ...item, headline: stories[item.id][0], summary: stories[item.id][1] }));
+  .map(item => ({ ...item, headline: stories[item.id][0], summary: stories[item.id][1], tint: guideEditorial[item.id]?.tint ?? characterPracticeTints[item.id] }));

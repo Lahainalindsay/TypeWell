@@ -169,9 +169,12 @@
 .cardLinks .historyLink { color: #303b35; text-decoration: underline; text-decoration-color: #718872; }
 .card[data-layout='feature'] .cardBody { padding-block: 1rem 1.4rem; }
 .card[data-layout='feature'] h3 { max-width: 18ch; }
-.card[data-layout='horizontal'] { padding-block: 1.2rem; }
+.card:not([data-layout='feature']) {
+  background: var(--card-tint);
+  border-top: 0;
+  padding: clamp(.75rem, 2.4vw, 1.6rem);
+}
 .card[data-layout='horizontal'] h3 { font-size: clamp(1.5rem,3vw,2.85rem); max-width: 23ch; }
-.card[data-layout='brief'] { padding-top: 1rem; }
 .words { border-top: 1px solid var(--line); }
 .fact { gap: 1rem; }
 .glyph { text-align: center; }
