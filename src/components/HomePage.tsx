@@ -62,7 +62,7 @@ export function HomePage({ test }: { test: React.ReactNode }) {
               <p className="living-languages-tagline">Every language has a story worth telling and a future worth protecting.</p>
               <p>Exploring the stories of languages that survived suppression, the communities bringing them back, and the next generation carrying them forward.</p>
               <div className="living-languages-actions">
-                <a className="button pathway-primary" href="/language-revival/#language-heading">Explore Languages <span aria-hidden="true">→</span></a>
+                <a className="button pathway-primary" href="/language-revival/">Explore Languages <span aria-hidden="true">→</span></a>
                 <a href={`${revivalStoriesOrigin}/#why`}>How this started</a>
               </div>
             </div>

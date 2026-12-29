@@ -179,3 +179,12 @@
 .guideFooter { border-top:1px solid var(--line); padding-top:1rem; }
 .guideFooter a { display:inline-flex; align-items:center; min-height:44px; }
 @media(min-width:50rem) { .writingDisplay { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); align-items:center; } .typingFeature { grid-template-columns:minmax(0,1fr) auto; } }
+
+.languagePalette :is(.facts, .typingFeature) { background: var(--tint); }
+.languagePalette :is(.writingDisplay, .story) {
+  background: color-mix(in srgb, var(--tint) 65%, var(--paper));
+}
+.languagePalette .deviceGuides { background: color-mix(in srgb, var(--tint) 92%, var(--accent)); }
+.languagePalette .primary,
+.languagePalette .devicePicker button[aria-pressed=true] { background: var(--accent); }
+.languagePalette .devicePicker button[aria-pressed=true] { border-color: var(--accent); }

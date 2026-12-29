@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { CSSProperties } from 'react';
 import { Breadcrumbs } from '../../src/components/Breadcrumbs';
 import { absoluteUrl } from '../../src/lib/seo/site';
 import styles from './page.module.css';
@@ -45,7 +46,7 @@ function LanguageFeature({ item, index }: { item: (typeof livingLanguages)[numbe
   const nativeLang = entry?.lang ?? (item.id === 'catalan' ? 'ca' : item.id === 'wenzhounese' ? 'wuu' : 'hak');
   const layout = index < 2 ? 'feature' : index < 6 ? 'horizontal' : 'brief';
 
-  return <article className={styles.card} data-layout={layout}>
+  return <article className={styles.card} data-layout={layout} style={{ '--card-tint': item.tint } as CSSProperties}>
     <figure>
       <EditorialImage photo={photo} sizes={layout === 'feature' ? '(max-width: 640px) 92vw, 50vw' : layout === 'horizontal' ? '(max-width: 640px) 30vw, 44vw' : '(max-width: 640px) 27vw, 33vw'} />
       {photo.caption === 'Illustrative scene' && <figcaption>AI-generated illustration</figcaption>}

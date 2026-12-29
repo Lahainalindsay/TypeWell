@@ -54,9 +54,10 @@ export default async function Page({ params }: { params: Promise<{ language: str
   const symbols = [...guide.characters.flatMap(row => row.forms.split(/\s+/)), ...(item.id === 'manx' ? ['ç', 'Ç'] : [])];
   const toolkit = Array.from(new Set(symbols.filter(symbol => splitGraphemes(symbol).length === 1 && !/^[a-z]$/i.test(symbol))));
   const theme = { '--accent': editorial.color, '--tint': editorial.tint } as CSSProperties;
+  const useOriginalPalette = item.id === 'hawaiian' || item.id === 'maori';
   const resources = guideResources[item.id] ?? [editorial.resource];
 
-  return <main id="main-content" tabIndex={-1} className={styles.guide} style={theme}>
+  return <main id="main-content" tabIndex={-1} className={useOriginalPalette ? styles.guide : `${styles.guide} ${styles.languagePalette}`} style={theme}>
     <Breadcrumbs items={[{ name: 'Language Revival', url: '/language-revival/' }, { name: item.name, url: `/language-revival/${item.id}/` }]} />
     <section id="discover" aria-label="Discover the Language">
       <header className={styles.hero}>
