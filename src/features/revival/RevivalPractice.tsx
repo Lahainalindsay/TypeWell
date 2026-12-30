@@ -102,7 +102,6 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
   }
   const native = languagePathways.find(language => language.id === id)?.native ?? name;
   return <><section className={styles.testPanel} aria-label={`${name} typing test`}>
-    <h2>{name} {content ? "Typing Test" : "Character Practice"}</h2>
     <p>Choose your time, then type the text. Each new test brings a different passage.</p>
     {!content && <p>This introductory resource offers character patterns and your own text. It does not supply a reviewed sentence passage. Completed copying results can be printed in English.</p>}
     <div className={styles.resultActions}>
