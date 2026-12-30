@@ -142,9 +142,22 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
     setCaptureValue("");
   }
 
-  const start = Math.max(0, session.typed.length - Math.floor(windowSize * 0.42));
-  const end = Math.min(targetCharacters.length, start + windowSize);
-  const visible = targetCharacters.slice(start, end);
+  const start = passages ? 0 : Math.max(0, session.typed.length - Math.floor(windowSize * 0.42));
+  const end = passages ? targetCharacters.length : Math.min(targetCharacters.length, start + windowSize);
+  const promptCharacters = useMemo(() => targetCharacters.slice(start, end).map((character, offset) => {
+    const index = start + offset;
+    const status = session.statuses[index] ?? "pending";
+    const current = index === session.typed.length;
+    return (
+      <span
+        data-typing-current={current || undefined}
+        className={`${styles.character} ${styles[status]} ${current ? styles.current : ""}`}
+        key={`${index}-${character}`}
+      >
+        {character}
+      </span>
+    );
+  }), [targetCharacters, start, end, session.statuses, session.typed.length]);
   const currentCharacter = targetCharacters[session.typed.length] ?? "";
   const resultTitle = result
     ? interpolate(content.ui.resultHeading, { wpm: result.wpm, accuracy: result.accuracy })
@@ -187,18 +200,7 @@ export default function LocalizedTypingTest({ content }: { content: LocalizedTyp
         tabIndex={0}
       >
         {start > 0 ? <span className={styles.fade}>…</span> : null}
-        {visible.map((character, visibleIndex) => {
-          const index = start + visibleIndex;
-          const status = session.statuses[index] ?? "pending";
-          return (
-            <span
-              data-typing-current={index === session.typed.length} className={`${styles.character} ${styles[status]} ${index === session.typed.length ? styles.current : ""}`}
-              key={`${index}-${character}`}
-            >
-              {character}
-            </span>
-          );
-        })}
+        {promptCharacters}
         {end < targetCharacters.length ? <span className={styles.fade} aria-hidden="true">…</span> : null}
       </div>
 

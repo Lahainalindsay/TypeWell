@@ -37,7 +37,7 @@ it('keeps all originals, distinct IDs and longer editorial paragraphs', () => {
 });
 it('automatically changes the paragraph on new tests and refresh, keeping English paired', () => {
   act(() => root.render(<RevivalPractice key="first" id="maori" name="Māori" />));
-  expect(host.querySelector('[data-typing-prompt]')?.textContent).toBe(passageCollections.maori[0].text.slice(0,100));
+  expect(host.querySelector('[data-typing-prompt]')?.textContent?.startsWith(passageCollections.maori[0].text)).toBe(true);
   expect(host.querySelector('[aria-label="Passage"]')).toBeNull();
   act(() => [...host.querySelectorAll('button')].find(b => b.textContent === 'New test')!.click());
   expect(host.querySelector('details.passageTranslation')?.textContent ?? host.textContent).toContain(passageCollections.maori[1].english);
