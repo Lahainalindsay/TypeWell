@@ -155,3 +155,41 @@ test('Chinese-character prompts remain keyboard scrollable on narrow screens', a
     await expect(page.getByRole('textbox', { name: 'Type the displayed text', exact: true })).toBeFocused();
   }
 });
+
+for (const language of livingLanguages) {
+  test(`${language.name} keeps the active line visible as the passage scrolls`, async ({ page }) => {
+    await page.goto(language.test);
+    const prompt = page.locator('[data-typing-prompt]');
+    const input = page.locator('.typing-capture-input');
+    await input.click();
+
+    const original = await prompt.textContent() ?? '';
+    const characters = Array.from(new Intl.Segmenter().segment(original), ({ segment }) => segment);
+    const midpoint = Math.floor(characters.length / 2);
+    const prefix = characters.slice(0, midpoint).join('');
+    expect(midpoint).toBeGreaterThan(120);
+    if (language.id === 'hawaiian') {
+      await page.keyboard.insertText(prefix);
+    } else {
+      await input.fill(prefix);
+    }
+
+    await expect(prompt.locator('[data-typing-current="true"]')).toHaveText(characters[midpoint]);
+    await expect.poll(() => prompt.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    const before = await prompt.evaluate(element => element.scrollTop);
+    if (language.id === 'hawaiian') {
+      await page.keyboard.insertText(characters[midpoint]);
+    } else {
+      await input.fill(prefix + characters[midpoint]);
+    }
+
+    expect(await prompt.textContent()).toBe(original);
+    await expect.poll(() => prompt.evaluate((element, before) => {
+      const current = element.querySelector('[data-typing-current="true"]');
+      if (!current) return false;
+      const box = element.getBoundingClientRect();
+      const caret = current.getBoundingClientRect();
+      return element.scrollTop >= before && caret.top >= box.top && caret.bottom <= box.bottom;
+    }, before)).toBe(true);
+  });
+}

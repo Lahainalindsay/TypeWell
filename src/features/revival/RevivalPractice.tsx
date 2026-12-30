@@ -55,7 +55,16 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
     return Array(count).fill(text).join(' ');
   }, [source, duration, id]);
   const expected = useMemo(() => splitGraphemes(target), [target]);
-  const entered = splitGraphemes(typed);
+  const promptCharacters = useMemo(() => {
+    const entered = splitGraphemes(typed);
+    return expected.map((character, index) => {
+      const current = index === entered.length;
+      const status = current ? 'current'
+        : index >= entered.length ? undefined
+        : character === entered[index] ? 'correct' : 'incorrect';
+      return <span key={index} data-typing-current={current || undefined} className={status}>{character}</span>;
+    });
+  }, [expected, typed]);
   const elapsed = start === null ? 0 : Math.min(duration * 1000, Math.max(0, now - start));
   const score = copyScore(target, typed, elapsed);
   const direction = content?.direction === 'rtl' ? 'rtl' : 'ltr';
@@ -93,7 +102,6 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
   }
   const native = languagePathways.find(language => language.id === id)?.native ?? name;
   return <><section className={styles.testPanel} aria-label={`${name} typing test`}>
-    <h2>{name} {content ? "Typing Test" : "Character Practice"}</h2>
     <p>Choose your time, then type the text. Each new test brings a different passage.</p>
     {!content && <p>This introductory resource offers character patterns and your own text. It does not supply a reviewed sentence passage. Completed copying results can be printed in English.</p>}
     <div className={styles.resultActions}>
@@ -104,10 +112,7 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
     <p aria-live="off"><strong>{Math.ceil((duration * 1000 - elapsed) / 1000)} seconds remaining</strong> · {score.wpm} WPM · {score.accuracy}% copy accuracy</p>
     <div className="typing-surface">
     <div data-typing-prompt tabIndex={0} role="region" aria-label={`${name} text to copy`} className="revival-prompt" lang={content?.lang} dir={direction} onClick={() => input.current?.focus({ preventScroll: true })}>
-      {expected.slice(Math.max(0, entered.length - 25), entered.length + 100).map((character, offset) => {
-        const index = Math.max(0, entered.length - 25) + offset;
-        return <span key={index} className={index === entered.length ? 'current' : index < entered.length ? character === entered[index] ? 'correct' : 'incorrect' : ''}>{character}</span>;
-      })}
+      {promptCharacters}
     </div>
     <textarea aria-label="Type the displayed text" ref={input} lang={content?.lang} dir={direction} disabled={Boolean(result) || (mode === 'custom' && !custom.trim())} value={capture} className="typing-capture-input" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
       onPaste={event => event.preventDefault()} onDrop={event => event.preventDefault()}

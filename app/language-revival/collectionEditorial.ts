@@ -3,7 +3,7 @@ import { languagePathways } from '../../src/features/revival/pathways';
 import { guideEditorial } from './[language]/editorial';
 
 const stories: Record<string, [headline: string, summary: string]> = {
-  hawaiian: ['The Language That Came Home', 'Meet the families and educators who brought Hawaiian back into classrooms and made room for it at home.'],
+  hawaiian: ['How Families and Educators Helped Revive ʻŌlelo Hawaiʻi', 'Meet the families and educators who brought Hawaiian back into classrooms and made room for it at home.'],
   maori: ['A Movement That Began With Children', 'In kōhanga reo, children heard te reo Māori throughout the day, with families at the heart of the movement.'],
   welsh: ['When Speaking Welsh Brought Punishment', 'Follow Cymraeg from the classrooms where children were punished for speaking it to the schools and broadcasts that carry it today.'],
   cherokee: ['The Writing System That Changed Cherokee History', 'Sequoyah’s syllabary gave Cherokee speakers a way to write in their own language. Its characters are still taught and used today.'],
