@@ -47,6 +47,19 @@ test('collection and images fit mobile, tablet and desktop widths', async ({ pag
   for (const width of [375, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const actions = await collection.locator('article nav').evaluateAll(groups => groups.map(group =>
+      Array.from(group.querySelectorAll('a'), link => {
+        const { y, width, height } = link.getBoundingClientRect();
+        return { y, width, height };
+      })
+    ));
+    expect(actions).toHaveLength(10);
+    for (const [history, typing] of actions) {
+      expect(history.height).toBeGreaterThanOrEqual(44);
+      expect(typing.height).toBe(history.height);
+      expect(typing.width).toBe(history.width);
+      if (width >= 1024) expect(typing.y).toBe(history.y);
+    }
     if (width === 1440) {
       const dimensions = await collection.locator('article[data-layout="brief"]').evaluateAll(cards =>
         cards.map(card => [card.clientWidth, card.clientHeight].join('×'))

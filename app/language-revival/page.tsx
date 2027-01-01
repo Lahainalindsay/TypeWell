@@ -56,7 +56,7 @@ function LanguageFeature({ item }: { item: (typeof livingLanguages)[number] }) {
       <h3>{item.headline}</h3>
       <p className={styles.summary}>{item.summary}</p>
       <nav aria-label={`${item.name} resources`} className={styles.cardLinks}>
-        <a className={styles.historyLink} href={revivalStoryUrl(item.id)} aria-label={`Read the history of ${item.name}`}>Read the History →</a>
+        <a className={styles.historyLink} href={revivalStoryUrl(item.id)} aria-label={`Read the history of ${item.name}`}>Read the History</a>
         <a className={styles.primary} href={item.test} aria-label={`Take a typing test in ${item.name}`}>Take a Typing Test</a>
       </nav>
     </div>

@@ -17,7 +17,7 @@ describe('ten featured language pathways', () => {
    const nav = page.querySelector(`nav[aria-label="${item.name} resources"]`)!;
    const links = [...nav.querySelectorAll('a')];
    expect(links.map(link => [link.textContent, link.getAttribute('href')])).toEqual([
-    ['Read the History →', revivalStoryUrl(item.id)],
+    ['Read the History', revivalStoryUrl(item.id)],
     ['Take a Typing Test', item.test],
    ]);
   }
