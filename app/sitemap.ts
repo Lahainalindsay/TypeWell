@@ -54,7 +54,6 @@ const contentDates = new Map<string, string>([
   ...["/learn/", "/learn/home-row/", "/learn/top-row/", "/learn/bottom-row/", "/learn/capital-letters/", "/learn/punctuation/", "/learn/numbers/", "/practice/weak-keys/", "/rhythm/"].map(path => [path, practiceGuideUpdated] as const),
   ...languages.map(language => [practicePath(language.id), qualityUpdated] as const),
   ...languagePathways.map(language => [`/language-revival/${language.id}/`, pathwayUpdated] as const),
-  ...["catalan", "hakka-sixian", "hakka-hailu", "wenzhounese"].map(id => [`/language-revival/${id}/typing-test/`, qualityUpdated] as const),
   ...["/resources/", "/blog/", "/haw/hawaiian-typing-test/", ...languagePathways.filter(language => language.id !== "hawaiian").map(language => `/language-revival/${language.id}/typing-test/`)].map(path => [path, "2026-12-15"] as const),
   ...["/typing-certificate/", "/customer-service-typing-test/", "/typing-test-for-employment/", "/10-minute-typing-test/"]
     .map(path => [path, typingGuidesUpdated] as const),

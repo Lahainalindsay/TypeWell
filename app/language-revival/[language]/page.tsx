@@ -54,7 +54,7 @@ export default async function Page({ params }: { params: Promise<{ language: str
   const symbols = [...guide.characters.flatMap(row => row.forms.split(/\s+/)), ...(item.id === 'manx' ? ['ç', 'Ç'] : [])];
   const toolkit = Array.from(new Set(symbols.filter(symbol => splitGraphemes(symbol).length === 1 && !/^[a-z]$/i.test(symbol))));
   const theme = { '--accent': editorial.color, '--tint': editorial.tint } as CSSProperties;
-  const useOriginalPalette = item.id === 'hawaiian' || item.id === 'maori';
+  const useOriginalPalette = item.id === 'hawaiian';
   const resources = guideResources[item.id] ?? [editorial.resource];
 
   return <main id="main-content" tabIndex={-1} className={useOriginalPalette ? styles.guide : `${styles.guide} ${styles.languagePalette}`} style={theme}>
@@ -144,6 +144,6 @@ export default async function Page({ params }: { params: Promise<{ language: str
       <p>Speak, teach or research {item.name}? <a href={`/contact/?topic=language-correction&language=${item.id}&page=/language-revival/${item.id}/`}>Suggest a correction, recommend a resource or offer language review →</a></p>
       <details><summary>Sources and language review</summary><LanguageReviewNote id={item.id} /></details>
     </aside>
-    <footer className={styles.guideFooter}><a href="/language-revival/#language-heading">Explore all fourteen languages and varieties →</a></footer>
+    <footer className={styles.guideFooter}><a href="/language-revival/#language-heading">Explore all ten languages →</a></footer>
   </main>;
 }

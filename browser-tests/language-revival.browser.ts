@@ -3,16 +3,15 @@ import { languagePathways } from '../src/features/revival/pathways';
 import { discovery } from '../app/language-revival/discovery';
 import { glossikaAffiliateUrl, glossikaCourses } from '../src/features/partners/glossika';
 
-const livingLanguages = [
-  ...languagePathways.map(language => ({ ...language, keyboard: `/language-revival/${language.id}/#keyboard-setup` })),
-  ...[['catalan','Catalan'],['hakka-sixian','Hakka (Sixian)'],['hakka-hailu','Hakka (Hailu)'],['wenzhounese','Wenzhounese']].map(([id,name]) => ({ id, name, test: `/language-revival/${id}/typing-test/`, keyboard: `/language-revival/${id}/typing-test/#keyboard-setup` })),
-];
+const livingLanguages = languagePathways.map(language => ({
+  ...language, keyboard: `/language-revival/${language.id}/#keyboard-setup`,
+}));
 const introduction = [
   'Throughout history, many languages have been suppressed, forbidden or nearly lost. Yet through the resilience and dedication of their communities, these languages continue to survive, evolve and inspire new generations.',
   'The Language Revival Series honors these histories, celebrates the people keeping these languages alive and contributes to their ongoing revival in our own small way — by creating a digital space where they can be explored, written and practiced.',
 ];
 
-test('homepage uses the exact approved copy and keeps its founder story and fourteen destinations', async ({ page }) => {
+test('homepage uses the exact approved copy and keeps its founder story and ten destinations', async ({ page }) => {
   await page.goto('/language-revival/');
   const main = page.getByRole('main');
   const hero = main.locator('header');
@@ -43,10 +42,19 @@ test('collection and images fit mobile, tablet and desktop widths', async ({ pag
   await page.goto('/language-revival/');
   const main = page.getByRole('main');
   const collection = main.getByRole('region', { name: 'Living Languages. Extraordinary Stories.' });
-  await expect(collection.getByRole('article')).toHaveCount(14);
+  await expect(collection.getByRole('article')).toHaveCount(10);
+  await expect(collection.getByText('Where It All Began', { exact: true })).toBeVisible();
+  await expect(collection.locator('article[data-layout="feature"] nav')).toHaveAttribute('aria-label', 'Hawaiian resources');
+  await expect(collection.locator('article[data-layout="brief"]')).toHaveCount(9);
   for (const width of [375, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    if (width === 1440) {
+      const dimensions = await collection.locator('article[data-layout="brief"]').evaluateAll(cards =>
+        cards.map(card => [card.clientWidth, card.clientHeight].join('×'))
+      );
+      expect(new Set(dimensions).size).toBe(1);
+    }
     for (const image of await main.getByRole('img').all()) {
       await image.scrollIntoViewIfNeeded();
       await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
@@ -131,28 +139,19 @@ test('retained typing tests commit combining characters through IME and preserve
   await expect(page.locator('.revival-prompt')).toHaveAttribute('dir', 'rtl');
 });
 
-test('four additional resources remain character practice with one accurate Glossika recommendation', async ({ page }) => {
+test('retired drills offer history and Glossika without returning to the index', async ({ page }) => {
   for (const id of ['catalan', 'hakka-sixian', 'hakka-hailu', 'wenzhounese']) {
-    await page.goto(`/language-revival/${id}/typing-test/`);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Character Practice');
-    await expect(page.getByRole('textbox', { name: 'Type the displayed text', exact: true })).toBeVisible();
+    const route = `/language-revival/${id}/typing-test/`;
+    await page.goto(route);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('character practice has ended');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex.*follow/);
+    await expect(page.getByRole('textbox', { name: 'Type the displayed text', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^Read the .* history$/ })).toHaveAttribute('href', `https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site/languages/${id}`);
     const affiliate = page.getByRole('complementary', { name: 'Glossika affiliate learning resource' });
-    await expect(affiliate).toHaveCount(1);
-    await expect(affiliate).toContainText('Free ' + glossikaCourses[id].name + ' course content on Glossika Legacy');
     await expect(affiliate.getByRole('link', { name: /on Glossika$/ })).toHaveAttribute('href', glossikaAffiliateUrl);
-  }
-});
-
-test('Chinese-character prompts remain keyboard scrollable on narrow screens', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 850 });
-  for (const id of ['hakka-sixian', 'hakka-hailu', 'wenzhounese']) {
-    await page.goto(`/language-revival/${id}/typing-test/`);
-    const prompt = page.locator('.revival-prompt');
-    await prompt.focus();
-    await expect(prompt).toBeFocused();
-    await expect(prompt).toHaveAttribute('role', 'region');
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('textbox', { name: 'Type the displayed text', exact: true })).toBeFocused();
+    const sitemap = await (await page.request.get('/sitemap.xml')).text();
+    expect(sitemap).not.toContain(route);
+    expect(sitemap).not.toContain(`/blog/${id}-language-revival/`);
   }
 });
 
