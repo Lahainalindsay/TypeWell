@@ -11,16 +11,18 @@ import { splitGraphemes } from "../src/engine/graphemes";
 import { absoluteUrl } from "../src/lib/seo/site";
 
 describe("localized typing tests", () => {
-  it("publishes every localized route with reciprocal language alternates", () => {
+  it("publishes localized interfaces with reciprocal alternates and keeps the Hawaiian practice standalone", () => {
     const entries = sitemap();
+    expect(Object.values(typingTestLanguageAlternates)).not.toContain(absoluteUrl(typingTestLanguagePaths.haw));
     for (const content of Object.values(localizedTypingContents)) {
       const entry = entries.find((candidate) => candidate.url === absoluteUrl(content.path));
       expect(entry, content.lang).toBeTruthy();
-      expect(entry?.alternates?.languages).toEqual(typingTestLanguageAlternates);
+      const expectedAlternates = content.interfaceLang ? undefined : typingTestLanguageAlternates;
+      expect(entry?.alternates?.languages).toEqual(expectedAlternates);
 
       const metadata = localizedTypingMetadata(content);
       expect(metadata.alternates?.canonical).toBe(absoluteUrl(content.path));
-      expect(metadata.alternates?.languages).toEqual(typingTestLanguageAlternates);
+      expect(metadata.alternates?.languages).toEqual(expectedAlternates);
       expect(metadata.robots).toEqual({ index: true, follow: true });
     }
   });
@@ -39,7 +41,7 @@ describe("localized typing tests", () => {
       expect(content.certificate.titleMain.length, content.lang).toBeGreaterThan(3);
 
       const schema = JSON.stringify(localizedTypingSchema(content));
-      expect(schema).toContain(`\"inLanguage\":\"${content.locale}\"`);
+      expect(schema).toContain(`\"inLanguage\":\"${content.interfaceLang ?? content.locale}\"`);
       expect(schema).toContain("FAQPage");
     }
   });

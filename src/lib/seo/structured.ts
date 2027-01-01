@@ -20,7 +20,6 @@ export const authorProfile = {
 export const siteEntities = {
   "@context": "https://schema.org",
   "@graph": [
-    publisher,
     { ...website, "@type": "WebSite", name: SITE_NAME, url: absoluteUrl("/"), publisher: { "@id": publisher["@id"] } }
   ]
 };

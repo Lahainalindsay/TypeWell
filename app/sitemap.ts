@@ -15,6 +15,7 @@ import { typingTestLanguageAlternates, typingTestLanguagePaths } from "../src/li
 export const dynamic = "force-static";
 
 const localizedTypingPaths = new Set(Object.values(typingTestLanguagePaths).map(canonicalPath));
+const translatedTypingUrls = new Set(Object.values(typingTestLanguageAlternates));
 
 const contentDates = new Map<string, string>([
   [bestTypingKeyboards.path, bestTypingKeyboards.date],
@@ -116,7 +117,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [...languagePathways.flatMap(l => [`/language-revival/${l.id}/`, ...(l.test ? [l.test] : [])]),...personalities.map(p=>`/typing-personality-test/profile/${p.slug}/`),"/language-revival/", ...languages.flatMap(l=>[articlePath(l.id),practicePath(l.id)]), ...seoPages.map((page) => page.path), ...supportingIndexableRoutes, ...guides.map(guide => `/blog/${guide.slug}/`)];
   return [...new Set(paths.map(canonicalPath))].filter(path => path !== "/typing-test/").map((path) => ({
     url: absoluteUrl(path),
-    lastModified: new Date(contentDates.get(path) ?? "2026-09-20"),
-    ...(localizedTypingPaths.has(path) ? { alternates: { languages: typingTestLanguageAlternates } } : {})
+    lastModified: contentDates.get(path),
+    ...(translatedTypingUrls.has(absoluteUrl(path)) ? { alternates: { languages: typingTestLanguageAlternates } } : {})
   }));
 }

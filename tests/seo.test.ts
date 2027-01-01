@@ -20,7 +20,8 @@ describe("SEO route registry", () => {
     expect(urls).toContain(`${SITE_ORIGIN}/blog/data-entry-typing-test-for-employment/`);
     expect(urls).not.toContain(`${SITE_ORIGIN}/progress/`);
     expect(urls).not.toContain(`${SITE_ORIGIN}/settings/`);
-    expect(entries.every((entry) => entry.lastModified instanceof Date)).toBe(true);
+    expect(entries.find((entry) => entry.url === SITE_ORIGIN + "/")?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(entries.find((entry) => entry.url === SITE_ORIGIN + "/professionals/")?.lastModified).toBeUndefined();
   });
 
   it("uses canonical trailing-slash URLs for crawlable internal links", () => {
