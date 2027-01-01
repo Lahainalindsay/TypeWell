@@ -3,9 +3,7 @@ import { languagePathways } from '../src/features/revival/pathways';
 import { discovery } from '../app/language-revival/discovery';
 import { glossikaAffiliateUrl, glossikaCourses } from '../src/features/partners/glossika';
 
-const livingLanguages = languagePathways.map(language => ({
-  ...language, keyboard: `/language-revival/${language.id}/#keyboard-setup`,
-}));
+const livingLanguages = languagePathways;
 const introduction = [
   'Throughout history, many languages have been suppressed, forbidden or nearly lost. Yet through the resilience and dedication of their communities, these languages continue to survive, evolve and inspire new generations.',
   'The Language Revival Series honors these histories, celebrates the people keeping these languages alive and contributes to their ongoing revival in our own small way — by creating a digital space where they can be explored, written and practiced.',
@@ -32,9 +30,9 @@ test('homepage uses the exact approved copy and keeps its founder story and ten 
   await expect(main).toContainText('“I’m the one who needs the English translation. She might never need it.”');
   for (const language of livingLanguages) {
     const links = main.getByRole('navigation', { name: language.name + ' resources', exact: true });
-    await expect(links.getByRole('link', { name: `Explore the history of ${language.name}`, exact: true })).toHaveAttribute('href', `https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site/languages/${language.id}`);
-    await expect(links.locator(`a[href="${language.test}"]`)).toHaveCount(1);
-    await expect(links.locator(`a[href="${language.keyboard}"]`)).toHaveCount(1);
+    await expect(links.getByRole('link', { name: `Read the history of ${language.name}`, exact: true })).toHaveAttribute('href', `https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site/languages/${language.id}`);
+    await expect(links.getByRole('link')).toHaveCount(2);
+    await expect(links.getByRole('link', { name: `Take a typing test in ${language.name}`, exact: true })).toHaveAttribute('href', language.test);
   }
 });
 
@@ -158,6 +156,13 @@ test('retired drills offer history and Glossika without returning to the index',
 for (const language of livingLanguages) {
   test(`${language.name} keeps the active line visible as the passage scrolls`, async ({ page }) => {
     await page.goto(language.test);
+    const guide = page.getByRole('link', { name: 'Keyboard Setup Guide →', exact: true });
+    await expect(guide).toHaveAttribute('href', `/language-revival/${language.id}/`);
+    await guide.click();
+    await expect(page.getByText('Keyboard & Writing Guide', { exact: true })).toBeVisible();
+    await page.getByRole('main').getByRole('link', { name: 'Take a Typing Test', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(language.test + '$'));
+
     const prompt = page.locator('[data-typing-prompt]');
     const input = page.locator('.typing-capture-input');
     await input.click();

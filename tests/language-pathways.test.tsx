@@ -16,8 +16,10 @@ describe('ten featured language pathways', () => {
   for (const item of livingLanguages) {
    const nav = page.querySelector(`nav[aria-label="${item.name} resources"]`)!;
    const links = [...nav.querySelectorAll('a')];
-   const guide = `/language-revival/${item.id}/`;
-   expect(links.map(link => link.getAttribute('href'))).toEqual([revivalStoryUrl(item.id), guide, item.test, item.keyboard]);
+   expect(links.map(link => [link.textContent, link.getAttribute('href')])).toEqual([
+    ['Read the History →', revivalStoryUrl(item.id)],
+    ['Take a Typing Test', item.test],
+   ]);
   }
  });
  it('provides a real setup anchor, practice action, and matching external history on each page', async () => {
