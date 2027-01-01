@@ -103,7 +103,7 @@ for path, page in pages.items():
    errors.append((path, 'incomplete revival article schema'))
 
 # The header, footer, and section hubs should expose every public page in two
-# steps from the home page. Error routes are deliberately excluded.
+# steps from the home page. Error routes and noindex destinations are excluded.
 def internal_pages(page):
  targets = set()
  for href in page.links:
@@ -115,7 +115,8 @@ def internal_pages(page):
 first_hop = internal_pages(pages['/'])
 within_two_hops = first_hop.union(*(internal_pages(pages[path]) for path in first_hop))
 for path in sorted(set(pages) - within_two_hops - {'/', '/404.html', '/404/', '/_not-found/'}):
- errors.append((path, 'not linked within two clicks of the homepage'))
+ if 'noindex' not in pages[path].meta.get('robots',''):
+  errors.append((path, 'not linked within two clicks of the homepage'))
 
 # The generated export is the contract crawlers receive. Fail on regressions.
 for key in ['title', 'description', 'canonical']:

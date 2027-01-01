@@ -43,12 +43,12 @@ function EditorialImage({ photo, eager = false, sizes }: { photo: EditorialPhoto
 function LanguageFeature({ item }: { item: (typeof livingLanguages)[number] }) {
   const photo = collectionArt[item.id];
   const entry = discovery[item.id];
-  const nativeLang = entry?.lang ?? (item.id === 'catalan' ? 'ca' : item.id === 'wenzhounese' ? 'wuu' : 'hak');
+  const nativeLang = entry.lang;
   const layout = item.id === 'hawaiian' ? 'feature' : 'brief';
 
   return <article className={styles.card} data-layout={layout} style={{ '--card-tint': item.tint } as CSSProperties}>
     <figure>
-      <EditorialImage photo={photo} sizes={layout === 'feature' ? '(max-width: 640px) 92vw, 50vw' : layout === 'horizontal' ? '(max-width: 640px) 30vw, 44vw' : '(max-width: 640px) 27vw, 33vw'} />
+      <EditorialImage photo={photo} sizes={layout === 'feature' ? '(max-width: 640px) 92vw, 50vw' : '(max-width: 640px) 27vw, 33vw'} />
       {photo.caption === 'Illustrative scene' && <figcaption>AI-generated illustration</figcaption>}
     </figure>
     <div className={styles.cardBody}>
@@ -57,16 +57,15 @@ function LanguageFeature({ item }: { item: (typeof livingLanguages)[number] }) {
       <p className={styles.summary}>{item.summary}</p>
       <nav aria-label={`${item.name} resources`} className={styles.cardLinks}>
         <a className={styles.historyLink} href={revivalStoryUrl(item.id)} aria-label={`Explore the history of ${item.name}`}>Explore the history →</a>
-        {!item.charactersOnly && <a href={`/language-revival/${item.id}/`}>Discover {item.name} →</a>}
-        <a href={item.test} aria-label={`${item.charactersOnly ? "Character practice" : "Practice typing"} in ${item.name}`}>{item.charactersOnly ? 'Character practice' : 'Practice typing'}</a>
-        <a href={item.keyboard} aria-label={`${item.charactersOnly ? "Keyboard notes" : "Keyboard setup"} for ${item.name}`}>{item.charactersOnly ? 'Keyboard notes' : 'Keyboard setup'}</a>
+        <a href={`/language-revival/${item.id}/`}>Discover {item.name} →</a>
+        <a href={item.test} aria-label={`Practice typing in ${item.name}`}>Practice typing</a>
+        <a href={item.keyboard} aria-label={`Keyboard setup for ${item.name}`}>Keyboard setup</a>
       </nav>
     </div>
   </article>;
 }
 
 export default function Page() {
-  const typingLanguages = livingLanguages.filter(item => !item.charactersOnly);
   const founderPhoto = hawaiianPhotos['learning-on-the-land'];
   return <main id="main-content" tabIndex={-1} className={styles.page}>
     <div className={styles.wrap}>
@@ -163,10 +162,10 @@ export default function Page() {
           <p className={styles.eyebrow}>Where It All Began</p>
           <h3>It Started With ʻŌlelo Hawaiʻi</h3>
           <p>Hawaiian inspired the first typing test in this series and the idea of making more languages accessible in the digital world.</p>
-          {typingLanguages.filter(item => item.id === 'hawaiian').map(item => <LanguageFeature key={item.id} item={item} />)}
+          {livingLanguages.filter(item => item.id === 'hawaiian').map(item => <LanguageFeature key={item.id} item={item} />)}
         </div>
         <div className={styles.collection}>
-          {typingLanguages.filter(item => item.id !== 'hawaiian').map(item => <LanguageFeature key={item.id} item={item} />)}
+          {livingLanguages.filter(item => item.id !== 'hawaiian').map(item => <LanguageFeature key={item.id} item={item} />)}
         </div>
         <p className={styles.moreHistories}><a href={revivalStoriesOrigin}>Explore more language histories on our companion website →</a></p>
       </section>
@@ -211,7 +210,7 @@ export default function Page() {
           <summary>Image credits</summary>
           <p>The cover and images labeled as AI-generated depict fictional moments of learning. Other photography is credited below.</p>
           <ul>
-            {typingLanguages.map(item => <li key={item.id}>{item.name}: <PhotoCredit photo={collectionArt[item.id]} /></li>)}
+            {livingLanguages.map(item => <li key={item.id}>{item.name}: <PhotoCredit photo={collectionArt[item.id]} /></li>)}
             <li>Founder feature: <PhotoCredit photo={founderPhoto} /></li>
           </ul>
         </details>

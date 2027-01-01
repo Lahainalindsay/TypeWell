@@ -9,16 +9,15 @@ import { languagePathways, revivalStoryUrl } from '../src/features/revival/pathw
 import { drillCharacters } from '../src/features/revival/RevivalPractice';
 function dom(markup: string) { const host = document.createElement('div'); host.innerHTML = markup; return host; }
 describe('ten featured language pathways', () => {
- it('gives all fourteen stories distinct, labeled destinations', () => {
+ it('gives all ten stories distinct, labeled destinations', () => {
   const page = dom(renderToStaticMarkup(<Collection />));
-  expect(livingLanguages).toHaveLength(14);
+  expect(livingLanguages).toHaveLength(10);
   expect(page.querySelectorAll('h1')).toHaveLength(1);
   for (const item of livingLanguages) {
    const nav = page.querySelector(`nav[aria-label="${item.name} resources"]`)!;
    const links = [...nav.querySelectorAll('a')];
-   const guide = item.charactersOnly ? [] : [`/language-revival/${item.id}/`];
-   expect(links.map(link => link.getAttribute('href'))).toEqual([revivalStoryUrl(item.id), ...guide, item.test, item.keyboard]);
-   if (item.charactersOnly) expect(nav.textContent).toContain('Character practice');
+   const guide = `/language-revival/${item.id}/`;
+   expect(links.map(link => link.getAttribute('href'))).toEqual([revivalStoryUrl(item.id), guide, item.test, item.keyboard]);
   }
  });
  it('provides a real setup anchor, practice action, and matching external history on each page', async () => {
