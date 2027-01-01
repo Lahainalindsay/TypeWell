@@ -74,9 +74,10 @@
 .cardLabel { font-size: .72rem; color: var(--muted); }
 .cardLabel bdi { display: block; font: 650 clamp(1.1rem,2.5vw,1.55rem)/1.15 var(--serif); color: var(--ink); }
 .cardLabel span { display: inline-block; margin-top: .2rem; }
-.cardLinks { display: grid; gap: .45rem; }
+.cardLinks { display: grid; grid-auto-rows: 1fr; gap: .45rem; }
 .page .cardLinks a {
   display: flex;
+  align-self: stretch;
   align-items: center;
   justify-content: center;
   min-height: 44px;
