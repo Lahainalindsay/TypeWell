@@ -4,7 +4,7 @@ from collections import Counter
 from urllib.parse import urlsplit, unquote
 import json,re,xml.etree.ElementTree as E
 class Page(HTMLParser):
- def __init__(self):super().__init__();self.title='';self.intitle=False;self.meta={};self.canon=[];self.h1=0;self.img=[];self.links=[];self.text=[];self.skip=0;self.hreflang={};self.schemas=[];self.schema=None;self.sources=[];self.title_count=0;self.has_breadcrumb=False;self.ids=set();self.main_count=0;self.schema_errors=[];self.lang=None
+ def __init__(self):super().__init__();self.title='';self.intitle=False;self.meta={};self.canon=[];self.h1=0;self.img=[];self.links=[];self.text=[];self.skip=0;self.hreflang={};self.schemas=[];self.schema=None;self.sources=[];self.title_count=0;self.has_breadcrumb=False;self.ids=set();self.main_count=0;self.schema_errors=[];self.lang=None;self.robots=[]
  def handle_starttag(self,t,a):
   d=dict(a)
   if d.get("id"):self.ids.add(d["id"])
@@ -16,6 +16,7 @@ class Page(HTMLParser):
   if t=='script' and d.get('type')=='application/ld+json':self.schema=''
   if t=='link' and d.get('rel')=='alternate' and d.get('hreflang'):self.hreflang[d['hreflang']]=d.get('href')
   if t=='meta':self.meta[d.get('name',d.get('property',''))]=d.get('content','')
+  if t=='meta' and d.get('name')=='robots':self.robots.append(d.get('content',''))
   if t=='link' and d.get('rel')=='canonical':self.canon.append(d.get('href'))
   if t=='h1':self.h1+=1
   if t=='img':self.img.append(d)
@@ -82,6 +83,8 @@ if pages['/typing-test/'].canon != pages['/'].canon or '/typing-test/' in urls:
 for path, page in pages.items():
  if path.startswith(('/404', '/_not-found')) and (page.title_count != 1 or page.title != 'Page Not Found | WPMTest'):
   errors.append((path, 'expected one 404-specific title'))
+ if path.startswith(('/404', '/_not-found')) and page.robots != ['noindex']:
+  errors.append((path, 'expected one noindex directive on the error page'))
 
 for hub, prefix, count in [
  ('/learn/', '/learn/', 6),
