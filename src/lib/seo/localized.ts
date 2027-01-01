@@ -22,7 +22,6 @@ export const typingTestLanguageAlternates = {
   de: absoluteUrl(typingTestLanguagePaths.de),
   "pt-BR": absoluteUrl(typingTestLanguagePaths.pt),
   fil: absoluteUrl(typingTestLanguagePaths.fil),
-  haw: absoluteUrl(typingTestLanguagePaths.haw),
   ru: absoluteUrl(typingTestLanguagePaths.ru),
   "x-default": absoluteUrl(typingTestLanguagePaths.en)
 };

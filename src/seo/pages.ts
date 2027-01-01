@@ -294,7 +294,7 @@ export const seoPages: SeoPage[] = [
   {
     path: "/numeric-keypad-test/",
     title: "Numeric Keypad Test - Free Number Typing Test | WPMTest",
-    description: "Test numeric keypad accuracy and speed with realistic number groups, decimals, KPM, KPH, and local results.",
+    description: "Practice typing whole-number groups on a numeric keypad. See your accuracy, keystrokes per minute and estimated keystrokes per hour after one minute.",
     h1: "Numeric Keypad Test",
     intro: "Numeric keypad tests are useful for people who enter totals, dates, IDs, prices, and measurements.",
     content: [

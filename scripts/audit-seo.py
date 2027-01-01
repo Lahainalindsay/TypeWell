@@ -2,12 +2,13 @@ from html.parser import HTMLParser
 from pathlib import Path
 from collections import Counter
 from urllib.parse import urlsplit, unquote
-import json,xml.etree.ElementTree as E
+import json,re,xml.etree.ElementTree as E
 class Page(HTMLParser):
- def __init__(self):super().__init__();self.title='';self.intitle=False;self.meta={};self.canon=[];self.h1=0;self.img=[];self.links=[];self.text=[];self.skip=0;self.hreflang={};self.schemas=[];self.schema=None;self.sources=[];self.title_count=0;self.has_breadcrumb=False;self.ids=set();self.main_count=0;self.schema_errors=[]
+ def __init__(self):super().__init__();self.title='';self.intitle=False;self.meta={};self.canon=[];self.h1=0;self.img=[];self.links=[];self.text=[];self.skip=0;self.hreflang={};self.schemas=[];self.schema=None;self.sources=[];self.title_count=0;self.has_breadcrumb=False;self.ids=set();self.main_count=0;self.schema_errors=[];self.lang=None;self.robots=[]
  def handle_starttag(self,t,a):
   d=dict(a)
   if d.get("id"):self.ids.add(d["id"])
+  if t=='html':self.lang=d.get('lang')
   if t=='main':self.main_count+=1
   if t=='title':self.intitle=True;self.title_count+=1
   if t=='nav' and d.get('aria-label','').casefold()=='breadcrumb':self.has_breadcrumb=True
@@ -15,6 +16,7 @@ class Page(HTMLParser):
   if t=='script' and d.get('type')=='application/ld+json':self.schema=''
   if t=='link' and d.get('rel')=='alternate' and d.get('hreflang'):self.hreflang[d['hreflang']]=d.get('href')
   if t=='meta':self.meta[d.get('name',d.get('property',''))]=d.get('content','')
+  if t=='meta' and d.get('name')=='robots':self.robots.append(d.get('content',''))
   if t=='link' and d.get('rel')=='canonical':self.canon.append(d.get('href'))
   if t=='h1':self.h1+=1
   if t=='img':self.img.append(d)
@@ -38,7 +40,13 @@ class Page(HTMLParser):
 root=Path('out');pages={}; errors=[]
 for p in root.rglob('*.html'):
  q=Page();q.feed(p.read_text());pages['/'+str(p.relative_to(root)).replace('index.html','')]=q
-sitemap=E.parse(root/'sitemap.xml');ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'};urls=[x.text.replace('https://wpmtest.app','') for x in sitemap.findall('.//s:loc',ns)]
+sitemap = E.parse(root / 'sitemap.xml')
+origin = 'https://wpmtest.app'
+ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9', 'xhtml': 'http://www.w3.org/1999/xhtml'}
+entries = sitemap.findall('s:url', ns)
+urls = [entry.findtext('s:loc', namespaces=ns).removeprefix(origin) for entry in entries]
+if len(urls) != len(set(urls)):
+ errors.append(('sitemap.xml', 'duplicate page URLs'))
 print('PAGES',len(pages),'SITEMAP',len(urls))
 for path,p in pages.items():
  if path.startswith(('/404','/_not-found')):continue
@@ -75,6 +83,8 @@ if pages['/typing-test/'].canon != pages['/'].canon or '/typing-test/' in urls:
 for path, page in pages.items():
  if path.startswith(('/404', '/_not-found')) and (page.title_count != 1 or page.title != 'Page Not Found | WPMTest'):
   errors.append((path, 'expected one 404-specific title'))
+ if path.startswith(('/404', '/_not-found')) and (page.robots != ['noindex'] or 'googlebot' in page.meta):
+  errors.append((path, 'expected one noindex directive on the error page'))
 
 for hub, prefix, count in [
  ('/learn/', '/learn/', 6),
@@ -93,8 +103,9 @@ for alternate in set(alternates.values()):
 for path, page in pages.items():
  nodes = [node for schema in page.schemas for node in schema.get('@graph', [schema])]
  kinds = {node.get('@type') for node in nodes}
- if path == '/' and not {'WebSite', 'Organization', 'WebApplication'}.issubset(kinds):
-  errors.append((path, 'missing homepage schema entities'))
+ if path == '/' and any(sum(node.get('@type') == kind for node in nodes) != 1
+                        for kind in ('WebSite', 'Organization', 'WebApplication')):
+  errors.append((path, 'expected one WebSite, Organization and WebApplication entity'))
  if (path.startswith('/blog/') or path == '/privacy/') and 'WebApplication' in kinds:
   errors.append((path, 'WebApplication schema on an editorial or legal page'))
  if path.startswith('/blog/') and path.endswith('-language-revival/'):
@@ -122,9 +133,28 @@ for path in sorted(set(pages) - within_two_hops - {'/', '/404.html', '/404/', '/
 for key in ['title', 'description', 'canonical']:
  values=[p.title if key=='title' else p.meta.get(key,'') if key=='description' else str(p.canon) for path,p in pages.items() if not path.startswith(('/404','/_not-found')) and (key != 'canonical' or path != '/typing-test/')]
  errors.extend(('duplicate '+key, value) for value,count in Counter(values).items() if count>1)
-for url in urls:
- if url not in pages: errors.append(('sitemap missing page',url))
- elif 'noindex' in pages[url].meta.get('robots',''): errors.append(('noindex in sitemap',url))
+for path, entry in zip(urls, entries):
+ url = entry.findtext('s:loc', namespaces=ns)
+ if not url.startswith(origin + '/') or not path.endswith('/') or urlsplit(url).query or urlsplit(url).fragment:
+  errors.append((url, 'expected a canonical production sitemap URL'))
+ if path not in pages:
+  errors.append((url, 'missing sitemap page'))
+  continue
+ page = pages[path]
+ if 'noindex' in page.meta.get('robots', '') or page.canon != [url]:
+  errors.append((url, 'sitemap page is non-indexable or canonicalizes elsewhere'))
+ sitemap_alternates = {link.get('hreflang'): link.get('href') for link in entry.findall('xhtml:link', ns)}
+ if sitemap_alternates != page.hreflang:
+  errors.append((url, 'HTML and sitemap language alternates differ'))
+
+hawaiian_path = '/haw/hawaiian-typing-test/'
+if pages[hawaiian_path].lang != 'en' or pages[hawaiian_path].hreflang or origin + hawaiian_path in alternates.values():
+ errors.append((hawaiian_path, 'Hawaiian practice uses an English interface and is a standalone test'))
+
+for entry in (root / 'llms.txt').read_text().splitlines():
+ for url in re.findall(r'\]\((https://[^)]+)\)', entry):
+  if urlsplit(url).netloc == urlsplit(origin).netloc and url.removeprefix(origin) not in urls:
+   errors.append(('llms.txt', 'noncanonical or unlisted URL ' + url))
 for path,p in pages.items():
  for href in p.links:
   target=href.split('#')[0].split('?')[0]

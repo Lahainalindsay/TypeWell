@@ -11,7 +11,7 @@ export function localizedTypingMetadata(content: LocalizedTypingContent): Metada
     description: content.description,
     alternates: {
       canonical,
-      languages: typingTestLanguageAlternates
+      ...(content.interfaceLang ? {} : { languages: typingTestLanguageAlternates })
     },
     robots: { index: true, follow: true },
     openGraph: {
@@ -20,7 +20,7 @@ export function localizedTypingMetadata(content: LocalizedTypingContent): Metada
       url: canonical,
       siteName: SITE_NAME,
       type: "website",
-      locale: content.locale.replace("-", "_"),
+      locale: content.interfaceLang === "en" ? "en_US" : content.locale.replace("-", "_"),
       images: [{ url: absoluteUrl("/og-default.png"), width: 1200, height: 630, alt: content.h1 }]
     },
     twitter: {
@@ -42,7 +42,7 @@ export function localizedTypingSchema(content: LocalizedTypingContent) {
         name: content.h1,
         description: content.description,
         url,
-        inLanguage: content.locale,
+        inLanguage: content.interfaceLang ?? content.locale,
         isAccessibleForFree: true,
         publisher: { "@id": publisher["@id"] },
         isPartOf: website
@@ -52,7 +52,7 @@ export function localizedTypingSchema(content: LocalizedTypingContent) {
         name: content.h1,
         description: content.description,
         url,
-        inLanguage: content.locale,
+        inLanguage: content.interfaceLang ?? content.locale,
         applicationCategory: "EducationalApplication",
         operatingSystem: "Any",
         browserRequirements: "Requires a modern browser with Unicode text input",
@@ -61,7 +61,7 @@ export function localizedTypingSchema(content: LocalizedTypingContent) {
       },
       {
         "@type": "FAQPage",
-        inLanguage: content.locale,
+        inLanguage: content.interfaceLang ?? content.locale,
         mainEntity: content.faqs.map((faq) => ({
           "@type": "Question",
           name: faq.question,

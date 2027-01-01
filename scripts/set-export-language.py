@@ -28,10 +28,14 @@ for page in root.rglob("index.html"):
 
 
 # The fallback component renders its own title. Next's static renderer also
-# includes the layout metadata title, so remove that fallback from error exports.
+# includes the layout title and robots defaults. Keep only the error-page title
+# and Next.js noindex directive in the error exports.
 for page in (root / "404.html", root / "404/index.html", root / "_not-found/index.html"):
     if page.is_file():
         html = page.read_text(encoding="utf-8")
         titles = re.findall(r"<title>.*?</title>", html.split("</head>", 1)[0])
         if titles == ["<title>WPMTest — Typing Tests and Practice</title>", "<title>Page Not Found | WPMTest</title>"]:
-            page.write_text(html.replace(titles[0], "", 1), encoding="utf-8")
+            html = html.replace(titles[0], "", 1)
+        html = html.replace('<meta name="robots" content="index, follow"/>', "", 1)
+        html = re.sub(r'<meta name="googlebot" content="index,[^"]*"/>', '', html, count=1)
+        page.write_text(html, encoding="utf-8")

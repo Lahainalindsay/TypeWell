@@ -36,14 +36,15 @@ const categories = [
   ] },
   { heading: "Structured data entry and alphanumeric", description: "Train exact field entry across realistic fictional records.", links: [
     ["/data-entry-typing-test/", "Data Entry Typing Test", "Combine names, IDs, dates, amounts and ZIP codes."],
+    ["/data-entry-practice/", "Data Entry Practice", "Practice individual record types before taking a scored assessment."],
     ["/data-entry-practice/alphanumeric/", "Alphanumeric", "Work across letters, digits and codes."],
     ["/data-entry-practice/names-addresses/", "Names & Addresses", "Focus on exact contact records."],
     ["/data-entry-practice/currency-dates/", "Currency & Dates", "Practice amounts, decimals and dates."],
     ["/data-entry-practice/invoices-orders/", "Invoices & Orders", "Train order details and identifiers."]
   ] },
   { heading: "Numeric keypad and KPH", description: "Measure keypad fluency with metrics that suit number-heavy work.", links: [
-    ["/10-key-typing-test/", "10-Key Test", "Practice number groups on a physical or on-screen keypad."],
-    ["/numeric-keypad-test/", "Numeric Keypad Test", "Build speed and accuracy across numeric groups."],
+    ["/10-key-typing-test/", "10-Key Test", "Measure speed and accuracy on longer identifiers and decimals."],
+    ["/numeric-keypad-test/", "Numeric Keypad Test", "Start with short whole-number groups in a one-minute keypad exercise."],
     ["/kph-typing-test/", "KPH Test", "See keystrokes per hour and accuracy."],
     ["/typing-test-with-numbers/", "Numbers Typing Test", "Enter numbers inside realistic text."]
   ] },
