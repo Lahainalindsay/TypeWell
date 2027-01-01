@@ -208,3 +208,13 @@
 
 .heroSubtitle { font:italic clamp(1.35rem,2.7vw,2.15rem)/1.3 var(--serif); color:#465c49; max-width:26ch; margin-top:1rem!important; }
 .community .primary { display:inline-flex; margin-block:.5rem; }
+
+/* Hawaiian is the founding feature; the remaining languages share one card layout. */
+.originFeature { margin-block: 1.5rem 2rem; }
+.originFeature > p:not(.eyebrow) { max-width: 65ch; }
+.originFeature .card { margin-top: 1rem; }
+.moreHistories { margin-top: 1.5rem !important; }
+@media (min-width: 50rem) {
+  .originFeature .card { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; }
+  .originFeature .card img { aspect-ratio: 4/3; }
+}
