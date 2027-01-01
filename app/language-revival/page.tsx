@@ -14,12 +14,12 @@ import { discovery } from './discovery';
 
 export const metadata: Metadata = {
   title: 'Living Language Typing Tests & Keyboard Guides | WPMTest',
-  description: 'Explore fourteen languages and varieties, with ten full keyboard and typing guides, four character-practice resources and community histories.',
-  openGraph: { title: 'Language Revival | WPMTest', description: 'Living languages. A place in the digital world. Explore fourteen languages and varieties, ten full guides and four character-practice resources.', url: absoluteUrl('/language-revival/'), type: 'website', images: [{
+  description: 'Explore ten living languages through keyboard guides, typing tests and community histories.',
+  openGraph: { title: 'Language Revival | WPMTest', description: 'Living languages. A place in the digital world. Explore ten languages with keyboard guides and typing tests.', url: absoluteUrl('/language-revival/'), type: 'website', images: [{
     url: absoluteUrl('/images/journal/living-languages-1200.webp'), width: 1200, height: 675,
     alt: 'A Hawaiian elder shares a story with three girls beneath a banyan tree'
   }] },
-  twitter: { card: 'summary_large_image', title: 'Language Revival | WPMTest', description: 'Fourteen languages and varieties. Ten full guides. Explore their stories, writing systems and typing practice.' },
+  twitter: { card: 'summary_large_image', title: 'Language Revival | WPMTest', description: 'Ten languages. Ten full guides. Explore their stories, writing systems and typing practice.' },
   alternates: { canonical: absoluteUrl('/language-revival/') }
 };
 
@@ -40,11 +40,11 @@ function EditorialImage({ photo, eager = false, sizes }: { photo: EditorialPhoto
     loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" />;
 }
 
-function LanguageFeature({ item, index }: { item: (typeof livingLanguages)[number]; index: number }) {
+function LanguageFeature({ item }: { item: (typeof livingLanguages)[number] }) {
   const photo = collectionArt[item.id];
   const entry = discovery[item.id];
   const nativeLang = entry?.lang ?? (item.id === 'catalan' ? 'ca' : item.id === 'wenzhounese' ? 'wuu' : 'hak');
-  const layout = index < 2 ? 'feature' : index < 6 ? 'horizontal' : 'brief';
+  const layout = item.id === 'hawaiian' ? 'feature' : 'brief';
 
   return <article className={styles.card} data-layout={layout} style={{ '--card-tint': item.tint } as CSSProperties}>
     <figure>
@@ -66,6 +66,7 @@ function LanguageFeature({ item, index }: { item: (typeof livingLanguages)[numbe
 }
 
 export default function Page() {
+  const typingLanguages = livingLanguages.filter(item => !item.charactersOnly);
   const founderPhoto = hawaiianPhotos['learning-on-the-land'];
   return <main id="main-content" tabIndex={-1} className={styles.page}>
     <div className={styles.wrap}>
@@ -155,12 +156,19 @@ export default function Page() {
         <div className={styles.sectionIntro}>
           <h2 id="language-heading">Living Languages. Extraordinary Stories.</h2>
           <div className={styles.reading}>
-            <p>Fourteen languages and varieties, each with its own history, writing traditions and community. Choose a guide for keyboard setup and typing, or explore its story on our companion publication.</p>
+            <p>Ten languages with keyboard guides and full typing tests, each with its own history, writing traditions and community. Explore more language histories on our companion publication.</p>
           </div>
         </div>
-        <div className={styles.collection}>
-          {livingLanguages.map((item, index) => <LanguageFeature key={item.id} item={item} index={index} />)}
+        <div className={styles.originFeature}>
+          <p className={styles.eyebrow}>Where It All Began</p>
+          <h3>It Started With ʻŌlelo Hawaiʻi</h3>
+          <p>Hawaiian inspired the first typing test in this series and the idea of making more languages accessible in the digital world.</p>
+          {typingLanguages.filter(item => item.id === 'hawaiian').map(item => <LanguageFeature key={item.id} item={item} />)}
         </div>
+        <div className={styles.collection}>
+          {typingLanguages.filter(item => item.id !== 'hawaiian').map(item => <LanguageFeature key={item.id} item={item} />)}
+        </div>
+        <p className={styles.moreHistories}><a href={revivalStoriesOrigin}>Explore more language histories on our companion website →</a></p>
       </section>
     </div>
 
@@ -203,7 +211,7 @@ export default function Page() {
           <summary>Image credits</summary>
           <p>The cover and images labeled as AI-generated depict fictional moments of learning. Other photography is credited below.</p>
           <ul>
-            {livingLanguages.map(item => <li key={item.id}>{item.name}: <PhotoCredit photo={collectionArt[item.id]} /></li>)}
+            {typingLanguages.map(item => <li key={item.id}>{item.name}: <PhotoCredit photo={collectionArt[item.id]} /></li>)}
             <li>Founder feature: <PhotoCredit photo={founderPhoto} /></li>
           </ul>
         </details>
