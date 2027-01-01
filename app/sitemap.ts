@@ -10,12 +10,11 @@ import { guides } from "../src/features/editorial/guides";
 import type { MetadataRoute } from "next";
 import { seoPages } from "../src/seo/pages";
 import { absoluteUrl, canonicalPath } from "../src/lib/seo/site";
-import { typingTestLanguageAlternates, typingTestLanguagePaths } from "../src/lib/seo/localized";
+import { typingTestAlternatesForPath, typingTestLanguagePaths } from "../src/lib/seo/localized";
 
 export const dynamic = "force-static";
 
 const localizedTypingPaths = new Set(Object.values(typingTestLanguagePaths).map(canonicalPath));
-const translatedTypingUrls = new Set(Object.values(typingTestLanguageAlternates));
 
 const contentDates = new Map<string, string>([
   [bestTypingKeyboards.path, bestTypingKeyboards.date],
@@ -115,9 +114,12 @@ const supportingIndexableRoutes = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [...languagePathways.flatMap(l => [`/language-revival/${l.id}/`, ...(l.test ? [l.test] : [])]),...personalities.map(p=>`/typing-personality-test/profile/${p.slug}/`),"/language-revival/", ...languages.flatMap(l=>[articlePath(l.id),practicePath(l.id)]), ...seoPages.map((page) => page.path), ...supportingIndexableRoutes, ...guides.map(guide => `/blog/${guide.slug}/`)];
-  return [...new Set(paths.map(canonicalPath))].filter(path => path !== "/typing-test/").map((path) => ({
-    url: absoluteUrl(path),
-    lastModified: contentDates.get(path),
-    ...(translatedTypingUrls.has(absoluteUrl(path)) ? { alternates: { languages: typingTestLanguageAlternates } } : {})
-  }));
+  return [...new Set(paths.map(canonicalPath))].filter(path => path !== "/typing-test/").map((path) => {
+    const languages = typingTestAlternatesForPath(path);
+    return {
+      url: absoluteUrl(path),
+      lastModified: contentDates.get(path),
+      ...(languages ? { alternates: { languages } } : {})
+    };
+  });
 }

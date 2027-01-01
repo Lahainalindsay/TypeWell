@@ -2,7 +2,7 @@ import { publisher, website } from "../../lib/seo/structured";
 import type { Metadata } from "next";
 import type { LocalizedTypingContent } from "./content";
 import { absoluteUrl, SITE_NAME } from "../../lib/seo/site";
-import { typingTestLanguageAlternates } from "../../lib/seo/localized";
+import { typingTestAlternatesForPath } from "../../lib/seo/localized";
 
 export function localizedTypingMetadata(content: LocalizedTypingContent): Metadata {
   const canonical = absoluteUrl(content.path);
@@ -11,7 +11,7 @@ export function localizedTypingMetadata(content: LocalizedTypingContent): Metada
     description: content.description,
     alternates: {
       canonical,
-      ...(content.interfaceLang ? {} : { languages: typingTestLanguageAlternates })
+      languages: typingTestAlternatesForPath(content.path)
     },
     robots: { index: true, follow: true },
     openGraph: {

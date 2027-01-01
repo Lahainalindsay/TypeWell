@@ -1,4 +1,4 @@
-import { absoluteUrl } from "./site";
+import { absoluteUrl, canonicalPath } from "./site";
 
 export const typingTestLanguagePaths = {
   en: "/",
@@ -21,7 +21,15 @@ export const typingTestLanguageAlternates = {
   es: absoluteUrl(typingTestLanguagePaths.es),
   de: absoluteUrl(typingTestLanguagePaths.de),
   "pt-BR": absoluteUrl(typingTestLanguagePaths.pt),
-  fil: absoluteUrl(typingTestLanguagePaths.fil),
+  // Filipino uses a valid HTML language tag but has no ISO 639-1 hreflang code.
   ru: absoluteUrl(typingTestLanguagePaths.ru),
   "x-default": absoluteUrl(typingTestLanguagePaths.en)
 };
+
+const translatedTypingUrls = new Set(Object.values(typingTestLanguageAlternates));
+
+export function typingTestAlternatesForPath(path: string) {
+  return translatedTypingUrls.has(absoluteUrl(canonicalPath(path)))
+    ? typingTestLanguageAlternates
+    : undefined;
+}

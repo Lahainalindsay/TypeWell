@@ -11,13 +11,15 @@ import { splitGraphemes } from "../src/engine/graphemes";
 import { absoluteUrl } from "../src/lib/seo/site";
 
 describe("localized typing tests", () => {
-  it("publishes localized interfaces with reciprocal alternates and keeps the Hawaiian practice standalone", () => {
+  it("publishes localized interfaces with reciprocal alternates and keeps Filipino and Hawaiian practice standalone", () => {
     const entries = sitemap();
+    expect(typingTestLanguageAlternates).not.toHaveProperty("fil");
+    expect(Object.values(typingTestLanguageAlternates)).not.toContain(absoluteUrl(typingTestLanguagePaths.fil));
     expect(Object.values(typingTestLanguageAlternates)).not.toContain(absoluteUrl(typingTestLanguagePaths.haw));
     for (const content of Object.values(localizedTypingContents)) {
       const entry = entries.find((candidate) => candidate.url === absoluteUrl(content.path));
       expect(entry, content.lang).toBeTruthy();
-      const expectedAlternates = content.interfaceLang ? undefined : typingTestLanguageAlternates;
+      const expectedAlternates = ["fil", "haw"].includes(content.lang) ? undefined : typingTestLanguageAlternates;
       expect(entry?.alternates?.languages).toEqual(expectedAlternates);
 
       const metadata = localizedTypingMetadata(content);

@@ -14,7 +14,7 @@ import { discovery } from './discovery';
 
 export const metadata: Metadata = {
   title: 'Living Language Typing Tests & Keyboard Guides | WPMTest',
-  description: 'Explore ten living languages through keyboard guides, typing tests and community histories.',
+  description: 'Explore ten living languages through community histories, keyboard setup guides and typing practice for languages including Hawaiian, Māori and Cherokee.',
   openGraph: { title: 'Language Revival | WPMTest', description: 'Living languages. A place in the digital world. Explore ten languages with keyboard guides and typing tests.', url: absoluteUrl('/language-revival/'), type: 'website', images: [{
     url: absoluteUrl('/images/journal/living-languages-1200.webp'), width: 1200, height: 675,
     alt: 'A Hawaiian elder shares a story with three girls beneath a banyan tree'

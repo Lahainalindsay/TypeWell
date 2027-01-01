@@ -4,7 +4,7 @@ import WPMTestApp from "../../src/ClientApp";
 import { lessonGuides } from "../../src/seo/lessonGuides";
 import { getSeoPage, seoPages } from "../../src/seo/pages";
 import { absoluteUrl, canonicalPath, SITE_NAME } from "../../src/lib/seo/site";
-import { typingTestLanguageAlternates } from "../../src/lib/seo/localized";
+import { typingTestAlternatesForPath } from "../../src/lib/seo/localized";
 
 import { publisher, siteEntities, website } from "../../src/lib/seo/structured";
 import { TypingPreviews } from "../../src/components/TypingPreviews";
@@ -44,13 +44,13 @@ const extraRoutes = [
 ];
 
 const extraSeo = new Map([
-  ["/practice/weak-keys", ["Weak-Key Typing Practice | WPMTest", "Adaptive typing drills focused on difficult keys and error patterns saved locally in your browser.", "Weak-Key Typing Practice"]],
+  ["/practice/weak-keys", ["Weak-Key Typing Practice | WPMTest", "Practice the keys you miss most with adaptive drills based on your typing history. Review recurring mistakes and track progress in your browser.", "Weak-Key Typing Practice"]],
   ["/learn", ["Learn Touch Typing - Free Typing Lessons | WPMTest", "Learn touch typing with guided lessons for home row, top row, bottom row, capitals, punctuation, numbers, and symbols.", "Learn Touch Typing"]],
   ["/learn/home-row", ["Home Row Typing Lesson | WPMTest", "Learn the home-row keys with a guided touch-typing lesson, live accuracy feedback, and local progress tracking.", "Home Row Typing Lesson"]],
   ["/learn/top-row", ["Top Row Typing Lesson | WPMTest", "Practice the top-row letter keys with guided finger placement, live accuracy feedback, and local progress tracking.", "Top Row Typing Lesson"]],
   ["/learn/bottom-row", ["Bottom Row Typing Lesson | WPMTest", "Practice the bottom-row letter keys with guided finger placement, live accuracy feedback, and local progress tracking.", "Bottom Row Typing Lesson"]],
   ["/learn/capital-letters", ["Capital Letters Typing Lesson | WPMTest", "Practice Shift-key technique and capital letters with a guided typing lesson and live accuracy feedback.", "Capital Letters Typing Lesson"]],
-  ["/learn/punctuation", ["Punctuation Typing Lesson | WPMTest", "Practice punctuation keys and accurate Shift-key reaches with a guided touch-typing lesson.", "Punctuation Typing Lesson"]],
+  ["/learn/punctuation", ["Punctuation Typing Lesson | WPMTest", "Practice punctuation in a guided touch-typing lesson. Use Shift for quotation marks and check your spacing around commas and periods.", "Punctuation Typing Lesson"]],
   ["/learn/numbers", ["Number Row Typing Lesson | WPMTest", "Practice number-row typing with guided finger placement, live accuracy feedback, and local progress tracking.", "Number Row Typing Lesson"]],
   ["/rhythm", ["Typing Rhythm Trainer - Improve Speed & Consistency", "Train typing rhythm with a visual keystroke metronome that measures early, on-beat, and late timing.", "Typing Rhythm Trainer"]],
   ["/progress", ["Typing Progress Tracker | WPMTest", "Track local typing progress, best WPM, average accuracy, practice time, weak keys, and completed lessons.", "Typing Progress Tracker"]],
@@ -91,12 +91,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug?: st
     description,
     alternates: {
       canonical: url,
-      ...(normalized === "/" ? { languages: typingTestLanguageAlternates } : {})
+      languages: typingTestAlternatesForPath(path)
     },
     openGraph: { title, description, url, type: "website", siteName: SITE_NAME, images: [{ url: image, width: 1200, height: 630, alt: `${SITE_NAME} - ${seo?.h1 ?? extra?.[2] ?? "Typing Test"}` }] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
     robots: ["/progress", "/settings"].includes(normalized)
-      ? { index: false, follow: false }
+      ? { index: false, follow: true }
       : { index: true, follow: true }
   };
 }

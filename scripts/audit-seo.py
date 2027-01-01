@@ -1,10 +1,11 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from collections import Counter
+from datetime import date
 from urllib.parse import urlsplit, unquote
 import json,re,xml.etree.ElementTree as E
 class Page(HTMLParser):
- def __init__(self):super().__init__();self.title='';self.intitle=False;self.meta={};self.canon=[];self.h1=0;self.img=[];self.links=[];self.text=[];self.skip=0;self.hreflang={};self.schemas=[];self.schema=None;self.sources=[];self.title_count=0;self.has_breadcrumb=False;self.ids=set();self.main_count=0;self.schema_errors=[];self.lang=None;self.robots=[]
+ def __init__(self):super().__init__();self.title='';self.intitle=False;self.meta={};self.canon=[];self.h1=0;self.img=[];self.links=[];self.text=[];self.skip=0;self.hreflang={};self.schemas=[];self.schema=None;self.sources=[];self.title_count=0;self.has_breadcrumb=False;self.ids=set();self.main_count=0;self.schema_errors=[];self.lang=None;self.robots=[];self.dates=[]
  def handle_starttag(self,t,a):
   d=dict(a)
   if d.get("id"):self.ids.add(d["id"])
@@ -19,6 +20,7 @@ class Page(HTMLParser):
   if t=='meta' and d.get('name')=='robots':self.robots.append(d.get('content',''))
   if t=='link' and d.get('rel')=='canonical':self.canon.append(d.get('href'))
   if t=='h1':self.h1+=1
+  if t=='time' and d.get('datetime'):self.dates.append(d['datetime'])
   if t=='img':self.img.append(d)
   if t=='source':self.sources.append(d)
   if t=='a':self.links.append(d.get('href',''))
@@ -96,6 +98,12 @@ for hub, prefix, count in [
 alternates = pages['/'].hreflang
 if alternates.get('en') != 'https://wpmtest.app/' or alternates.get('x-default') != 'https://wpmtest.app/':
  errors.append(('/', 'missing canonical English hreflang'))
+if set(alternates) != {'en', 'fr', 'it', 'hi', 'es', 'de', 'pt-BR', 'ru', 'x-default'}:
+ errors.append(('/', 'unexpected search hreflang language set'))
+for path in ('/progress/', '/settings/'):
+ page = pages[path]
+ if page.robots != ['noindex, follow'] or path in urls or page.meta.get('googlebot'):
+  errors.append((path, 'utility page must stay out of search with crawlable outgoing links'))
 for alternate in set(alternates.values()):
  path = alternate.removeprefix('https://wpmtest.app')
  if path not in pages or pages[path].hreflang != alternates:
@@ -108,6 +116,31 @@ for path, page in pages.items():
   errors.append((path, 'expected one WebSite, Organization and WebApplication entity'))
  if (path.startswith('/blog/') or path == '/privacy/') and 'WebApplication' in kinds:
   errors.append((path, 'WebApplication schema on an editorial or legal page'))
+ article_nodes = [node for node in nodes if node.get('@type') in ('Article', 'BlogPosting')]
+ editorial_page = page.meta.get('og:type') == 'article' or (path.startswith('/blog/') and path != '/blog/')
+ if editorial_page and len(article_nodes) != 1:
+  errors.append((path, 'expected one editorial Article or BlogPosting entity'))
+ for article_node in article_nodes:
+  canonical = article_node.get('mainEntityOfPage')
+  if isinstance(canonical, dict):
+   canonical = canonical.get('@id')
+  if [canonical] != page.canon or article_node.get('url', canonical) != canonical:
+   errors.append((path, 'article entity URL differs from the page canonical'))
+  for field in ('headline', 'description', 'publisher', 'image'):
+   if not article_node.get(field):
+    errors.append((path, 'missing article ' + field))
+  for field in ('datePublished', 'dateModified'):
+   if field not in article_node:
+    continue
+   value = article_node[field]
+   try:
+    if not isinstance(value, str) or date.fromisoformat(value).isoformat() != value:
+     raise ValueError()
+   except ValueError:
+    errors.append((path, 'expected an ISO calendar date for article ' + field))
+  visible_date = article_node.get('dateModified') or article_node.get('datePublished')
+  if visible_date and visible_date not in page.dates:
+   errors.append((path, 'article date does not match a visible time element'))
  if path.startswith('/blog/') and path.endswith('-language-revival/'):
   article = next((node for node in nodes if node.get('@type') == 'Article'), {})
   if not {'datePublished', 'publisher', 'author'}.issubset(article) or 'BreadcrumbList' not in kinds:
@@ -146,6 +179,10 @@ for path, entry in zip(urls, entries):
  sitemap_alternates = {link.get('hreflang'): link.get('href') for link in entry.findall('xhtml:link', ns)}
  if sitemap_alternates != page.hreflang:
   errors.append((url, 'HTML and sitemap language alternates differ'))
+
+filipino_path = '/fil/filipino-typing-test/'
+if pages[filipino_path].lang != 'fil-PH' or pages[filipino_path].hreflang or filipino_path not in urls:
+ errors.append((filipino_path, 'expected an indexable Filipino document outside the hreflang group'))
 
 hawaiian_path = '/haw/hawaiian-typing-test/'
 if pages[hawaiian_path].lang != 'en' or pages[hawaiian_path].hreflang or origin + hawaiian_path in alternates.values():

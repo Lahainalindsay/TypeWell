@@ -9,9 +9,11 @@ import { absoluteUrl } from "../../../src/lib/seo/site";
 const dateModified = editorialUpdated;
 const canonical = absoluteUrl("/blog/data-entry-typing-test-for-employment/");
 
+const description = "Learn what employers may measure in a data entry typing test, including accuracy, KPH, structured records, numbers and verification, and how to practice.";
+
 export const metadata: Metadata = {
   title: "Data Entry Typing Test for Employment: What to Expect",
-  description: "Learn what employers may measure in a data entry typing test, including accuracy, KPH, structured records, numbers and verification, and how to practice.",
+  description,
   alternates: { canonical },
   openGraph: { title: "Data Entry Typing Test for Employment: What to Expect",
     description: "A practical guide to data entry employment tests, KPH, accuracy, structured records and preparation.",
@@ -28,6 +30,7 @@ export default function DataEntryEmploymentGuidePage() {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: "Data Entry Typing Test for Employment: What to Expect and How to Practice",
+    description,
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
     author,
     publisher,
