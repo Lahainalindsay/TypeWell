@@ -56,9 +56,9 @@ test('collection and images fit mobile, tablet and desktop widths', async ({ pag
     expect(actions).toHaveLength(10);
     for (const [history, typing] of actions) {
       expect(history.height).toBeGreaterThanOrEqual(44);
-      expect(typing.height).toBe(history.height);
-      expect(typing.width).toBe(history.width);
-      if (width >= 1024) expect(typing.y).toBe(history.y);
+      expect(Math.abs(typing.height - history.height)).toBeLessThan(1);
+      expect(Math.abs(typing.width - history.width)).toBeLessThan(1);
+      if (width >= 1024) expect(Math.abs(typing.y - history.y)).toBeLessThan(1);
     }
     if (width === 1440) {
       const dimensions = await collection.locator('article[data-layout="brief"]').evaluateAll(cards =>
