@@ -83,7 +83,7 @@ if pages['/typing-test/'].canon != pages['/'].canon or '/typing-test/' in urls:
 for path, page in pages.items():
  if path.startswith(('/404', '/_not-found')) and (page.title_count != 1 or page.title != 'Page Not Found | WPMTest'):
   errors.append((path, 'expected one 404-specific title'))
- if path.startswith(('/404', '/_not-found')) and page.robots != ['noindex']:
+ if path.startswith(('/404', '/_not-found')) and (page.robots != ['noindex'] or 'googlebot' in page.meta):
   errors.append((path, 'expected one noindex directive on the error page'))
 
 for hub, prefix, count in [

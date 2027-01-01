@@ -37,4 +37,5 @@ for page in (root / "404.html", root / "404/index.html", root / "_not-found/inde
         if titles == ["<title>WPMTest — Typing Tests and Practice</title>", "<title>Page Not Found | WPMTest</title>"]:
             html = html.replace(titles[0], "", 1)
         html = html.replace('<meta name="robots" content="index, follow"/>', "", 1)
+        html = re.sub(r'<meta name="googlebot" content="index,[^"]*"/>', '', html, count=1)
         page.write_text(html, encoding="utf-8")
