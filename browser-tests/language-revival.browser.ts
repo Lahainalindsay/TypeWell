@@ -49,6 +49,12 @@ test('collection and images fit mobile, tablet and desktop widths', async ({ pag
   for (const width of [375, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    if (width === 1440) {
+      const dimensions = await collection.locator('article[data-layout="brief"]').evaluateAll(cards =>
+        cards.map(card => [card.clientWidth, card.clientHeight].join('×'))
+      );
+      expect(new Set(dimensions).size).toBe(1);
+    }
     for (const image of await main.getByRole('img').all()) {
       await image.scrollIntoViewIfNeeded();
       await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);

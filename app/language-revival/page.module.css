@@ -218,3 +218,23 @@
   .originFeature .card { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; }
   .originFeature .card img { aspect-ratio: 4/3; }
 }
+
+@media (min-width: 50rem) {
+  .collection { grid-auto-rows: 1fr; }
+  .collection .card[data-layout='brief'] {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .collection .cardBody {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .collection .cardLinks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: auto;
+    padding-top: .5rem;
+  }
+}
