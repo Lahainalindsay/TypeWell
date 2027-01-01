@@ -133,6 +133,6 @@ export default function RevivalPractice({ id, name }: { id: string; name: string
     </section>}
     {!result && <button type="button" onClick={reset}>{mode === 'passage' ? 'New test' : 'Restart test'}</button>}
     <p><a href={`/contact/?topic=language-correction&language=${id}`}>Offer language review or report a passage correction</a>.</p>
-    <p>Scoring compares the final copied text with the target after NFC normalization. Corrections replace earlier mistakes. WPM means matching grapheme clusters ÷ 5 ÷ elapsed minutes. Compare the same material, keyboard and duration. The certificate records this copying result and does not certify language fluency.</p>
+    <p>Your score uses the text you finish with, so corrected mistakes do not count against your accuracy. WPM divides the number of matching characters by five and then by the minutes you typed. A letter with a combining accent counts as one character. The certificate records your typing result for this test.</p>
   </section>{content && (mode === 'passage' && passage ? <PassageReadingAid passage={passage} lang={content.lang} direction={direction} language={id} /> : <PassageTranslation id={id} mode={mode} key={mode} />)}</>;
 }

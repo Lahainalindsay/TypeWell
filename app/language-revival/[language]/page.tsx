@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ language:
   return { title: `${item.name} Keyboard Guide & Typing Practice | WPMTest`, description: `Set up a ${item.name} keyboard, learn how to enter its characters and explore typing practice and language history.`, alternates: { canonical: url }, openGraph: { ...defaultWebsiteOpenGraph, url } };
 }
 const stages = [
-  ['discover', 'Discover', Compass], ['characters', 'Writing', Languages],
+  ['discover', 'Overview', Compass], ['characters', 'Writing', Languages],
   ['keyboard-setup', 'Keyboard', Keyboard], ['practice', 'Typing', Pencil], ['story', 'Go Deeper', BookOpen],
 ] as const;
 
@@ -59,16 +59,15 @@ export default async function Page({ params }: { params: Promise<{ language: str
 
   return <main id="main-content" tabIndex={-1} className={useOriginalPalette ? styles.guide : `${styles.guide} ${styles.languagePalette}`} style={theme}>
     <Breadcrumbs items={[{ name: 'Language Revival', url: '/language-revival/' }, { name: item.name, url: `/language-revival/${item.id}/` }]} />
-    <section id="discover" aria-label="Discover the Language">
+    <section id="discover" aria-label="Keyboard and writing guide">
       <header className={styles.hero}>
         <GuidePhoto photo={photo} priority />
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>Discover the Language</p>
+          <p className={styles.eyebrow}>Keyboard &amp; Writing Guide</p>
           <h1><bdi lang={feature.lang} dir={dir}>{item.native}</bdi></h1>
           <p className={styles.identity}>{item.name} · {item.region}</p>
-          <p className={styles.dek}>{item.id === 'hawaiian' ? 'A language finding its voice in a new generation.' : feature.headline}</p>
-          <p>{feature.intro}</p>
-          <a href="#keyboard-setup">Set Up Your Keyboard →</a>
+          <p>{writing.introduction}</p>
+          <a className={styles.primary} href={item.test}>Take a Typing Test</a>
         </div>
       </header>
       <dl className={styles.facts}>
@@ -116,7 +115,7 @@ export default async function Page({ params }: { params: Promise<{ language: str
       <div className={styles.typingFeature}>
         <div><p className={styles.chapter}>03 / Put your keyboard to use</p>
           <h2 id="typing-heading">Write in {item.name}.</h2>
-          <p>Put your keyboard to use with {item.name} passages in the existing typing test. Choose 1, 3 or 5 minutes on the test page.</p>
+          <p>Practice typing {item.name} passages. Choose 1, 3 or 5 minutes on the test page.</p>
         </div>
         <a className={styles.primary} href={item.test}>Start Typing in {item.name}</a>
       </div>

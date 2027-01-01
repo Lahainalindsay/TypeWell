@@ -3,9 +3,7 @@ import { languagePathways } from '../src/features/revival/pathways';
 import { discovery } from '../app/language-revival/discovery';
 import { glossikaAffiliateUrl, glossikaCourses } from '../src/features/partners/glossika';
 
-const livingLanguages = languagePathways.map(language => ({
-  ...language, keyboard: `/language-revival/${language.id}/#keyboard-setup`,
-}));
+const livingLanguages = languagePathways;
 const introduction = [
   'Throughout history, many languages have been suppressed, forbidden or nearly lost. Yet through the resilience and dedication of their communities, these languages continue to survive, evolve and inspire new generations.',
   'The Language Revival Series honors these histories, celebrates the people keeping these languages alive and contributes to their ongoing revival in our own small way — by creating a digital space where they can be explored, written and practiced.',
@@ -32,9 +30,9 @@ test('homepage uses the exact approved copy and keeps its founder story and ten 
   await expect(main).toContainText('“I’m the one who needs the English translation. She might never need it.”');
   for (const language of livingLanguages) {
     const links = main.getByRole('navigation', { name: language.name + ' resources', exact: true });
-    await expect(links.getByRole('link', { name: `Explore the history of ${language.name}`, exact: true })).toHaveAttribute('href', `https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site/languages/${language.id}`);
-    await expect(links.locator(`a[href="${language.test}"]`)).toHaveCount(1);
-    await expect(links.locator(`a[href="${language.keyboard}"]`)).toHaveCount(1);
+    await expect(links.getByRole('link', { name: `Read the history of ${language.name}`, exact: true })).toHaveAttribute('href', `https://wpmtest-language-revival.lahainalindsay9111.chatgpt.site/languages/${language.id}`);
+    await expect(links.getByRole('link')).toHaveCount(2);
+    await expect(links.getByRole('link', { name: `Take a typing test in ${language.name}`, exact: true })).toHaveAttribute('href', language.test);
   }
 });
 
@@ -49,6 +47,19 @@ test('collection and images fit mobile, tablet and desktop widths', async ({ pag
   for (const width of [375, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const actions = await collection.locator('article nav').evaluateAll(groups => groups.map(group =>
+      Array.from(group.querySelectorAll('a'), link => {
+        const { y, width, height } = link.getBoundingClientRect();
+        return { y, width, height };
+      })
+    ));
+    expect(actions).toHaveLength(10);
+    for (const [history, typing] of actions) {
+      expect(history.height).toBeGreaterThanOrEqual(44);
+      expect(Math.abs(typing.height - history.height)).toBeLessThan(1);
+      expect(Math.abs(typing.width - history.width)).toBeLessThan(1);
+      if (width >= 1024) expect(Math.abs(typing.y - history.y)).toBeLessThan(1);
+    }
     if (width === 1440) {
       const dimensions = await collection.locator('article[data-layout="brief"]').evaluateAll(cards =>
         cards.map(card => [card.clientWidth, card.clientHeight].join('×'))
@@ -158,6 +169,13 @@ test('retired drills offer history and Glossika without returning to the index',
 for (const language of livingLanguages) {
   test(`${language.name} keeps the active line visible as the passage scrolls`, async ({ page }) => {
     await page.goto(language.test);
+    const guide = page.getByRole('link', { name: 'Keyboard Setup Guide →', exact: true });
+    await expect(guide).toHaveAttribute('href', `/language-revival/${language.id}/`);
+    await guide.click();
+    await expect(page.getByText('Keyboard & Writing Guide', { exact: true })).toBeVisible();
+    await page.getByRole('main').getByRole('link', { name: 'Take a Typing Test', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(language.test + '$'));
+
     const prompt = page.locator('[data-typing-prompt]');
     const input = page.locator('.typing-capture-input');
     await input.click();
