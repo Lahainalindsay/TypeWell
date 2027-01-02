@@ -104,6 +104,7 @@ export default function SampleCertificatePage() {
             Choose the test duration your school or employer requests. Once the results appear, open the certificate option and enter the name you want displayed. Use your browser’s print dialog to print the certificate or save it as a PDF.
           </p>
           <p>If you’re submitting the result, check the recipient’s rules for minimum speed, accuracy and whether they accept a self-administered online test.</p>
+          <p>For example, if a job application asks for a five-minute score, check the test type printed on your certificate before sending it. Keep the PDF so the recipient can see the score and completion date together.</p>
           <p>
             <a href="/5-minute-typing-test/"><strong>Take a 5 minute typing test →</strong></a>{" "}
             · <a href="/typing-certificate/">Typing certificate details</a>

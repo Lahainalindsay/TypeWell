@@ -105,6 +105,7 @@ export const seoPages: SeoPage[] = [
     related: [
       { href: "/5-minute-typing-test/", label: "5 Minute Typing Test" },
       { href: "/10-minute-typing-test/", label: "10 Minute Typing Test" },
+      { href: "/3-page-typing-test/", label: "3-Page Typing Test" },
       { href: "/average-typing-speed/", label: "Average Typing Speed" }
     ],
     faqs: [
@@ -420,8 +421,12 @@ const pageTestDescriptions = {
 
 seoPages.push(...([1, 2, 3] as const).map((pages): SeoPage => ({
   path: `/${pages}-page-typing-test/`,
-  title: `${pages} Page Typing Test - Untimed WPM & Accuracy | WPMTest`,
-  description: `Take a free ${pages} page typing test. Finish approximately ${pages * 250} words at your own pace and see your WPM, accuracy, and consistency. No signup or time limit.`,
+  title: pages === 3
+    ? "3 Page Typing Test: Free, Untimed, ~750 Words | WPMTest"
+    : `${pages} Page Typing Test - Untimed WPM & Accuracy | WPMTest`,
+  description: pages === 3
+    ? "Take the 3 page typing test: type about 750 words at your own pace and get your WPM, accuracy and consistency. No signup, no countdown, free to start."
+    : `Take a free ${pages} page typing test. Finish approximately ${pages * 250} words at your own pace and see your WPM, accuracy, and consistency. No signup or time limit.`,
   h1: `${pages} Page Typing Test`,
   intro: pageTestDescriptions[pages],
   content: [

@@ -6,7 +6,7 @@ export const careerPaths = [
     "Meeting schedules, room identifiers and internal references",
     "Check dates and times before submitting; preserve room prefixes.",
     "/typing-test-for-employment/",
-    "Copy a meeting entry with its date, start time and room code. Before submitting, compare the entry field by field. On the next attempt, see whether you can keep room prefixes and time formats accurate as you work faster."
+    "Copy a meeting entry with its date, start time and room code. Before submitting, compare the entry field by field. On the next attempt, see whether you can keep room prefixes and time formats accurate as you work faster. For example, compare “Room B-04, 9:30 AM” with your entry and check the room prefix before the time."
   ],
   [
     "data-entry-specialist",
@@ -15,7 +15,7 @@ export const careerPaths = [
     "Stock codes, warehouse references and exact quantities",
     "Preserve leading zeros and distinguish letters from digits.",
     "/data-entry-typing-test/",
-    "Enter a stock code and quantity, then compare each field against the original. Pay special attention to the first character and any leading zeros. Repeat the exercise and check whether you can enter more records while keeping exact matches."
+    "Enter a stock code and quantity, then compare each field against the original. Pay special attention to the first character and any leading zeros. Repeat the exercise and check whether you can enter more records while keeping exact matches. For example, verify that SKU “0047-B2” keeps both leading zeros and the hyphen."
   ],
   [
     "medical-receptionist",
@@ -33,7 +33,7 @@ export const careerPaths = [
     "Matter numbers, exhibit labels and document indexing",
     "Preserve case-number separators and exhibit capitalization.",
     "/typing-test-with-punctuation/",
-    "Copy a matter number and exhibit label. Verify every separator and letter case, then move to the next record. Compare repeat attempts by counting exact matches first. Small formatting differences can make a copied reference harder to find."
+    "Copy a matter number and exhibit label. Verify every separator and letter case, then move to the next record. Compare repeat attempts by counting exact matches first. Small formatting differences can make a copied reference harder to find. In “CV-24-0047, Exhibit B”, check that the matter number and exhibit label land in their own fields."
   ],
   [
     "customer-service",
@@ -42,7 +42,7 @@ export const careerPaths = [
     "Ticket references, contact details and support status",
     "Check email punctuation and match the recorded status exactly.",
     "/customer-service-typing-test/",
-    "Copy a support ticket reference, customer contact and status. Before submitting, recheck the ticket number and the characters around the email address. Compare repeat attempts by tracking whether you can keep those fields accurate as your pace improves."
+    "Copy a support ticket reference, customer contact and status. Before submitting, recheck the ticket number and the characters around the email address. Compare repeat attempts by tracking whether you can keep those fields accurate as your pace improves. For example, confirm that “Pending” stays “Pending” even when the next ticket is marked “Resolved”."
   ],
   [
     "accounting",
@@ -60,7 +60,7 @@ export const careerPaths = [
     "Project deadlines, task descriptions and contact details",
     "Check due dates and project references before submitting.",
     "/typing-test-for-employment/",
-    "Copy a task entry with its project reference, contact and deadline. Review the date and contact spelling before you submit. On later attempts, track which field takes the longest to enter accurately so you can target that part of the exercise."
+    "Copy a task entry with its project reference, contact and deadline. Review the date and contact spelling before you submit. On later attempts, track which field takes the longest to enter accurately so you can target that part of the exercise. If you see a project code such as “WEB-014”, double-check the zero and hyphen before moving to the deadline field."
   ],
   [
     "transcriptionist",
