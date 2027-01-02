@@ -21,8 +21,8 @@ export function HomePage({ test }: { test: React.ReactNode }) {
   return <div className="home tw-wpm-test-home">
     <div className="home-masthead">
       <header className="hero"><div className="hero-copy">
-        <h1>Free Typing Test</h1>
-        <p>Get instant WPM and accuracy results on a 1-, 3-, 5-, or 10-minute test. No sign-up required.</p>
+        <h1>Free WPM Typing Test</h1>
+        <p>Measure your typing speed in words per minute and check your accuracy. Choose a 1-, 3-, 5-, or 10-minute test. No sign-up required.</p>
       </div></header>
       {test}
     </div>
@@ -87,7 +87,7 @@ export function HomePage({ test }: { test: React.ReactNode }) {
         </div>
         <TypingPreviews />
       </div>
-      <details className="home-additional-links"><summary>Explore more typing formats and lessons</summary><nav aria-label="More tests and practice"><a href="/10-minute-typing-test/">10 Minute Test</a><a href="/1-page-typing-test/">1 Page Test</a><a href="/2-page-typing-test/">2 Page Test</a><a href="/3-page-typing-test/">3 Page Test</a><a href="/typing-test-with-punctuation/">Punctuation Test</a><a href="/touch-typing-practice/">Touch Typing</a><a href="/rhythm/">Rhythm Trainer</a><a href="/typing-games/">Typing Games</a><a href="/typing-personality-test/#how-personalities-work">Typing Personality Profiles</a><a href="/typing-test-for-kids/">Typing Test for Kids</a></nav></details>
+      <details className="home-additional-links"><summary>Explore more typing formats and lessons</summary><nav aria-label="More tests and practice"><a href="/10-minute-typing-test/">10 Minute Test</a><a href="/1-page-typing-test/">1 Page Test</a><a href="/2-page-typing-test/">2 Page Test</a><a href="/3-page-typing-test/">3-Page Typing Test</a><a href="/typing-test-with-punctuation/">Punctuation Test</a><a href="/touch-typing-practice/">Touch Typing</a><a href="/rhythm/">Rhythm Trainer</a><a href="/typing-games/">Typing Games</a><a href="/typing-personality-test/#how-personalities-work">Typing Personality Profiles</a><a href="/typing-test-for-kids/">Typing Test for Kids</a></nav></details>
     </section>
     <section className="home-faq" aria-labelledby="home-faq-heading"><h2 id="home-faq-heading">Frequently asked questions</h2>
       {Object.entries(faqAnswers).map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true" /></summary><p>{answer}{benchmarkQuestions.has(question) && <> Sources: <a href={typingStudies[0].href}>Dhakal et al. (2018)</a> and <a href={typingStudies[1].href}>Palin et al. (2019)</a>.</>}</p></details>)}

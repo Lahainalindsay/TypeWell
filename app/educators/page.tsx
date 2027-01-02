@@ -29,5 +29,10 @@ export default function EducatorsPage() {
       {features.map(([title,text]) => <article className="tw-standalone-card" key={title}><h2>{title}</h2><p>{text}</p></article>)}
     </div>
     <section className="tw-coming"><h2>Use WPMTest now</h2><p>The free typing test, open-ended practice, touch-typing lessons, rhythm trainer and typing games are available now while the classroom management tools are being built.</p><p><a href="/typing-practice/">Start typing practice</a> · <a href="/learn/">Explore typing lessons</a> · <a href="/typing-test-for-kids/">Try the typing test for kids</a> · <a href="/typing-games/">Play typing games</a></p><p>For a classroom discussion, read <a href="/blog/why-learning-to-type-still-matters-in-the-age-of-ai/">why typing still matters when students have AI tools</a>.</p></section>
+    <section className="tw-coming">
+      <h2>Try a short keyboarding lesson</h2>
+      <p>Have students take the <a href="/typing-test-for-students/">student typing test</a> and record their accuracy and words per minute. Use the same keyboard and test length the next time so students can compare their own results.</p>
+      <p>Between attempts, spend a few minutes on a <a href="/learn/punctuation/">punctuation lesson</a>. Ask students to identify one key combination that caused repeated errors, then repeat the timed test and see if accuracy improves.</p>
+    </section>
   </main>;
 }

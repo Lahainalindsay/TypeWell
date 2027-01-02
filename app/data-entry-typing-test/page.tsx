@@ -146,7 +146,7 @@ export default function DataEntryTypingTestPage() {
           <p>
             These skills are useful for data entry clerks, administrative assistants, records clerks, order-entry staff,
             billing and accounting support, customer-service teams, medical-office staff, legal support roles and other
-            jobs that require accurate entry of structured business information.
+            jobs that require accurate entry of structured business information. For role-specific exercises, try the <a href="/professionals/careers/data-entry-specialist/">data entry specialist pathway</a>.
           </p>
 
           <h2>What employers may look for</h2>

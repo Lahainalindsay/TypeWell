@@ -32,9 +32,9 @@ export const seoPages: SeoPage[] = [
   },
   {
     path: "/",
-    title: "Free Typing Test: Check Your WPM in 1 Minute",
+    title: "Free WPM Typing Test | Check Your Typing Speed",
     description: "Start a free typing test right now, with no account needed. Get your WPM and accuracy in 1, 3, 5 or 10 minutes, and see how your score compares.",
-    h1: "Free Typing Test — Measure Your Speed and Accuracy Instantly",
+    h1: "Free WPM Typing Test",
     intro: "WPMTest times your typing the moment you press the first key and scores three things most typing tools blur together: raw speed, accuracy, and consistency.",
     content: [
       "Pick a 1, 3, 5, or 10 minute test depending on whether you want a quick pulse-check or a stable benchmark — longer tests smooth out the effect of a rough start or a lucky streak, so they're the better choice if you're recording a score for a job application or a class requirement.",
@@ -415,7 +415,7 @@ export const seoPages: SeoPage[] = [
 const pageTestDescriptions = {
   1: "A single page is a focused, untimed check of your everyday typing. Finish the passage to see your WPM, accuracy, and mistakes based on the time you actually used.",
   2: "Two pages give you more room to settle into a steady rhythm. The test continues until the passage is complete, making it useful when a short timed attempt feels rushed.",
-  3: "Three pages test endurance as well as speed. You can work at a comfortable pace while watching whether your accuracy holds through a longer passage."
+  3: "Copy about 750 words in this free 3-page typing test. Take as long as you need, then review your WPM and accuracy to see how well you maintained your pace."
 } as const;
 
 seoPages.push(...([1, 2, 3] as const).map((pages): SeoPage => ({
@@ -432,7 +432,7 @@ seoPages.push(...([1, 2, 3] as const).map((pages): SeoPage => ({
   related: [
     { href: "/1-page-typing-test/", label: "1 Page Test" },
     { href: "/2-page-typing-test/", label: "2 Page Test" },
-    { href: "/3-page-typing-test/", label: "3 Page Test" },
+    { href: "/3-page-typing-test/", label: "3-Page Typing Test" },
     { href: "/5-minute-typing-test/", label: "5 Minute Timed Test" },
     { href: "/typing-practice/", label: "Typing Practice" }
   ].filter((link) => link.href !== `/${pages}-page-typing-test/`),

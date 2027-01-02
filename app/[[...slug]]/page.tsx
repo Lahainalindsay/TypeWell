@@ -35,6 +35,7 @@ const dedicatedRoutes = new Set([
 const homepageTestLinks = new Map([
   ["/typing-test/", { label: "free typing test", context: " to switch between one, three, five and ten minutes in one place." }],
   ["/1-minute-typing-test/", { label: "WPM typing test", context: " to follow your one-minute check with a longer session." }],
+  ["/1-page-typing-test/", { label: "free WPM typing test", context: " to compare your one-page result with a timed session." }],
   ["/3-page-typing-test/", { label: "timed typing test", context: " to compare a fixed-duration session with your untimed three-page result." }]
 ]);
 

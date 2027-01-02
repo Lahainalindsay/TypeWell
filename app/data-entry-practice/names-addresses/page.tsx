@@ -104,6 +104,7 @@ export default function Page() {
             <a href="/data-entry-practice/currency-dates/">Currency & Dates</a>
             <a href="/data-entry-practice/invoices-orders/">Invoices & Orders</a>
             <a href="/data-entry-typing-test/">Full Data Entry Typing Test</a>
+            <a href="/professionals/careers/medical-receptionist/">Medical receptionist typing practice</a>
           </nav>
 
           <h2>FAQ</h2>
