@@ -19,6 +19,13 @@ import { absoluteUrl } from '../../lib/seo/site';
 import { author, breadcrumbList, publisher } from '../../lib/seo/structured';
 import styles from '../../../app/blog/hawaiian-language-revival/article.module.css';
 
+const searchDescriptions: Partial<Record<string, string>> = {
+  hawaiian: "Trace the Hawaiian language revival through Pūnana Leo preschools, Kaiapuni immersion and families raising ʻōlelo Hawaiʻi speakers.",
+  manx: "See how recordings, community teachers and Manx-medium schools helped new generations learn Manx Gaelic.",
+  "scottish-gaelic": "Explore how community teaching, Gaelic-medium schools and broadcasting support Scottish Gaelic language revival.",
+  welsh: "Trace Welsh language revival from the Welsh Not and the Blue Books to Welsh-medium schools and public language rights."
+};
+
 export function revivalMetadata(id: string): Metadata {
   const language = languages.find(item => item.id === id)!;
   const photo = photoData[id as keyof typeof photoData];
@@ -26,9 +33,10 @@ export function revivalMetadata(id: string): Metadata {
   const title = `${topic} Language Revival | WPMTest`;
   const image = absoluteUrl(`/images/revival/${id}-social.jpg`);
   const url = absoluteUrl(articlePath(id));
-  return { title, description: language.desc, alternates: { canonical: url },
-    openGraph: { title, description: language.desc, url, type: 'article', images: [{ url: image, width: 1200, height: 630, alt: photo.alt }] },
-    twitter: { card: 'summary_large_image', title, description: language.desc, images: [image] }
+  const description = searchDescriptions[id] ?? language.desc;
+  return { title, description, alternates: { canonical: url },
+    openGraph: { title, description, url, type: 'article', images: [{ url: image, width: 1200, height: 630, alt: photo.alt }] },
+    twitter: { card: 'summary_large_image', title, description, images: [image] }
   };
 }
 

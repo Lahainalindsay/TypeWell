@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = careerPaths.find(([slug]) => slug === career);
   if (!item) return {};
   const title = item[1] + " Typing Practice | WPMTest";
-  const description = item[3] + ". Build keyboard accuracy with free practice and fictional workplace simulations.";
+  const description = item[3] + ". Practice with free, fictional workplace exercises.";
   const url = careerUrl(career);
   return { title, description, alternates: { canonical: url }, openGraph: { ...defaultWebsiteOpenGraph, title, description, url } };
 }
@@ -32,7 +32,7 @@ export default async function CareerPage({ params }: Props) {
   const { career } = await params;
   const item = careerPaths.find(([slug]) => slug === career);
   if (!item) notFound();
-  const [slug, title, mode, skills, tip, test] = item;
+  const [slug, title, mode, skills, tip, test, drill] = item;
   const recommendations = careerPresentation.find(([slug]) => slug === career)?.[3] ?? [];
   return (
     <main id="main-content" tabIndex={-1} className="tw-standalone professional-center">
@@ -60,6 +60,8 @@ export default async function CareerPage({ params }: Props) {
         </ul>
       </section>
       <section id="career-practice" className="pc-career-step">
+        <h2>Practice the details that matter</h2>
+        <p>{drill}</p>
         <p className="pc-callout"><strong>Accuracy focus.</strong> {tip}</p>
         <CareerCopyPractice mode={mode} />
       </section>

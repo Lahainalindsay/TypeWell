@@ -101,6 +101,10 @@ export default function SampleCertificatePage() {
             test type and completion date.
           </p>
           <p>
+            Choose the test duration your school or employer requests. Once the results appear, open the certificate option and enter the name you want displayed. Use your browser’s print dialog to print the certificate or save it as a PDF.
+          </p>
+          <p>If you’re submitting the result, check the recipient’s rules for minimum speed, accuracy and whether they accept a self-administered online test.</p>
+          <p>
             <a href="/5-minute-typing-test/"><strong>Take a 5 minute typing test →</strong></a>{" "}
             · <a href="/typing-certificate/">Typing certificate details</a>
           </p>
