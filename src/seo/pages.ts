@@ -32,8 +32,8 @@ export const seoPages: SeoPage[] = [
   },
   {
     path: "/",
-    title: "Free WPM Typing Test | Check Your Typing Speed",
-    description: "Start a free typing test right now, with no account needed. Get your WPM and accuracy in 1, 3, 5 or 10 minutes, and see how your score compares.",
+    title: "Free Typing Test: Check Your WPM in 1-10 Minutes",
+    description: "Take a free WPM typing test in 1, 3, 5 or 10 minutes. See your speed, accuracy and consistency instantly, with no account needed. Start typing right now.",
     h1: "Free WPM Typing Test",
     intro: "WPMTest times your typing the moment you press the first key and scores three things most typing tools blur together: raw speed, accuracy, and consistency.",
     content: [
