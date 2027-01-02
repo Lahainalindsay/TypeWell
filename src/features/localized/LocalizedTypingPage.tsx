@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import LanguageReviewNote from "../revival/LanguageReviewNote";
 import { revivalStoryUrl } from "../revival/pathways";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
@@ -21,7 +22,7 @@ const mobileQuestions = {
   ru: "Можно ли тренироваться на телефоне?"
 };
 
-export default function LocalizedTypingPage({ content }: { content: LocalizedTypingContent }) {
+export default function LocalizedTypingPage({ content, related }: { content: LocalizedTypingContent; related?: ReactNode }) {
   if (content.lang === "haw") return <main id="main-content" tabIndex={-1} className={styles.page} lang="en">
     <Breadcrumbs items={[{ name: "Hawaiian typing test", url: content.path }]} includeSchema={false} />
     <header className={styles.compactHero}><h1>Hawaiian typing test</h1><p>Need to set up your Hawaiian keyboard? <a className={styles.keyboardHelpLink} href="/language-revival/hawaiian/">Keyboard Setup Guide →</a></p></header>
@@ -58,6 +59,7 @@ export default function LocalizedTypingPage({ content }: { content: LocalizedTyp
             {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </section>
         ))}
+        {related}
       </div>
 
       <section className={styles.faq} aria-labelledby={`${content.lang}-faq-heading`}>
